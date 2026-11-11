@@ -304,6 +304,15 @@ interface:
   modelSelect: true
   parameters: true
   presets: true
+  # The footer's two links, as on the front door: the help site's pages on
+  # the chat host (a course host serves no /help/), so absolute.  No
+  # modalAcceptance: a click-through is a policy act, the operator's to choose.
+  privacyPolicy:
+    externalUrl: https://{CHAT_HOST}/help/privacy/
+    openNewTab: true
+  termsOfService:
+    externalUrl: https://{CHAT_HOST}/help/terms/
+    openNewTab: true
 
 # A course chat opens on the course model — before this spec it opened on
 # "Please select an Agent".  softDefault, not default: a new chat starts here
