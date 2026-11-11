@@ -30,6 +30,10 @@ plugins:
 hooks:
   - docs/mkdocs_hooks.py
 
+# The maps' one stylesheet (docs/maps.py draws them at build time; no script).
+extra_css:
+  - stylesheets/maps.css
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -39,6 +43,11 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - How it works:
+      - how-it-works/index.md
+      - Signing in: how-it-works/signing-in.md
+      - A new course: how-it-works/a-new-course.md
+      - Adding students: how-it-works/adding-students.md
   - Using it in a course: user-guide.md
   - Designing an agent: designing-an-agent.md
   - Teaching a course: teaching-a-course.md

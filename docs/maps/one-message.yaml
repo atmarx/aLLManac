@@ -1,0 +1,41 @@
+# The hero: one message, out and back.  Rendered by docs/maps.py.
+layout: line
+title: The path of one message
+describe: >-
+  The picture follows one message.  You type a question in your course's chat.
+  Before that you signed in once with your campus SSO.  The chat sends the
+  question to the meter, which checks the course's budget and counts the use,
+  and the meter sends it to the model.  The model writes the answer, and the
+  answer comes back along the same path.  Three places write something down.
+  The sign-in keeps your name and email address, and never your password.
+  Your course's chat keeps your conversation, in your course's own database.
+  The meter writes one line in the ledger: who asked, which model, how many
+  tokens and what it cost, and not what you said.  What a model keeps depends
+  on where it runs, and the privacy notice says which.
+ledger: What gets written down
+stops:
+  - name: You
+    gloss: [type a question]
+  - gate: true
+    gloss: ["campus SSO,", once per visit]
+    soft: Globus and Keycloak
+    entry: [Your name and, email address., Never your password.]
+  - name: Your course's chat
+    gloss: ["one for each course,", with its own database]
+    soft: LibreChat
+    keeps: true
+    entry: ["Your conversation,", in your course's, own database.]
+  - name: The meter
+    gloss: ["checks the budget,", counts the use]
+    soft: LiteLLM
+    keeps: true
+    entry: ["Who asked, which", "model, how many", "tokens, the cost.", Not what you said.]
+  - name: The model
+    gloss: [writes the answer]
+    soft: on campus, or hosted
+    entry: [Depends where, it runs.  The privacy, notice says which.]
+key:
+  - [keeps, keeps a record]
+  - [passes, passes it along]
+  - [out, "your question, going out"]
+  - [back, "the answer, coming back"]

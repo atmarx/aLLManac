@@ -17,6 +17,9 @@ import sys
 
 import yaml
 
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import maps  # noqa: E402  docs/maps.py
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "corpus"
 
@@ -417,7 +420,7 @@ def until_adopted(text: str) -> str:
 
 
 def brand(text: str) -> str:
-    text = until_adopted(text)
+    text = maps.tell(until_adopted(text))   # a guide can't see a picture
     for slot, (env, default) in POLICY_SLOTS.items():
         text = text.replace(slot, (os.environ.get(env) or default).strip())
     return text.replace("{{PLATFORM}}", PLATFORM).replace("{{MODEL}}", MODEL)

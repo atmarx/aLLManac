@@ -1,0 +1,40 @@
+# A course comes to exist: one request, five things made.
+layout: fan
+title: What happens when a course is created
+describe: >-
+  The picture follows one request for a course.  An instructor asks the
+  Instructor Guide for a course.  An operator approves the request and sets
+  the course's budget.  The course service then builds the course, and makes
+  five things.  It makes a chat for this course alone, with its own database.
+  It makes the course's own entry at the sign-in, with a role for staff and a
+  role for members.  It makes the course's budget at the meter, and the key
+  the course's chat spends from.  It puts a copy of that key in the vault.
+  And it gives the course an address of its own on the web.
+approach:
+  - name: You
+    gloss: [ask for a course]
+  - name: An operator
+    gloss: ["approves it,", sets its budget]
+  - name: The course service
+    gloss: [builds the course]
+    soft: the registrar
+effects:
+  - name: A chat of its own
+    soft: LibreChat
+    entry: ["For this course alone, with its own database."]
+  - name: A sign-in of its own
+    soft: Keycloak
+    entry: ["Only the people on the roster get in, with a", role for staff and a role for members.]
+  - name: A budget and a key
+    soft: LiteLLM
+    entry: ["The course's pool at the meter, and the key", its chat spends from.]
+  - name: A copy of the key in the vault
+    soft: OpenBao
+    entry: ["So it can be given back, and so there is a", record of who held it.]
+  - name: An address
+    soft: Caddy
+    entry: ["The course's own name on the web, with a", certificate.]
+note: [Nothing exists until the, operator says yes.]
+key:
+  - [out, "the request, going in"]
+  - [back, what the course service makes]

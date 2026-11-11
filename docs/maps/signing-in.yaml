@@ -1,0 +1,36 @@
+# Who you are: the sign-in, out to your own campus and back.
+layout: line
+title: How signing in works
+describe: >-
+  The picture follows one sign-in.  You choose to sign in at your course's
+  chat.  The platform's own sign-in hands you to Globus, and Globus hands you
+  to your own campus's SSO, the same sign-in page you use for everything else
+  there.  You type your password at your campus and nowhere else.  Your campus
+  tells Globus who you are, Globus tells the platform, and the platform opens
+  the courses whose rosters name you.  The platform keeps your name, your
+  email address, your username and an identifier for your account.  It never
+  receives your password.  Because Globus works with many campuses, a student
+  at another institution signs in with their own campus's SSO.
+ledger: What each one learns
+stops:
+  - name: You
+    gloss: [choose to sign in]
+  - name: The platform's sign-in
+    gloss: [knows which courses, name you]
+    soft: Keycloak
+    keeps: true
+    entry: ["Your name, email address,", username and an identifier, for your account.]
+  - name: Globus
+    gloss: [finds your campus]
+    soft: Globus Auth
+    entry: [Passes along who your, campus says you are.]
+  - name: Your campus's SSO
+    gloss: [checks your password]
+    soft: your institution's own
+    entry: [Your password stays here., The platform never sees it.]
+key:
+  - [keeps, keeps a record]
+  - [passes, passes it along]
+  - [out, "your sign-in, going out"]
+  - [back, "who you are, coming back"]
+caption: A student at another institution signs in with their own campus's SSO.  Nothing else in the picture changes.

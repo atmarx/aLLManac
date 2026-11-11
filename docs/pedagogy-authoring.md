@@ -210,3 +210,16 @@ The guides don't read pages whole.  `rag_api` cuts every page into 1,500-charact
 - **Lists and tables say what they're about.**  A table split across chunks loses its header row, so keep tables short and let the first column name the subject.
 
 These rules change where words sit, not how many there are.
+
+## Maps: a picture drawn from a data file
+
+A page can carry an animated picture of how something works.  The page says `<!-- map: one-message -->` on a line of its own, and the build puts a figure there, drawn by `docs/maps.py` from `docs/maps/one-message.yaml`.  The picture is SVG and CSS made at build time.  No script runs in the reader's browser and nothing is loaded from outside, which the privacy notice promises.
+
+**There are two layouts, and they are fixed.**  `line` is one thing travelling along a row of stops and coming back, such as a message.  `fan` is one request reaching a stop that makes several things, each appearing as it is made, such as a new course.  A data file supplies the words and nothing else.  Positions, spacing and timing are the layout's, which is why every picture lines up and they look like one family.  A third layout is a change to `docs/maps.py`, not to a data file.
+
+**A filled stop keeps a record and a hollow one passes things along.**  The yellow is only ever the thing in transit.  Plain names are large and the software's name is small beside them.  Keep a picture to about seven things; past that, it is two pictures.
+
+**A guide cannot see a picture.**  Each data file has a `describe:` paragraph, and the corpus gets that paragraph where the marker was.  Write it as a paragraph that stands alone, and write the page's own text so it is complete without the picture.
+
+**A map wants the page's full width.**  Give the page `hide: [toc]` in its front matter.  On a narrow screen the picture scrolls sideways at a readable size.  A layout drawn for a phone is not built.
+

@@ -2,8 +2,12 @@
 
 import os
 import re
+import sys
 
 from mkdocs.plugins import event_priority
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import maps  # noqa: E402  the pictures; docs/maps.py
 
 
 # Who runs this deployment, who to ask, when its terms and privacy notice last
@@ -64,7 +68,8 @@ def on_page_markdown(markdown, page, **_kwargs):
     # Run before the tags/search plugins snapshot page metadata. Rebranding
     # only the rendered Markdown would leave the repository name in indexes.
     _brand_page(page)
-    return _public_brand(markdown)
+    # A page's maps are drawn first, so the names in them are filled in too.
+    return _public_brand(maps.place(markdown))
 
 
 def on_page_context(context, page, **_kwargs):
