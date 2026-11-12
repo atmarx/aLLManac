@@ -37,7 +37,8 @@ CREATE TABLE IF NOT EXISTS draft (
   created_at TEXT NOT NULL,
   expires_at TEXT NOT NULL,         -- deleted on its own after this, unless sent
   sent_at TEXT,                     -- set once, by the person's assertion
-  reference TEXT                    -- what the office and the person quote
+  reference TEXT,                   -- what the office and the person quote
+  conversation TEXT                 -- the chat conversation that started it; one draft each
 );
 CREATE TABLE IF NOT EXISTS field (
   draft_id TEXT NOT NULL REFERENCES draft(id) ON DELETE CASCADE,
@@ -109,6 +110,8 @@ def connect(path: str) -> sqlite3.Connection:
     # A store made before had_draft existed gets the column; nothing else moves.
     if "had_draft" not in {r["name"] for r in c.execute("PRAGMA table_info(field)")}:
         c.execute("ALTER TABLE field ADD COLUMN had_draft INTEGER")
+    if "conversation" not in {r["name"] for r in c.execute("PRAGMA table_info(draft)")}:
+        c.execute("ALTER TABLE draft ADD COLUMN conversation TEXT")
     return c
 
 
@@ -126,21 +129,24 @@ def sweep(c, at: str | None = None) -> int:
     return c.execute("DELETE FROM draft WHERE sent_at IS NULL AND expires_at<=?", (at or now(),)).rowcount
 
 
-def open_draft(c, owner: str) -> sqlite3.Row | None:
+def open_draft(c, owner: str, conversation: str) -> sqlite3.Row | None:
+    """The unsent draft this conversation started, if any.  One draft per
+    conversation (counsel, 2026-11-12): a second project begun in a new
+    conversation must not fill the first one's empty fields."""
     sweep(c)
-    return c.execute("SELECT * FROM draft WHERE owner=? AND sent_at IS NULL ORDER BY created_at DESC LIMIT 1",
-                     (owner,)).fetchone()
+    return c.execute("SELECT * FROM draft WHERE owner=? AND conversation=? AND sent_at IS NULL "
+                     "ORDER BY created_at DESC LIMIT 1", (owner, conversation)).fetchone()
 
 
-def _new(c, owner: str, days: int) -> sqlite3.Row:
+def _new(c, owner: str, conversation: str, days: int) -> sqlite3.Row:
     at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     did = secrets.token_urlsafe(18)
-    c.execute("INSERT INTO draft (id, owner, created_at, expires_at) VALUES (?,?,?,?)",
-              (did, owner, at.isoformat(), (at + dt.timedelta(days=days)).isoformat()))
+    c.execute("INSERT INTO draft (id, owner, created_at, expires_at, conversation) VALUES (?,?,?,?,?)",
+              (did, owner, at.isoformat(), (at + dt.timedelta(days=days)).isoformat(), conversation))
     return c.execute("SELECT * FROM draft WHERE id=?", (did,)).fetchone()
 
 
-def agent_write(c, owner: str, fields: list[dict], values: dict, days: int) -> dict:
+def agent_write(c, owner: str, conversation: str, fields: list[dict], values: dict, days: int) -> dict:
     """Draft the fields the agent was given.  Returns what was saved, what
     was refused and why, and the draft (None when nothing was saved, so an
     empty call, or one that only names refused fields, opens nothing)."""
@@ -163,7 +169,7 @@ def agent_write(c, owner: str, fields: list[dict], values: dict, days: int) -> d
             refused.append((f["id"], "takes only one of its listed choices"))
         else:
             pending[f["id"]] = text
-    d = open_draft(c, owner)
+    d = open_draft(c, owner, conversation)
     if d is not None:
         for fid in list(pending):
             r = c.execute("SELECT * FROM field WHERE draft_id=? AND field_id=?", (d["id"], fid)).fetchone()
@@ -174,7 +180,7 @@ def agent_write(c, owner: str, fields: list[dict], values: dict, days: int) -> d
         return {"saved": [], "refused": refused, "draft": d, "opened": False}
     opened = d is None
     if opened:
-        d = _new(c, owner, days)
+        d = _new(c, owner, conversation, days)
     for fid, text in pending.items():
         c.execute("INSERT INTO field (draft_id, field_id, draft_value, value) VALUES (?,?,?,?) "
                   "ON CONFLICT(draft_id, field_id) DO UPDATE SET draft_value=excluded.draft_value, "

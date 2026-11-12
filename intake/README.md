@@ -13,6 +13,8 @@ The two tools behind the portal's explainer agent ([docs/staff-portal.md](../doc
 
 Identity is the platform's track (@xram, 11-11): the chat presents `INTAKE_MCP_TOKEN` and stamps `X-User-Email`, as with `usage-mcp`.  Only this platform's chat calls it.
 
+**Each conversation starts its own draft** (counsel, 11-12), so the chat also stamps `X-Conversation-Id: {{LIBRECHAT_BODY_CONVERSATIONID}}`.  LibreChat 0.8.8 fills it on every tool call from the request, after the server has given a new conversation its id (read in `MCPManager.callTool` and `controllers/agents/request.js` at the tag; not yet measured on a box).  Without it a write saves nothing and says so: it could otherwise land in another conversation's draft, which is a second project filling the first one's empty fields.  A listing still works.
+
 ## The draft
 
 Per field: the agent's draft, the value, when the person confirmed it (this server's clock), and whether the value differs from the draft, whitespace aside.  That is counsel's whole list.  `drafts.submission` assembles what the office receives from those alone: the value or "not answered", the confirmation time and the changed mark.  It never includes the draft text or anything from the conversation.  At sending, the stored draft drops the agent's text too, and any value never confirmed, so a sent draft, which is the office's record and is backed up, holds only what the office received.
@@ -28,7 +30,7 @@ The page's operations are in `svc/drafts.py` (`person_set`, `confirm`, `put_draf
 - **The boundary is the session, not the link.**  A draft opens only for the email that made it.  Someone else's draft names the viewer and nothing about the draft; a missing, expired or deleted draft is one page; a sent draft shows only its receipt.
 - **Words** are Zoe's mockup placeholders until Piper writes them, with counsel's withdrawal sentence above the button (11-12) and, after sending, what the office received, for the person to copy or print.
 - **The receipt says what the office recorded** about the person's own submission (research compliance, 11-12): that it was opened and when it first was, the latest reply recorded and how it went, and a withdrawal request.  Never which member, and no date promised.
-- **The way back is `/intake/`:** the person's own drafts, unsent with their expiry and sent with their reference, and no field's text.  The link the agent gives lives in a conversation that is deleted in hours; the draft lives days.  The tool's answers and the review page both name this address.  An assistant in a new conversation adds to the person's open draft and never reads one back.
+- **The way back is `/intake/`:** the person's own drafts, unsent with their expiry and sent with their reference, and no field's text.  The link the agent gives lives in a conversation that is deleted in hours; the draft lives days.  The tool's answers and the review page both name this address.  An assistant adds only to the draft its own conversation started, and never reads one back.
 
 What a box needs (all in `compose.yml`; unset, the page says it isn't set up and the tools still work):
 
@@ -67,5 +69,5 @@ An unsent draft is deleted on its own after `INTAKE_DRAFT_DAYS`.  The number is 
 ## Tests
 
 ```
-python -m pytest -q tests        # 36 pass; the last checks the office's own files when they are on the machine
+python -m pytest -q tests        # 40 pass; the last checks the office's own files when they are on the machine
 ```

@@ -67,8 +67,11 @@ OBLIGATIONS = """# A neutral table for the tests.
 TOKEN = "tok-intake"
 
 
-def H(email="pi@example.edu", token=TOKEN):
-    return {"authorization": f"Bearer {token}", "x-user-email": email}
+def H(email="pi@example.edu", token=TOKEN, conv="conv-1"):
+    h = {"authorization": f"Bearer {token}", "x-user-email": email}
+    if conv is not None:
+        h["x-conversation-id"] = conv
+    return h
 
 
 @pytest.fixture

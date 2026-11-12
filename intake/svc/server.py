@@ -66,6 +66,16 @@ class Service:
             raise Refused("This tool can't tell who is asking, so it did nothing.  Sign in again and retry.")
         return email
 
+    @staticmethod
+    def conversation(headers: dict) -> str | None:
+        """The chat conversation calling, from the header the chat stamps on
+        every tool call (`X-Conversation-Id: {{LIBRECHAT_BODY_CONVERSATIONID}}`),
+        or None when it isn't there.  Each conversation starts its own draft."""
+        h = {k.lower(): v for k, v in (headers or {}).items()}
+        v = h.get("x-conversation-id", "").strip()
+        ok = v and v != "new" and len(v) <= 64 and all(ch.isalnum() or ch == "-" for ch in v)
+        return v if ok else None
+
     def link(self, draft_id: str) -> str:
         return f"{self.link_base}/intake/d/{draft_id}"
 
@@ -76,9 +86,15 @@ class Service:
         who = self.who(headers)
         listed = F.load(self.fields_path)
         with closing(drafts.connect(self.db_path)) as c:
+            conv = self.conversation(headers)
             if not fields:
-                return self._list(c, who, listed)
-            r = drafts.agent_write(c, who, listed, fields, self.days)
+                return self._list(c, who, conv, listed)
+            if conv is None:
+                # Without it a write could land in another conversation's draft,
+                # which is the mix of two projects counsel ruled out.
+                raise Refused("This tool can't tell which conversation it's in, so it saved nothing.  The "
+                              "people who run this service can fix that; nothing you did caused it.")
+            r = drafts.agent_write(c, who, conv, listed, fields, self.days)
         label = {f["id"]: f["label"] for f in listed}
         out = []
         if r["saved"]:
@@ -97,7 +113,7 @@ class Service:
                        f"{self.link_base}/intake/, which works after it is gone.")
         return "\n".join(out)
 
-    def _list(self, c, who: str, listed: list[dict]) -> str:
+    def _list(self, c, who: str, conv: str | None, listed: list[dict]) -> str:
         out = ["Nothing was written.  These are the fields of a submission, in order.  A draft opens only when "
                "this tool is given at least one field's text.", ""]
         for f in listed:
@@ -115,12 +131,15 @@ class Service:
                            "the primary text, and this tool won't guess them."
                            + ("  The page always ends with: " + "; ".join(f["always_last"]) + "."
                               if f["always_last"] else ""))
-        d = drafts.open_draft(c, who)
+        d = drafts.open_draft(c, who, conv) if conv else None
         if d is not None:
-            out += ["", f"The person already has a draft open: {self.link(d['id'])}  Unsent, it is deleted on "
-                        f"its own on {self._expires(d)}.  A write adds to that draft.  This tool never returns "
-                        f"what a draft holds; the person sees it on that page.  Their drafts are listed at "
-                        f"{self.link_base}/intake/."]
+            out += ["", f"This conversation already started a draft: {self.link(d['id'])}  Unsent, it is "
+                        f"deleted on its own on {self._expires(d)}.  A write adds to that draft.  This tool never "
+                        f"returns what a draft holds; the person sees it on that page."]
+        else:
+            out += ["", "This conversation hasn't started a draft.  A write starts one; it never adds to a "
+                        "draft from another conversation."]
+        out.append(f"The person's drafts, from every conversation, are listed at {self.link_base}/intake/.")
         return "\n".join(out)
 
     def timeline(self, headers: dict, date: str = "") -> str:

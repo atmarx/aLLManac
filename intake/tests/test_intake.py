@@ -179,3 +179,36 @@ def test_research_compliances_own_files_load():
     assert len(fl) == 13 and {f["id"] for f in fl if f["person_only"]} == {"proposal_status", "category"}
     said = T.answer(T.load(f"{kb}/dated-obligations.yaml"), None, dt.date(2026, 11, 11))
     assert not re.search(r"\d{4}-\d{2}-\d{2}", said) and "Today is Wednesday, 11 November 2026." in said
+
+
+# ---- one draft per conversation (counsel, 2026-11-12) -------------------------------
+
+def test_a_new_conversation_starts_its_own_draft_and_never_fills_anothers(svc):
+    first = _draft_id(svc.draft_fields(H(conv="conv-a"), {"title": "Project A"}))
+    second = _draft_id(svc.draft_fields(H(conv="conv-b"), {"title": "Project B", "work": "B's work"}))
+    assert first != second
+    c = _db(svc)
+    held = {r["field_id"]: r["value"] for r in c.execute("SELECT * FROM field WHERE draft_id=?", (first,))}
+    assert held == {"title": "Project A"}                       # B's work did not land in A's empty field
+    again = svc.draft_fields(H(conv="conv-a"), {"work": "A's work"})
+    assert _draft_id(again) == first                            # a conversation adds to its own draft
+    listed = svc.draft_fields(H(conv="conv-c"), {})
+    assert "hasn't started a draft" in listed and first not in listed and second not in listed
+
+
+def test_without_the_conversation_a_write_saves_nothing_and_a_listing_still_works(svc):
+    for conv in (None, "", "new", "{{LIBRECHAT_BODY_CONVERSATIONID}}"):
+        with pytest.raises(Refused, match="which conversation"):
+            svc.draft_fields(H(conv=conv), {"title": "A"})
+        assert "These are the fields" in svc.draft_fields(H(conv=conv), {})
+    assert _db(svc).execute("SELECT count(*) FROM draft").fetchone()[0] == 0
+
+
+def test_a_store_from_before_conversations_gets_the_column(tmp_path):
+    import sqlite3
+    old = sqlite3.connect(tmp_path / "old.sqlite")
+    old.executescript("CREATE TABLE draft (id TEXT PRIMARY KEY, owner TEXT NOT NULL, created_at TEXT NOT NULL, "
+                      "expires_at TEXT NOT NULL, sent_at TEXT, reference TEXT);")
+    old.close()
+    c = drafts.connect(str(tmp_path / "old.sqlite"))
+    assert "conversation" in {r["name"] for r in c.execute("PRAGMA table_info(draft)")}

@@ -30,12 +30,12 @@ Configuration, from the environment, all required for the page to serve:
   INTAKE_SESSION_SECRET     signs the session cookie; 32 bytes or more
   INTAKE_OFFICE             the office a submission goes to, as a reader names it
   INTAKE_OFFICE_CONTACT     where a person writes about something they sent
+and optional:
   INTAKE_OFFICE_AFTER_SEND     what the office does once it receives one, as its own
                                commitments; shown above the send button and on the
                                receipt.  Unset, the page says only what the portal does
   INTAKE_OFFICE_NO_OBLIGATION  whether a person has to send anything, in the office's
                                words; shown above the send button.  Unset, not shown
-and optional:
   INTAKE_BANNER             a test portal's banner text; empty means none
   INTAKE_EMAIL_CLAIM        the claim that names the person (default email)
   INTAKE_OFFICE_GROUP       the office's group at the issuer; unset, the office's
@@ -343,8 +343,9 @@ class Page:
                 f'these.</strong>  This list is how to get back to a draft after the conversation that made it '
                 f'is gone.</div>'
                 + (f'<ul>{"".join(items)}</ul>' if items else "<p>You have no drafts, sent or unsent.</p>")
-                + f'<p class="fine">Signed in as {e(s["email"])}.  An assistant in a new conversation adds to '
-                  f'your unsent draft, if you have one, and never shows you what it holds: that is this page.</p>'
+                + f'<p class="fine">Signed in as {e(s["email"])}.  Each conversation with the assistant starts '
+                  f'its own draft.  An assistant adds only to the draft its own conversation started, and never '
+                  f'shows you what one holds: that is this page.</p>'
                   f'<p><a href="{e(self.public or "")}/">Back to the chat</a></p>')
         return self.frame(f"Your drafts · {self.office}", body)
 
