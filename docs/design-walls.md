@@ -896,6 +896,18 @@ Check `retentionMode`, `indexSync`, `retainAgentFiles` and `Landing.tsx` on each
 
 ---
 
+## Hiding the paperclip starves the agent *(measured on 0.8.8, 2026-11-12)*
+
+The staff portal's rooms take no attachments.  The only setting that removes the composer's paperclip is `fileConfig.endpoints.<the agent's provider endpoint>.disabled: true`, because the composer looks up the file config of the agent's *provider* (the custom endpoint, `Portal` there), not `agents`.  **Don't use it on a box whose agents carry knowledge.**
+
+- **What it also does.**  At run time `primeResources` screens the agent's own `file_search` files through `screenPersistentFiles` → `filterFilesByEndpointRuntimeConfig` for that same provider endpoint, and that function returns `[]` outright when the config says `disabled`.  The agent still has its file ids, the records and the vectors are intact, and the tool is still offered, but the search answers "No files to search."  `supportedMimeTypes` and `fileSizeLimit` on that endpoint screen the agent's knowledge the same way, so narrowing them is no way round it either.
+- **Measured.**  The portal's explainer, asked as an ordinary member (eval case EX7): FAIL with `disabled: true`, twice; PASS, two searches of its briefing, with that one line removed and nothing else changed.  The seeder's own checks stayed green throughout, because nothing they read changes.
+- **The lock instead.**  Uploads are refused at the edge (`site/caddy/chat/*.caddy`, 403 on `POST /api/files`), which the seeder never crosses.  Config alone was never a lock anyway: with the paperclip hidden, the API still took a member's upload.  The cost is a paperclip that shows and fails with the edge's sentence.
+
+Check `filterFilesByEndpointRuntimeConfig` and the composer's attach condition on each pin bump: if they ever read separate settings, the paperclip can go without the knowledge.
+
+---
+
 ## A reboot leaves every LibreChat unable to sign anyone in — and `smoke` stays green *(measured 2026-09-29)*
 
 LibreChat discovers its OpenID issuer **once, at boot**, and never retries.  If Keycloak isn't answering at that moment, it logs `OpenID Connect configuration failed - strategy not registered`, starts listening anyway, and every sign-in returns 500 from then on.
