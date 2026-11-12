@@ -90,7 +90,7 @@ def test_the_page_states_and_what_the_office_receives(svc):
         drafts.submit(c, did, me, fl, asserted=True)
     for f in ("title", "work", "stands"):
         drafts.confirm(c, did, me, by[f])
-    with pytest.raises(drafts.Blocked, match="assertion"):
+    with pytest.raises(drafts.Blocked, match="Tick the box"):
         drafts.submit(c, did, me, fl, asserted=False)
     ref = drafts.submit(c, did, me, fl, asserted=True)
     assert ref.startswith("IN-")

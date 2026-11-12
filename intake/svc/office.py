@@ -8,7 +8,10 @@ carries a field, and nothing here edits one.  Every opening of a submission
 is logged, who and when, never what it showed (counsel's line, the same as
 Et Al's faculty door), and the log is shown to the office on the submission.
 A withdrawal is a request recorded beside the submission; it changes nothing
-in what was received.  The list shows no field, so every read of what a
+in what was received.  The office marks two things and no words (research
+compliance, 2026-11-12): who will answer, set by that member for themselves,
+and when a reply went and how.  No outcome and no note: a determination lives
+in the office's own records.  A later mark shows on top; the history stays.  The list shows no field, so every read of what a
 person wrote is an opening the log counts.
 """
 
@@ -17,6 +20,8 @@ from . import drafts, words
 # How a withdrawal request reached the office.  A fixed list, so a record
 # never holds anyone's words.
 HOW = ("by email to the office's address", "by letter", "in person", "by phone")
+# How a reply went to the person.
+REPLY_HOW = ("by email to the person's address", "by letter", "in person", "by phone")
 
 
 def sent(c) -> list[dict]:
@@ -27,8 +32,11 @@ def sent(c) -> list[dict]:
                        "ORDER BY sent_at DESC, id"):
         opens = c.execute("SELECT count(*), max(at) FROM office_open WHERE draft_id=?", (d["id"],)).fetchone()
         w = c.execute("SELECT min(received_on) FROM withdrawal WHERE draft_id=?", (d["id"],)).fetchone()[0]
+        taken, replied = latest(c, d["id"])
         out.append({"id": d["id"], "owner": d["owner"], "sent_at": d["sent_at"], "reference": d["reference"],
-                    "opened": opens[0], "last_opened": opens[1], "withdrawal": w})
+                    "opened": opens[0], "last_opened": opens[1], "withdrawal": w,
+                    "taken_by": taken["by_name"] if taken else None,
+                    "replied_on": replied["on_date"] if replied else None})
     return out
 
 
@@ -63,3 +71,32 @@ def record_withdrawal(c, draft_id: str, received_on: str, how: str, by: str, nam
         raise drafts.Blocked("Say how the request came, from the list.")
     c.execute("INSERT INTO withdrawal (draft_id, received_on, how, recorded_by, recorded_by_name, recorded_at) "
               "VALUES (?,?,?,?,?,?)", (draft_id, d.isoformat(), how, by, name, drafts.now()))
+
+
+def marks(c, draft_id: str) -> list:
+    """Every mark on a submission, newest first."""
+    return c.execute("SELECT * FROM office_mark WHERE draft_id=? ORDER BY id DESC", (draft_id,)).fetchall()
+
+
+def latest(c, draft_id: str):
+    """(the latest "taken", the latest "replied"), either None."""
+    q = "SELECT * FROM office_mark WHERE draft_id=? AND kind=? ORDER BY id DESC LIMIT 1"
+    return (c.execute(q, (draft_id, "taken")).fetchone(), c.execute(q, (draft_id, "replied")).fetchone())
+
+
+def take(c, draft_id: str, by: str, name: str) -> None:
+    """The member who will answer, for themselves only: `by` is always the session's own."""
+    c.execute("INSERT INTO office_mark (draft_id, kind, at, by, by_name) VALUES (?,?,?,?,?)",
+              (draft_id, "taken", drafts.now(), by, name))
+
+
+def replied(c, draft_id: str, on: str, how: str, by: str, name: str) -> None:
+    d = words.parse(on)
+    if d is None:
+        raise drafts.Blocked("The date the reply went is a full date.")
+    if d > words.today():
+        raise drafts.Blocked("The date the reply went can't be later than today.")
+    if how not in REPLY_HOW:
+        raise drafts.Blocked("Say how the reply went, from the list.")
+    c.execute("INSERT INTO office_mark (draft_id, kind, at, by, by_name, on_date, how) VALUES (?,?,?,?,?,?,?)",
+              (draft_id, "replied", drafts.now(), by, name, d.isoformat(), how))

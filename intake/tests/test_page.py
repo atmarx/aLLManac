@@ -179,7 +179,7 @@ def test_confirming_changing_and_sending(rig):
     send = t.split("Send it")[1]
     assert send.index("does not delete what was received") < send.index("Send to the compliance office")
     no = c.post(f"/intake/d/{did}/send", data={"csrf": csrf})
-    assert "Sending needs your assertion" in no.text
+    assert "Tick the box above the button" in no.text
     r = c.post(f"/intake/d/{did}/send", data={"csrf": csrf, "assert": "yes"})
     assert r.status_code == 303
     receipt = c.get(f"/intake/d/{did}").text
@@ -311,3 +311,30 @@ def test_the_persons_receipt_tells_their_own_answer_from_the_draft(rig):
 def closing(svc):
     from svc import drafts
     return _closing(drafts.connect(svc.db_path))
+
+
+def test_the_offices_two_marks_are_who_will_answer_and_when_a_reply_went(rig):
+    c, page, idp, svc = rig
+    did, ref = _sent(c, page, svc)
+    sign_in(c, page, "casey@example.edu", office=True, name="Casey Officer")
+    ok = c.post(f"/intake/office/s/{ref}/mark", data={"csrf": "tok", "op": "take", "by": "someone@example.edu"})
+    assert "You're marked" in html.unescape(ok.text)
+    sign_in(c, page, "riley@example.edu", office=True, name="Riley Officer")
+    c.post(f"/intake/office/s/{ref}/mark", data={"csrf": "tok", "op": "take"})
+    bad = c.post(f"/intake/office/s/{ref}/mark", data={"csrf": "tok", "op": "replied", "replied_on": "2026-11-12",
+                                                       "how": "a note under the door"})
+    assert bad.status_code == 400
+    c.post(f"/intake/office/s/{ref}/mark", data={"csrf": "tok", "op": "replied", "replied_on": "2026-11-12",
+                                                 "how": "by letter"})
+    lst = c.get("/intake/office").text
+    assert "<td>Riley Officer</td><td>12 November 2026</td>" in lst            # the later one on top
+    one = html.unescape(c.get(f"/intake/office/s/{ref}").text)
+    assert "Riley Officer, since" in one and "12 November 2026, by letter" in one
+    with closing(svc) as conn:
+        rows = [tuple(r) for r in conn.execute("SELECT kind, by FROM office_mark ORDER BY id")]
+        # "Taken" is always the session's own member, whatever the form says; the history stays.
+        assert rows == [("taken", "casey@example.edu"), ("taken", "riley@example.edu"),
+                        ("replied", "riley@example.edu")]
+        import sqlite3
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute("DELETE FROM office_mark")

@@ -546,14 +546,16 @@ class Page:
             rows = O.sent(c)
         trs = "".join(
             f'<tr><td><a href="/intake/office/s/{e(r["reference"])}">{e(r["reference"])}</a></td>'
-            f'<td>{e(self.short(r["sent_at"]))}</td><td>{e(r["owner"])}</td>'
+            f'<td>{e(self.short(r["sent_at"]))}</td><td>{e(r["owner"])}</td><td>{e(r["taken_by"] or "")}</td>'
+            f'<td>{e(words.day(words.parse(r["replied_on"]))) if r["replied_on"] else ""}</td>'
             f'<td>{"Requested " + e(words.day(words.parse(r["withdrawal"]))) if r["withdrawal"] else ""}</td>'
             f'<td>{"Not yet" if not r["opened"] else e(str(r["opened"]) + (" time, " if r["opened"] == 1 else " times, last ") + words.day(dt.datetime.fromisoformat(r["last_opened"]).astimezone(self.tz).date()))}</td></tr>'
-            for r in rows) or '<tr><td colspan="5">Nothing has been sent yet.</td></tr>'
+            for r in rows) or '<tr><td colspan="7">Nothing has been sent yet.</td></tr>'
         body = (f'<h1>Submissions received</h1><div class="where"><strong>Signed in as {e(s["name"])}, in '
                 f'{e(self.office)}\'s group.</strong>  Opening a submission is logged: who opened which, and '
                 f'when.  The log never records what it showed.</div><table><thead><tr><th>Reference</th>'
-                f'<th>Sent</th><th>From</th><th>Withdrawal</th><th>Opened by the office</th></tr></thead>'
+                f'<th>Sent</th><th>From</th><th>Taken by</th><th>Replied</th><th>Withdrawal</th>'
+                f'<th>Opened by the office</th></tr></thead>'
                 f'<tbody>{trs}</tbody></table><p class="fine">This list shows no field from any submission.  '
                 f'To read one, open it.</p>')
         return self.frame(f"Submissions received · {self.office}", body)
@@ -573,6 +575,7 @@ class Page:
             received = self._received(c, d["id"], fl, office=True)
             ws = O.withdrawals(c, d["id"])
             log = O.openings(c, d["id"])
+            taken, replied = O.latest(c, d["id"])
         wl = "".join(f'<p><span class="chip wait">Requested</span> {e(words.day(words.parse(w["received_on"])))}, '
                      f'{e(w["how"])}, recorded by {e(w["recorded_by_name"])}.</p>' for w in ws) \
             or "<p>No withdrawal has been requested.</p>"
@@ -582,12 +585,29 @@ class Page:
                 f'request</legend><label>The date it reached the office <input type="date" name="received_on">'
                 f'</label> <label>How it came <select name="how">{how}</select></label><div class="meta">'
                 f'<button type="submit">Record it</button></div></fieldset></form>')
+        tk = (f'{e(taken["by_name"])}, since {e(self.short(taken["at"]))}<span class="fine">  Set by '
+              f'{e(taken["by_name"])}.  Only the member who will answer sets it, for themselves.</span>'
+              if taken else "No one yet")
+        rp = (f'{e(words.day(words.parse(replied["on_date"])))}, {e(replied["how"])}<span class="fine">  Recorded '
+              f'by {e(replied["by_name"])}</span>' if replied else "Not yet")
+        reply_how = "".join(f'<option value="{e(h)}">{e(h[0].upper() + h[1:])}</option>' for h in O.REPLY_HOW)
+        marks = (f'<h2>The office\'s marks</h2><dl class="record"><dt>Taken by</dt><dd>{tk}</dd><dt>Replied</dt>'
+                 f'<dd>{rp}</dd></dl><form method="post" action="/intake/office/s/{e(ref)}/mark">'
+                 f'<input type="hidden" name="csrf" value="{e(s["csrf"])}"><fieldset class="field"><legend>Mark it'
+                 f'</legend><div class="actions" style="margin-top:0"><button type="submit" name="op" value="take">'
+                 f'I\'ll answer this one</button></div><p style="margin:1rem 0 0.4rem">Record a reply: <label>the '
+                 f'date <input type="date" name="replied_on"></label> <label>how <select name="how">{reply_how}'
+                 f'</select></label> <button type="submit" name="op" value="replied">Record it</button></p>'
+                 f'</fieldset></form><p class="fine">Two marks and no words: who will answer, and when a reply '
+                 f'went.  No outcome and no note.  A determination lives in the office\'s own records, never on a '
+                 f'page built to show what a person sent.  Every mark stays; a later one shows on top of an '
+                 f'earlier one, and the history is kept.</p>')
         opens = "".join(f'<tr><td>{e(self.short(o["at"]))}</td><td>{e(o["reader_name"])}'
                         f'{" (you)" if o["reader"] == s["email"] and o["at"] == at else ""}</td></tr>' for o in log)
         body = (f'<p class="fine" style="margin:0 0 0.4rem"><a href="/intake/office">Submissions received</a> ›'
                 f'</p><h1>{e(ref)}</h1><div class="where"><strong>Sent by {e(d["owner"])}, '
                 f'{e(self.short(d["sent_at"]))}.</strong>  You opened it at {e(self._at(at))}.  That is logged, '
-                f'as every opening is.</div><h2>Withdrawal</h2>{wl}<p class="fine">A withdrawal request is '
+                f'as every opening is.</div>{marks}<h2>Withdrawal</h2>{wl}<p class="fine">A withdrawal request is '
                 f'recorded beside the submission and changes nothing in it.  What the office does with the '
                 f'request is the office\'s decision, and the person was told so before sending.</p>{form}'
                 f'<h2>What the person sent</h2><p class="fine">Exactly what they confirmed, field by field.  The '
@@ -598,6 +618,37 @@ class Page:
                 f'and quote the reference.  Leave what they wrote out of the mail: the reference tells '
                 f'them which one you mean.</p>')
         return self.frame(f"{ref} · {self.office}", body)
+
+    async def office_mark(self, request):
+        """One of the office's two marks.  "Taken" is always the session's own member."""
+        s, page = self.office_session(request)
+        if page:
+            return page
+        form = await request.form()
+        if not hmac.compare_digest(str(form.get("csrf", "")), s["csrf"]):
+            return self.note("That didn't go through", "This page was open too long, or came from somewhere "
+                             "else.  Reload it and try again; nothing was recorded.", status=403)
+        ref = request.path_params["ref"]
+        back = f'<a href="/intake/office/s/{e(ref)}">Back to {e(ref)}</a>'
+        with closing(drafts.connect(self.svc.db_path)) as c:
+            d = O.by_reference(c, ref)
+            if d is None:
+                return self.note("No submission has that reference", status=404)
+            try:
+                op = form.get("op")
+                if op == "take":
+                    O.take(c, d["id"], s["email"], s["name"])
+                    done = "You're marked as the one who will answer it."
+                elif op == "replied":
+                    O.replied(c, d["id"], str(form.get("replied_on", "")), str(form.get("how", "")),
+                              s["email"], s["name"])
+                    done = "The reply is recorded."
+                else:
+                    return self.note("Nothing was recorded", back, status=400)
+            except drafts.Blocked as b:
+                return self.note("Nothing was recorded", e(str(b)), back, status=400)
+        # As with a withdrawal: no redirect to the submission, which would be another opening.
+        return self.note(done, "It sits beside the submission and changes nothing in what was received.", back)
 
     async def office_withdrawal(self, request):
         s, page = self.office_session(request)
@@ -633,3 +684,4 @@ def register(mcp, page: Page) -> None:
     mcp.custom_route("/intake/office", methods=["GET"])(page.office_list)
     mcp.custom_route("/intake/office/s/{ref}", methods=["GET"])(page.office_one)
     mcp.custom_route("/intake/office/s/{ref}/withdrawal", methods=["POST"])(page.office_withdrawal)
+    mcp.custom_route("/intake/office/s/{ref}/mark", methods=["POST"])(page.office_mark)

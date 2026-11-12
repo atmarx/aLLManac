@@ -67,6 +67,20 @@ CREATE TABLE IF NOT EXISTS withdrawal (
   recorded_by_name TEXT NOT NULL,
   recorded_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS office_mark (
+  id INTEGER PRIMARY KEY,
+  draft_id TEXT NOT NULL,
+  kind TEXT NOT NULL,               -- taken | replied
+  at TEXT NOT NULL,
+  by TEXT NOT NULL,
+  by_name TEXT NOT NULL,
+  on_date TEXT,                     -- replied: the date the reply went
+  how TEXT                          -- replied: one of office.REPLY_HOW
+);
+CREATE TRIGGER IF NOT EXISTS office_mark_kept BEFORE UPDATE ON office_mark
+  BEGIN SELECT RAISE(ABORT, 'a mark is kept as recorded'); END;
+CREATE TRIGGER IF NOT EXISTS office_mark_kept_d BEFORE DELETE ON office_mark
+  BEGIN SELECT RAISE(ABORT, 'a mark is kept as recorded'); END;
 CREATE TRIGGER IF NOT EXISTS office_open_kept BEFORE UPDATE ON office_open
   BEGIN SELECT RAISE(ABORT, 'the office log is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS office_open_kept_d BEFORE DELETE ON office_open
@@ -253,7 +267,7 @@ def submit(c, draft_id: str, viewer: str, fields: list[dict], asserted: bool) ->
     """The person's one assertion.  Returns the reference."""
     _unsent(c, draft_id, viewer)
     if not asserted:
-        raise Blocked("Sending needs your assertion, the box above the button.")
+        raise Blocked("Tick the box above the button before you send.")
     left = outstanding(c, draft_id, fields)
     if left:
         raise Blocked("Not confirmed yet: " + "; ".join(r["label"] for r in left) + ".")

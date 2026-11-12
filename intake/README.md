@@ -49,8 +49,9 @@ The client also needs a **post-logout redirect** of `https://<chat host>/intake/
 - **The list shows no field:** reference, when sent, who sent it, any withdrawal request, and how often the office has opened it.  So every read of what a person wrote is an opening.
 - **Opening one is logged before anything of it is read:** who and when, never what it showed (counsel, 11-12).  The submission shows its own log, colleagues included.
 - **A withdrawal request** is recorded beside it (the date it arrived, and how, from a fixed list) and changes nothing in what was received.  Recording one doesn't reopen the submission, so it isn't counted as a read.
+- **Two marks and no words** (research compliance, 11-12): **taken by**, set by the member who will answer, for themselves only, with one button; and **replied**, a date and how, from a fixed list.  A later mark shows on top and the history stays.  No outcome and no note.
 - **No print, no download, no edit, no agent.**  The store is the record.
-- **Both tables are append-only:** triggers refuse an update or a delete.  They belong with the submissions in the backup.
+- **The log, withdrawals and marks are append-only:** triggers refuse an update or a delete.  All three belong with the submissions in the backup.
 
 The edge routes `/intake/*` on the chat's host to this service and nothing else of it: `/mcp` stays reachable only from the chat.
 
@@ -63,5 +64,5 @@ An unsent draft is deleted on its own after `INTAKE_DRAFT_DAYS`.  The number is 
 ## Tests
 
 ```
-python -m pytest -q tests        # 32 pass; the last checks the office's own files when they are on the machine
+python -m pytest -q tests        # 33 pass; the last checks the office's own files when they are on the machine
 ```
