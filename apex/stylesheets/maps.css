@@ -17,7 +17,19 @@
   --map-slate: #a3a9c2;
   --map-rule: #3a3f55;
 }
-.map svg { display: block; width: 100%; min-width: 720px; height: auto; }
+.map svg { display: block; width: 100%; height: auto; }
+/* Each map is drawn twice.  A screen with room gets the wide one; a narrow
+   one gets the tall one, at about the size it was drawn. */
+.map .map-wide { min-width: 720px; }
+.map .map-tall { display: none; max-width: 400px; }
+@media (max-width: 759px) {
+  .map .map-wide { display: none; }
+  .map .map-tall { display: block; }
+}
+@media print {
+  .map .map-wide { display: block; min-width: 0; }
+  .map .map-tall { display: none; }
+}
 .map figcaption { max-width: none; margin: .4em 0 0; text-align: left; font-style: normal; color: var(--map-slate); }
 .map text { font-family: inherit; }
 .map-name  { font-size: 20px; font-weight: 650; fill: var(--map-ink); }
@@ -34,6 +46,7 @@
 .map-keeps { fill: var(--map-ink); }
 .map-drop  { stroke: var(--map-ink); stroke-width: 1.25; stroke-dasharray: 2 5; stroke-linecap: round; }
 .map-rule  { stroke: var(--map-rule); stroke-width: 1; }
+.map-rule-tall { stroke-width: 3; stroke-linecap: round; }
 .map-written { stroke: var(--map-message); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
 .map-traveller { fill: var(--map-paper); stroke: var(--map-message); stroke-width: 3; }
 .map-answer { fill: var(--map-message); }

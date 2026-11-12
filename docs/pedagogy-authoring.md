@@ -221,5 +221,9 @@ A page can carry an animated picture of how something works.  The page says `<!-
 
 **A guide cannot see a picture.**  Each data file has a `describe:` paragraph, and the corpus gets that paragraph where the marker was.  Write it as a paragraph that stands alone, and write the page's own text so it is complete without the picture.
 
-**A map wants the page's full width.**  Give the page `hide: [toc]` in its front matter.  On a narrow screen the picture scrolls sideways at a readable size.  A layout drawn for a phone is not built.
+**A map wants the page's full width.**  Give the page `hide: [toc]` in its front matter.
+
+**Every map is drawn twice from the same data file.**  A screen at least 760 pixels wide gets the wide drawing.  A narrower one gets a tall drawing, where the line runs down the page and each stop's words sit beside it.  The data file breaks its lines for the wide drawing; the tall one joins them and breaks them again, so a line break in a data file never carries meaning.  A new layout needs both drawings.
+
+**The dark colours are there for a deployment that turns on a dark palette.**  The site as shipped has none.  Both drawings were checked against Material's `slate` scheme on 2026-11-12.
 
