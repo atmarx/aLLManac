@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!--
+  MOCKUP.  Where a submission goes once it's sent: the office's page.
+  Spec: docs/staff-portal-screens.md, "5. The office's page".
+
+  Research compliance's ruling (staff-portal.md, sixteenth round) and
+  counsel's read (staff-portal-counsel.md): a submission stays in the
+  intake's own store, and the office reads it here and nowhere else.  No
+  agent reads it, no mail carries a field, and a withdrawal is a request
+  recorded beside it.  Every opening is logged: who opened which, and when,
+  never what it showed.
+
+  SIGNED IN, the office's group only, on the chat's own host beside the
+  review page, signed in the same way.  Two views on one page here: the list
+  (which shows no field at all, so every read of what someone wrote is an
+  opening that's logged) and one submission.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Submissions received</title>
+<link rel="stylesheet" href="portal.css">
+<style>
+  .view { border: 1px solid var(--rule); border-radius: 8px; padding: 1.4rem 1.6rem; margin: 1rem 0 2rem; }
+  .view > h1 { font-size: 1.45rem; }
+</style>
+</head>
+<body>
+<div class="invented" role="note">This is a test portal.  The people, projects and institutions on it are invented.</div>
+<main class="wide">
+  <p class="fine">Mockup: two views of one page.</p>
+
+  <!-- ============================================================ -->
+  <div class="view">
+    <h1>Submissions received</h1>
+    <div class="where">
+      <strong>Signed in as Riley Stub, in the <span class="slot">{{INTAKE_OFFICE}}</span>'s group.</strong>
+      Opening a submission is logged: who opened which, and when.  The log never records what it showed.
+    </div>
+
+    <table>
+      <thead><tr><th>Reference</th><th>Sent</th><th>From</th><th>Withdrawal</th><th>Opened by the office</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#one">RC-2026-0148</a></td><td>12 Nov, 4:05 pm</td><td>Sam Sample</td><td></td><td>Not yet</td></tr>
+        <tr><td><a href="#one">RC-2026-0147</a></td><td>11 Nov, 9:52 pm</td><td>Avery Placeholder</td><td>Requested 12 Nov</td><td>2 times, last 12 Nov</td></tr>
+        <tr><td><a href="#one">RC-2026-0146</a></td><td>10 Nov, 11:20 am</td><td>Kit Fixture</td><td></td><td>1 time, 10 Nov</td></tr>
+      </tbody>
+    </table>
+    <p class="fine">This list shows no field from any submission.  To read one, open it.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <div class="view" id="one">
+    <p class="fine" style="margin:0 0 0.4rem"><a href="#">Submissions received</a> ›</p>
+    <h1>RC-2026-0147</h1>
+    <div class="where">
+      <strong>Sent by Avery Placeholder (avery.placeholder@example.edu), 11 November 2026, 9:52 pm.</strong>
+      You opened it at 10:14 am.  That is logged, as every opening is.
+    </div>
+
+    <h2>Withdrawal</h2>
+    <p><span class="chip wait">Requested</span> 12 November 2026, by email to <span class="slot">{{INTAKE_OFFICE_CONTACT}}</span>, recorded by Casey Sample.</p>
+    <p class="fine">A withdrawal request is recorded beside the submission and changes nothing in it.  What the office does with the request is the office's decision, and the person was told so before sending.</p>
+
+    <h2>What the person sent</h2>
+    <p class="fine">Exactly what they confirmed, field by field.  The assistant's draft and the conversation were never sent and aren't stored.</p>
+    <dl class="record">
+      <dt>Project title</dt>
+      <dd>Sensor calibration for low-power field instruments
+        <span class="fine">Confirmed 9:41 pm · as drafted</span></dd>
+
+      <dt>What the project does, in plain terms</dt>
+      <dd>We build and test calibration methods for small battery-powered sensors used in river monitoring.  Two partner institutions supply field data; we supply the methods and the analysis.
+        <span class="fine">Confirmed 9:48 pm · changed from the draft by the person</span></dd>
+
+      <dt>Who funds it</dt>
+      <dd>A federal agency grant, award number not yet issued
+        <span class="fine">Confirmed 9:49 pm · as drafted</span></dd>
+
+      <dt>Outside institutions involved</dt>
+      <dd>Sample Polytechnic (supplies field data)<br>Fixture Water Institute (supplies field data)
+        <span class="fine">Confirmed 9:43 pm · as drafted</span></dd>
+
+      <dt>Which part of the rule the person thinks applies</dt>
+      <dd>I'm not sure, and I'd like the office to tell me
+        <span class="fine">Answered 9:50 pm · the person's own answer; the assistant can't fill this one</span></dd>
+
+      <dt>When the work starts</dt>
+      <dd><em>Not answered</em></dd>
+    </dl>
+
+    <h2>Who in the office has opened it</h2>
+    <table>
+      <thead><tr><th>When</th><th>Who</th></tr></thead>
+      <tbody>
+        <tr><td>12 Nov, 9:30 am</td><td>Casey Sample</td></tr>
+        <tr><td>12 Nov, 10:14 am</td><td>Riley Stub (you)</td></tr>
+      </tbody>
+    </table>
+
+    <p>To reply, write to the person at the address above and quote the reference.</p>
+  </div>
+
+  <p class="mock-note">Mockup.  No print or download button, and no agent: the store is the record, and a copy in a mailbox or a folder sits outside its schedule.  Nothing here edits a field.  What the office does next (a status, who takes it, a reply recorded here) isn't decided, so the page offers none of it yet.  Names are placeholders.</p>
+</main>
+</body>
+</html>

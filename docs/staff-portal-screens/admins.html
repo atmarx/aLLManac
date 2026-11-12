@@ -30,22 +30,24 @@
 
   <div class="where done">
     <strong>Correct as of 2 December 2026.</strong>
-    The notice gives these roles and their number.  This page gives the names, and changes when the people do.
+    The notice gives these roles and the number of accounts.  This page gives the names, and changes when the people do.
   </div>
 
-  <h2>The people who keep it running</h2>
-  <p>They can read the conversations held on this system, where they are stored.  They do that to keep it working, not to review what anyone wrote.</p>
+  <h2>Who can reach the server</h2>
+  <p>The administration screens show no one's conversations to anyone.  Whoever can reach the server can technically reach a conversation until it is deleted.  They do that to keep the system working, not to review what anyone wrote.</p>
   <table>
-    <thead><tr><th>Name</th><th>Role</th><th>Since</th></tr></thead>
+    <thead><tr><th>Who</th><th>How they reach it</th><th>Since</th></tr></thead>
     <tbody>
-      <tr><td>Morgan Mock</td><td><span class="slot">{{ADMIN_ROLES}}</span>: platform administrator</td><td>Nov 2026</td></tr>
-      <tr><td>Jamie Fixture</td><td>Database administrator</td><td>Nov 2026</td></tr>
+      <tr><td>Morgan Mock, the operator</td><td>The one account on the server</td><td>Nov 2026</td></tr>
+      <tr><td>Automated agents that work for the operator</td><td>Under the operator's account.  They are software, not people</td><td>Nov 2026</td></tr>
+      <tr><td><span class="slot">{{HOST_ADMINS}}</span></td><td>They run the machine the server runs on, and can reach its disk</td><td>Nov 2026</td></tr>
     </tbody>
   </table>
+  <p class="fine">People with an account on the server: 1.  The rows above are every kind of reach, so the count doesn't hide the rest.</p>
 
   <p class="fine">Questions about this list go to <span class="slot">{{COMPLIANCE_OFFICE}}</span>, at <span class="slot">{{COMPLIANCE_CONTACT}}</span>.</p>
 
-  <p class="mock-note">Mockup.  The sentence "They can read … where they are stored" is measured (@geordi, 11-11): the admin panel and API show no one's chats and the engine refuses another person's chat to an admin, so the reading is only where the data is stored, on the box.  Insights, the one view that would show first messages, stays off.  Names are placeholders.  Served on the chat's own host, signed in against the chat's issuer.</p>
+  <p class="mock-note">Mockup of the first box: one account (@geordi's count, 11-12), the roles in research compliance's words, and the notice's two sentences about reach.  Measured on 0.8.8: the admin screens have no route to a conversation, and Insights, the one view that would show first messages, stays off.  Names are placeholders.  Served on the chat's own host, signed in the same way as the review page.</p>
 </main>
 </body>
 </html>
