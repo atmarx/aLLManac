@@ -285,6 +285,20 @@ def main() -> int:
               f"The endpoint's name must equal MODEL_PROVIDER_NAME (docs/customizing.md).")
         bad += 1
 
+    # Under a deadline on every chat, an agent's knowledge files take the
+    # same deadline unless the config keeps them: the hourly sweep would empty
+    # every agent's knowledge that many hours after a seed, and nothing before
+    # this line would see it until it had happened (design-walls.md, "A chat
+    # that is meant to keep nothing"; @geordi on the portal's box, 2026-11-12).
+    iface = cfg.get("interface") or {}
+    if iface.get("retentionMode") == "all" and any(m["knowledge"] for m in meant.values()):
+        if iface.get("retainAgentFiles") is True:
+            print(f"{OK}retentionMode: all, and retainAgentFiles keeps the agents' knowledge past the chats' deadline")
+        else:
+            print(f"{BAD}retentionMode: all without interface.retainAgentFiles: true — every agent's "
+                  f"knowledge files expire with the chats' deadline after each seed")
+            bad += 1
+
     print("\nthe guides")
     claimed = set()
     # Guides that ANSWER (they have a corpus).  The front desk routes instead,
