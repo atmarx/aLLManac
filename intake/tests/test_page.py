@@ -340,3 +340,23 @@ def test_the_offices_two_marks_are_who_will_answer_and_when_a_reply_went(rig):
         import sqlite3
         with pytest.raises(sqlite3.IntegrityError):
             conn.execute("DELETE FROM office_mark")
+
+
+def test_the_receipt_shows_what_the_office_recorded_and_never_who(rig):
+    c, page, idp, svc = rig
+    did, ref = _sent(c, page, svc)
+    sign_in(c, page)
+    t = html.unescape(c.get(f"/intake/d/{did}").text)
+    assert "The office hasn't opened it yet." in t and "A reply to you" not in t
+    sign_in(c, page, "casey@example.edu", office=True, name="Casey Officer")
+    c.get(f"/intake/office/s/{ref}")
+    c.post(f"/intake/office/s/{ref}/mark", data={"csrf": "tok", "op": "replied", "replied_on": "2026-11-12",
+                                                 "how": "by email to the person's address"})
+    c.post(f"/intake/office/s/{ref}/withdrawal", data={"csrf": "tok", "received_on": "2026-11-12",
+                                                       "how": "by letter"})
+    sign_in(c, page)
+    t = html.unescape(c.get(f"/intake/d/{did}").text)
+    assert "The office opened it.  It first did on" in t
+    assert "recorded as sent on 12 November 2026, by email to your address" in t
+    assert "Your request to withdraw it was recorded, as received on 12 November 2026" in t
+    assert "Casey" not in t and "casey@" not in t

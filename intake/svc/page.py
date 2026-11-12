@@ -501,6 +501,24 @@ class Page:
                       f'{e(self._at(r["confirmed_at"]))} · {e(how)}</span></dd>')
         return f'<dl class="record">{items}</dl>'
 
+    def _recorded(self, c, did) -> str:
+        """What the office recorded about this submission, never which member."""
+        r = O.for_the_person(c, did)
+        opened = (f"The office opened it.  It first did on {e(self._day(r['first_opened']))}."
+                  if r["first_opened"] else "The office hasn't opened it yet.")
+        lines = [opened]
+        if r["replied_on"]:
+            lines.append(f"A reply to you was recorded as sent on {e(words.day(words.parse(r['replied_on'])))}, "
+                         f"{e(r['replied_how'])}.  If it hasn't reached you, write to {e(self.contact)} and quote "
+                         f"the reference.")
+        if r["withdrawal"]:
+            lines.append(f"Your request to withdraw it was recorded, as received on "
+                         f"{e(words.day(words.parse(r['withdrawal'])))}.  It changes nothing in what the office "
+                         f"received.")
+        return ('<h2>What the office has recorded</h2>' + "".join(f"<p>{x}</p>" for x in lines)
+                + '<p class="fine">This page shows that the office did these things, not who in it did.  It '
+                  'promises no date.</p>')
+
     def receipt(self, c, d, fl):
         office = e(self.office)
         body = (f'<h1>Sent to {office}</h1><div class="where done" role="status"><strong>Received '
@@ -513,6 +531,7 @@ class Page:
                 f'any draft text you replaced.  If you want to change something you sent, write to '
                 f'{e(self.contact)} and quote the reference.  Asking to withdraw it is a request to the '
                 f'office.  It does not delete what was received.  This page can\'t be edited now.</p>'
+                f'{self._recorded(c, d["id"])}'
                 f'<h2>What the office received</h2><p class="fine">This is yours to keep: select it and copy it, '
                 f'or print it.</p>{self._received(c, d["id"], fl, office=False)}<div class="actions">'
                 f'<button type="button" onclick="window.print()">Print or save a copy</button>'

@@ -100,3 +100,22 @@ def replied(c, draft_id: str, on: str, how: str, by: str, name: str) -> None:
         raise drafts.Blocked("Say how the reply went, from the list.")
     c.execute("INSERT INTO office_mark (draft_id, kind, at, by, by_name, on_date, how) VALUES (?,?,?,?,?,?,?)",
               (draft_id, "replied", drafts.now(), by, name, d.isoformat(), how))
+
+
+# How a reply went, as the person reads it on their own receipt.
+REPLY_HOW_TO_THEM = dict(zip(REPLY_HOW, ("by email to your address", "by letter", "in person", "by phone")))
+
+
+def for_the_person(c, draft_id: str) -> dict:
+    """What the office recorded about a person's own submission, for their
+    receipt (research compliance, 2026-11-12, from counsel's offer): that it
+    was opened and when it first was, the latest reply recorded and how it
+    went, and any request to withdraw it.  Never which member: the person is
+    shown that the office did, not who in it."""
+    first = c.execute("SELECT min(at) FROM office_open WHERE draft_id=?", (draft_id,)).fetchone()[0]
+    _, replied = latest(c, draft_id)
+    w = c.execute("SELECT min(received_on) FROM withdrawal WHERE draft_id=?", (draft_id,)).fetchone()[0]
+    return {"first_opened": first,
+            "replied_on": replied["on_date"] if replied else None,
+            "replied_how": REPLY_HOW_TO_THEM.get(replied["how"]) if replied else None,
+            "withdrawal": w}

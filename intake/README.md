@@ -27,6 +27,7 @@ The page's operations are in `svc/drafts.py` (`person_set`, `confirm`, `put_draf
 - **The session** is a cookie this service signs (HMAC-SHA256), HttpOnly, Secure, SameSite=Lax, on `/intake`, for eight hours.  Every form also carries the session's own token.
 - **The boundary is the session, not the link.**  A draft opens only for the email that made it.  Someone else's draft names the viewer and nothing about the draft; a missing, expired or deleted draft is one page; a sent draft shows only its receipt.
 - **Words** are Zoe's mockup placeholders until Piper writes them, with counsel's withdrawal sentence above the button (11-12) and, after sending, what the office received, for the person to copy or print.
+- **The receipt says what the office recorded** about the person's own submission (research compliance, 11-12): that it was opened and when it first was, the latest reply recorded and how it went, and a withdrawal request.  Never which member, and no date promised.
 
 What a box needs (all in `compose.yml`; unset, the page says it isn't set up and the tools still work):
 
@@ -64,5 +65,5 @@ An unsent draft is deleted on its own after `INTAKE_DRAFT_DAYS`.  The number is 
 ## Tests
 
 ```
-python -m pytest -q tests        # 33 pass; the last checks the office's own files when they are on the machine
+python -m pytest -q tests        # 34 pass; the last checks the office's own files when they are on the machine
 ```
