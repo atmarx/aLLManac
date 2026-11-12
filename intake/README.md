@@ -17,7 +17,28 @@ Identity is the platform's track (@xram, 11-11): the chat presents `INTAKE_MCP_T
 
 Per field: the agent's draft, the value, when the person confirmed it (this server's clock), and whether the value differs from the draft, whitespace aside.  That is counsel's whole list.  `drafts.submission` assembles what the office receives from those alone: the value or "not answered", the confirmation time and the changed mark.  It never includes the draft text or anything from the conversation.  At sending, the stored draft drops the agent's text too, and any value never confirmed, so a sent draft, which is the office's record and is backed up, holds only what the office received.
 
-The page's operations are in `svc/drafts.py` (`person_set`, `confirm`, `put_draft_back`, `delete`, `submit`).  The page itself is not built yet.  It signs people in itself against the portal's issuer (Esmerelda, 11-11), so no edge header is involved, and it opens a draft only for its owner.  A missing, expired, deleted or someone else's draft gives one answer.
+The page's operations are in `svc/drafts.py` (`person_set`, `confirm`, `put_draft_back`, `delete`, `submit`).
+
+## The review page
+
+`svc/page.py`, served by this service at `/intake/d/<draft>` on the chat's host ([docs/staff-portal-screens.md](../docs/staff-portal-screens.md), section 1).  Plain HTML forms; nothing needs script.
+
+- **Sign-in is its own** (Esmerelda, 11-11): an ordinary web client of the portal's issuer, authorization code with PKCE, the ID token's signature, issuer, audience and nonce checked against the issuer's keys, and the `email` claim taken as the person.  A person signed in to the chat passes straight through.  No edge header is involved.
+- **The session** is a cookie this service signs (HMAC-SHA256), HttpOnly, Secure, SameSite=Lax, on `/intake`, for eight hours.  Every form also carries the session's own token.
+- **The boundary is the session, not the link.**  A draft opens only for the email that made it.  Someone else's draft names the viewer and nothing about the draft; a missing, expired or deleted draft is one page; a sent draft shows only its receipt.
+- **Words** are Zoe's mockup placeholders until Piper writes them, with counsel's withdrawal sentence above the button (11-12) and, after sending, what the office received, for the person to copy or print.
+
+What a box needs (all in `compose.yml`; unset, the page says it isn't set up and the tools still work):
+
+| Setting | What |
+|---|---|
+| `INTAKE_OIDC_ISSUER` | The portal realm's URL |
+| `INTAKE_OIDC_CLIENT_ID`, `INTAKE_OIDC_CLIENT_SECRET` | A confidential client for the page.  Redirect URI `https://<chat host>/intake/auth/callback`; standard flow only |
+| `INTAKE_SESSION_SECRET` | 32 characters or more; rotating it signs everyone out of the page |
+| `INTAKE_OFFICE`, `INTAKE_OFFICE_CONTACT` | The office as a reader names it, and where a person writes about something sent |
+| `INTAKE_BANNER` | A test portal's banner; empty for none |
+
+The edge routes `/intake/*` on the chat's host to this service and nothing else of it: `/mcp` stays reachable only from the chat.
 
 An unsent draft is deleted on its own after `INTAKE_DRAFT_DAYS`.  The number is the office's, so it has no default and the service won't start without it.  A sent draft stays as the office's record.  Where it goes from here (mail, a queue, the office's system) is not decided.
 
@@ -28,5 +49,5 @@ An unsent draft is deleted on its own after `INTAKE_DRAFT_DAYS`.  The number is 
 ## Tests
 
 ```
-python -m pytest -q tests        # 11 pass; the last checks the office's own files when they are on the machine
+python -m pytest -q tests        # 26 pass; the last checks the office's own files when they are on the machine
 ```

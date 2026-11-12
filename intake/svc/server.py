@@ -18,6 +18,7 @@ Configuration, all from the environment:
   INTAKE_DRAFT_DAYS   days an unsent draft lives before it is deleted (required:
                       the office's number, so no default is guessed here)
   INTAKE_TZ           the office's time zone, for "today" (IANA; UTC unset)
+The review page's own settings are in svc/page.py.
 """
 
 import datetime as dt
@@ -130,7 +131,8 @@ class Service:
         return T.answer(T.load(self.obligations_path), asked, today)
 
 
-def build_mcp(svc: Service):
+def build_mcp(svc: Service, page=None):
+    """The tools, and the review page's routes when `page` is given."""
     from fastmcp import FastMCP
     from fastmcp.exceptions import ToolError
     from fastmcp.server.dependencies import get_http_headers
@@ -172,12 +174,16 @@ def build_mcp(svc: Service):
         from starlette.responses import JSONResponse
         return JSONResponse({"status": "ok"})
 
+    if page is not None:
+        from .page import register
+        register(mcp, page)
     return mcp
 
 
 def main():
+    from .page import Page
     svc = Service.from_env()
-    build_mcp(svc).run(transport="http", host="0.0.0.0", port=8080, path="/mcp")
+    build_mcp(svc, Page(svc)).run(transport="http", host="0.0.0.0", port=8080, path="/mcp")
 
 
 if __name__ == "__main__":

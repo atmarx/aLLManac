@@ -19,6 +19,16 @@ services:
       INTAKE_LINK_BASE: https://${CHAT_HOST:?}
       INTAKE_DRAFT_DAYS: ${INTAKE_DRAFT_DAYS:?the office sets how long an unsent draft lives}
       INTAKE_TZ: ${INTAKE_TZ:-UTC}
+      # The review page (svc/page.py).  Unset, it says it isn't set up here and
+      # the tools still work.  Only /intake/ crosses the edge; /mcp stays inside.
+      INTAKE_PUBLIC_URL: https://${CHAT_HOST:?}
+      INTAKE_OIDC_ISSUER: ${INTAKE_OIDC_ISSUER:-}
+      INTAKE_OIDC_CLIENT_ID: ${INTAKE_OIDC_CLIENT_ID:-}
+      INTAKE_OIDC_CLIENT_SECRET: ${INTAKE_OIDC_CLIENT_SECRET:-}
+      INTAKE_SESSION_SECRET: ${INTAKE_SESSION_SECRET:-}
+      INTAKE_OFFICE: ${INTAKE_OFFICE:-}
+      INTAKE_OFFICE_CONTACT: ${INTAKE_OFFICE_CONTACT:-}
+      INTAKE_BANNER: ${INTAKE_BANNER:-}
     volumes:
       - intake-data:/data
       - ${INTAKE_KB:?the directory holding research compliance's field list and dated table}:/kb:ro

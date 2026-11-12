@@ -2,3 +2,7 @@
 fastmcp==3.2.4
 PyYAML==6.0.3
 uvicorn==0.54.0
+# The review page imports these itself (svc/page.py); pinned to what fastmcp
+# 3.2.4 resolved to, so a rebuild changes nothing.
+PyJWT==2.15.1
+httpx==0.28.1
