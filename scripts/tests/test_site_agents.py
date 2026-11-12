@@ -184,7 +184,10 @@ def test_an_opening_message_becomes_the_description_the_landing_view_shows(kb):
     # allows on the landing view; <span> is, <p> is not.
     assert lit["description"].startswith("<span>This is a stand-in.") and lit["description"].endswith("</span>")
     assert "<p>" not in lit["description"] and "\n" not in lit["description"]
-    paras = lit["description"][len("<span>"):-len("</span>")].split("<br><br>")
+    # Six breaks after the last paragraph lift it clear of the message box.
+    assert lit["description"].endswith("." + "<br>" * 6 + "</span>")
+    body = lit["description"][len("<span>"):-len("<br>" * 6 + "</span>")]
+    paras = body.split("<br><br>")
     assert len(paras) == 3 and paras[2].startswith("This conversation is deleted 8 hours")
     assert "{{" not in ex["description"] and "no record at the compliance office" in ex["description"]
     # The one-liner moves to the picker.
@@ -197,7 +200,14 @@ def test_without_an_opening_the_description_is_the_one_liner_and_there_is_no_sum
 
 
 def test_the_opening_is_escaped_not_read_as_markup():
-    assert sa.landing_html("a < b & c\nd\n\ne") == "<span>a &lt; b &amp; c d<br><br>e</span>"
+    assert sa.landing_html("a < b & c\nd\n\ne", 0) == "<span>a &lt; b &amp; c d<br><br>e</span>"
+
+
+def test_a_box_can_set_its_own_padding_and_a_bad_value_refuses(kb):
+    _, lit = load({**with_openings(kb), "landing_padding": 2})
+    assert lit["description"].endswith(".<br><br></span>")
+    with pytest.raises(sa.Refused, match="landing_padding"):
+        load({**with_openings(kb), "landing_padding": "lots"})
 
 
 def test_an_empty_slot_in_an_opening_refuses_like_one_in_the_instructions(kb):

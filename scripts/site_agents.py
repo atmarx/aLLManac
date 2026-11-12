@@ -174,7 +174,15 @@ def fill(text: str, slots: dict, what: str) -> str:
     raise Refused([f"{what}: slots still unfilled after four passes — a slot's value names itself?"])
 
 
-def landing_html(text: str) -> str:
+# Breaks after the last paragraph.  The message box sits over the bottom of
+# the landing card at every size measured (1280, 1920 and 2560 wide), so the
+# last paragraph is under it unless the card is lifted; six cleared it at
+# 1280x720 and 1920x1080 (@geordi on the portal's first box, 2026-11-12).
+# A box's list can say otherwise with `landing_padding:`.
+PADDING = 6
+
+
+def landing_html(text: str, padding: int = PADDING) -> str:
     """An opening message as the landing view will show it.
 
     LibreChat 0.8.8's landing view shows the AGENT's description before
@@ -185,11 +193,12 @@ def landing_html(text: str) -> str:
     HTML when the first tag is one it allows, and on the landing view that
     is inline tags only (`a strong b em i br code span img`, no `p`).  So:
     one <span>, a fence's wrapped lines joined, paragraphs split by a blank
-    line, and the words escaped, since nothing in them is meant as markup.
+    line, the words escaped, since nothing in them is meant as markup, and
+    PADDING breaks at the end to lift the card clear of the message box.
     """
     paras = [" ".join(p.split()) for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
     esc = [p.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") for p in paras]
-    return "<span>" + "<br><br>".join(esc) + "</span>"
+    return "<span>" + "<br><br>".join(esc) + "<br>" * padding + "</span>"
 
 
 def load(spec: dict, read_slots, root: pathlib.Path = ROOT, env=None) -> list[dict]:
@@ -240,6 +249,10 @@ def load(spec: dict, read_slots, root: pathlib.Path = ROOT, env=None) -> list[di
             problems.append(f"page_slots {name}: needs page: and section:")
 
     kdir = expand(spec["knowledge_dir"]) if spec.get("knowledge_dir") else None
+    padding = spec.get("landing_padding", PADDING)
+    if not (isinstance(padding, int) and not isinstance(padding, bool) and 0 <= padding <= 20):
+        problems.append("landing_padding: a whole number of line breaks, 0 to 20")
+        padding = PADDING
 
     out, seen = [], set()
     agents = spec.get("agents") or []
@@ -282,7 +295,7 @@ def load(spec: dict, read_slots, root: pathlib.Path = ROOT, env=None) -> list[di
         if a.get("opening"):
             try:
                 landing = landing_html(fill(from_page(root, a["opening"], f"{what} opening"), mine,
-                                            f"{what} opening"))
+                                            f"{what} opening"), padding)
             except Refused as e:
                 problems += e.problems
             except (KeyError, TypeError):
