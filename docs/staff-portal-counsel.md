@@ -33,6 +33,7 @@ The rest of this section is what remains.
 | An unsent intake draft | Seven days at most, then deleted.  Shorter is better; this is the conversation in another shape | The person, or expiry |
 | A submitted intake | As an institutional record, under {{COMPLIANCE_OFFICE}}'s records schedule | Not by the person through the chat.  The review page says so before the assert button |
 | Backups | Expire within a stated number of days (the number is @geordi's to state) | Expiry |
+| The gateway's call log | One row per model call: the time, the model, the token counts and the key.  No message text (measured: the prompt and response fields are empty).  A failed call keeps the model server's error text, which is a fragment that could quote the request.  Today the rows are never pruned and the database is in the hourly backup, so the row outlives the chat by months | Not by the person.  The period is @xram's, and counsel's position is that it has one: a year as a placeholder |
 
 ### What the explainer may promise
 
@@ -50,6 +51,9 @@ The explainer opens by saying the conversation is not kept.  Each sentence it sa
 | "The model provider does not keep what you type." | The agreement says so for this tenant | Whoever holds the agreement, in writing.  @xram has said the tenant keeps no prompts; nobody on this project has read the terms |
 | "Exploring a hypothetical creates no record at {{COMPLIANCE_OFFICE}}." | Only a submitted intake leaves the chat, and only fields the person confirmed | @marco |
 | "Deleting a chat does not withdraw a submission." | Always true.  Say it | This page |
+| The notice says: "The platform keeps a record that a call was made, when, which model and how many tokens.  It does not keep what was said." | The call log's prompt and response fields are empty, the row does not name the person (if the key is the box's and not the person's), and the period is set | @geordi.  If a row names the person, the sentence says so |
+| "If you delete this conversation yourself, it leaves your history now, and the deadline applies either way." | A person's own delete is measured on 0.8.8: what leaves the database, and when.  Until then the stand-in does not say "the platform can no longer open it" about a self-delete | @geordi |
+| The opening message, one clause: "If you want to keep something you wrote here, copy it out before then." | Always true, and the portal was built so the institution keeps nothing, not so that a person can't keep their own work.  It never invites copying out what a tool returned about named people | This page |
 
 The backup-days row applies only if the backup holds chats.  If it excludes them, the two rows above replace it.  The opening message says the short sentence and links to the notice, which says the rest.  Counsel recommends the exclusion (@xram's to rule): it makes a number of days unnecessary and cuts the exposure to the deadline.  An encrypted disk is worth asking for but is not a condition, because it protects a disk that leaves the building and does not make one chat's deletion final on the running box.
 
