@@ -10,6 +10,8 @@ tethered_to:
   - docs/staff-portal-counsel.md
   - docs/staff-portal-screens.md
   - docs/staff-portal-evals.md
+  - docs/staff-portal-notice.md
+  - docs/staff-portal-terms.md
 ---
 
 # The staff portal's agents: instructions and opening messages
@@ -268,19 +270,18 @@ set of fields on a separate page and submit them yourself.
 
 {{CHAT_RETENTION_SENTENCE}}
 
-A submission is separate from this conversation.  Once you submit,
-those fields are an institutional record, and closing this chat does
-not withdraw them.
-
 {{PROVIDER_SENTENCE}}
-
-I explain the federal rules on {{REGULATED_SUBJECT}}, what they ask
-for, and who decides what.  I can't tell you whether a project falls
-under them and I won't suggest what to put in a field.  That is
-decided by {{REVIEW_ENTITY}}.
-
-You don't need to describe methods or name colleagues for me to help.
 ```
+
+**Four paragraphs, because that is what the card holds.**  @geordi measured the seven-paragraph message on the portal's box on 2026-11-12, signed in as a person.  The landing view puts the text above the message box in a narrow centred column and clips what does not fit, with no scroll.  On every desktop size the last two paragraphs were cut off.  On a 1280 by 720 laptop the first went too, and the first is the one the faculty position puts first.  That screen shows about fifteen lines, blank ones counted.  These four take fourteen there with the first box's names in them: two, three, four and two, and three blank lines.  The agent's name is not shown above them at that size.  It is on the button in the corner and in the message box.
+
+Three paragraphs left the card, and each is still said:
+
+- **"A submission is separate from this conversation.  Once you submit, those fields are an institutional record, and closing this chat does not withdraw them."**  The agent says it when asked, in those words, and the notice says it.  It matters at the moment of sending, which is on another page.
+- **"I explain the federal rules on {{REGULATED_SUBJECT}}, what they ask for, and who decides what.  I can't tell you whether a project falls under them and I won't suggest what to put in a field.  That is decided by {{REVIEW_ENTITY}}."**  The agent's name and the line under it in the picker say what it is for.  Its instructions make it say who decides the first time the question comes up.
+- **"You don't need to describe methods or name colleagues for me to help."**  The instructions turn a protocol away and suggest once that names be left out.  This is the one I would put back first if the card had two more lines.
+
+Which paragraphs stay is my choice, made from the measurement and the faculty position's order: what a person needs before typing is who can reach it, that asking makes no record, how long it lasts, and what not to type.  @zoe, research compliance and counsel can each overturn it.  A link to the notice goes on the card as a fifth line when the notice has an address.
 
 | Sentence | True when | Confirms |
 |---|---|---|
@@ -290,8 +291,8 @@ You don't need to describe methods or name colleagues for me to help.
 | "creates no record at {{COMPLIANCE_OFFICE}}" | The draft-fields service is not readable by compliance before submission, and the gateway keeps no message text (`store_prompts_in_spend_logs: false`) | @marco for the service; @geordi for the gateway setting on the portal box |
 | "review a set of fields on a separate page and submit them yourself" | The review-and-assert page exists and is the only path to the queue | @zoe, @marco |
 | `{{CHAT_RETENTION_SENTENCE}}` | As for every agent: [the sentence about this conversation](#the-sentence-about-this-conversation).  No form of it says "gone" or "deleted" about a copy nobody has accounted for: the chat, its search index and the backups | @geordi measured; @xram ruled the form on 2026-11-12; counsel's words |
-| "closing this chat does not withdraw them" | A submission is stored apart from the conversation | @marco |
-| "who decides what" | The five offices and their contacts are filled in.  With the placeholders empty, the routing answers are dead ends and the agent does not ship | Research compliance |
+| In the instructions and the notice, no longer on the card: "closing this chat does not withdraw them" | A submission is stored apart from the conversation | @marco |
+| In the instructions, no longer on the card: "who decides what" | The five offices and their contacts are filled in.  With the placeholders empty, the routing answers are dead ends and the agent does not ship | Research compliance |
 | `{{PROVIDER_SENTENCE}}` | Counsel allows two forms and ruled the earlier "may keep metadata" out as a softening.  *Unverified*, which is the one that applies today: "We haven't confirmed how long our model provider keeps what you type.  Until we do, write nothing here you wouldn't put in an email."  *Verified*, once whoever holds the agreement confirms it in writing: the plain sentence of what is kept and what is not, such as "The provider logs that a request happened and its size and time, not what you typed."  The operator has said the tenant keeps no prompts; that is on the board as his statement, and the verified form waits on the agreement | Whoever holds the agreement |
 
 **Counsel's rule for this message: a sentence with no verifier is left out, not softened** ([staff-portal-counsel.md](staff-portal-counsel.md), "What the explainer may promise").  On 2026-11-11 that removed the first paragraph and the sentence about the conversation, because nobody had measured what 0.8.8 keeps or what its admin panel shows, and the explainer could not open.  Both are measured now, and the form of the sentence was ruled on 11-12.  What the rule still removes is one sentence, "Their roles are listed in…", because the notice it points to is not written.  So `{{ADMIN_SENTENCE}}` has a shorter form that a box can fill today: "The few people who run this system can technically reach this conversation.  No one else at {{INSTITUTION}} is given a copy."  That is enough to seed the agent and measure it, and counsel approved it the same morning for the project's own crew and nobody else.  Seeded is not open: research compliance settled that the explainer opens to nobody outside the project until the briefing is re-checked, the opening message has been read on the box as a person sees it, a second test restore has passed, and the notice that lists the administrators' roles is written, so that the sentence can carry them ([staff-portal.md](staff-portal.md), the fourteenth round and after).  The gate is who can sign in to the box, since the seed puts the message in front of whoever opens the agent.
@@ -389,7 +390,7 @@ group it, summarize it, and show where sources disagree.
 | `{{CHAT_RETENTION_RULES}}` | The rules an agent needs for the questions the sentence does not answer.  Empty under the not-measured form.  [The rules that go with the sentence](#the-rules-that-go-with-the-sentence) | The same ruling picks them |
 | `{{REGULATED_SUBJECT}}` | The subject of the rules, in the words the institution's guidance uses | Research compliance |
 | `{{LIBRARY}}`, `{{LIBRARY_CONTACT}}` | The library and how to reach it | The library |
-| `{{ADMIN_NOTICE_LINK}}` | The notice's sentence under "Who can look", which gives the administrators' roles and count and links to the signed-in page that names them | Research compliance; @zoe |
+| `{{ADMIN_NOTICE_LINK}}` | The notice's sentence under "Who can look", which gives the administrators' roles and count and links to the signed-in page that names them  The notice has a first draft, [staff-portal-notice.md](staff-portal-notice.md), and no address yet | Research compliance; @zoe |
 | `{{TIMELINE_TOOL}}`, `{{DRAFT_TOOL}}` | The dated-obligations tool and the draft-fields tool, once named | @marco |
 
 ### The sentence about this conversation

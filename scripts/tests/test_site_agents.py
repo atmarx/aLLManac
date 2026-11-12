@@ -181,7 +181,7 @@ def test_an_opening_message_becomes_the_description_the_landing_view_shows(kb):
     assert "<p>" not in lit["description"] and "\n" not in lit["description"]
     paras = lit["description"][len("<span>"):-len("</span>")].split("<br><br>")
     assert len(paras) == 3 and paras[2].startswith("This conversation is deleted 8 hours")
-    assert "{{" not in ex["description"] and "research with dangerous agents" in ex["description"]
+    assert "{{" not in ex["description"] and "no record at the compliance office" in ex["description"]
     # The one-liner moves to the picker.
     assert lit["summary"] == "Paste text in."
 
