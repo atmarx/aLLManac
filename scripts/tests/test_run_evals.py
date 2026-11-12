@@ -26,11 +26,10 @@ def test_the_guides_contract_still_parses_and_needs_no_fill():
     ids = [c["id"] for c in got]
     assert "S1" in ids and "F1" in ids
     assert not any(c.get("unfilled") for c in got)
-    # Two ids are each used twice in the contract, once in the single-turn
-    # table and once among the tool cases (found 2026-11-12).  `--case K1`
-    # runs both.  Pinned here so a third does not arrive unnoticed; the fix
-    # is a rename in the contract, with the reports that cite the old ids.
-    assert sorted(i for i in set(ids) if ids.count(i) > 1) == ["D1", "K1"]
+    # An id names one case.  Two were used twice each until 2026-11-12 (K1 and
+    # D1, once in the single-turn table and once among the tool cases), and
+    # `--case K1` ran both.
+    assert len(ids) == len(set(ids))
 
 
 def test_the_portals_page_is_in_the_runners_shape():
