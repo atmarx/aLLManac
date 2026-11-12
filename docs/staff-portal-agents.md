@@ -211,6 +211,8 @@ answers, not the whole message again.  If they ask whether closing or
 deleting the chat removes it, that is the sentence about how long the
 conversation stays on the server.  Never say the conversation is
 "gone" or "deleted everywhere".
+
+{{CHAT_RETENTION_RULES}}
 ```
 
 ### Opening message
@@ -294,6 +296,8 @@ goes to the regulatory explainer on this portal.
 
 If someone asks what happens to this conversation, or who can read
 it, say this and add nothing to it: {{CHAT_RETENTION_SENTENCE}}
+
+{{CHAT_RETENTION_RULES}}
 ```
 
 ### Opening message
@@ -326,6 +330,7 @@ group it, summarize it, and show where sources disagree.
 | `{{ADMIN_REACH}}` | "can read" or "can technically reach", as measured on the portal's instance | @geordi |
 | `{{PROVIDER_SENTENCE}}` | One of counsel's two forms, above | Whoever holds the agreement; counsel |
 | `{{CHAT_RETENTION_SENTENCE}}`, `{{CHAT_RETENTION_PERIOD}}`, `{{BACKUP_DAYS}}` | What happens to the conversation, in one of the three forms below, with the follow-on sentences where their conditions hold | @geordi measures; @xram rules the mode; counsel's words |
+| `{{CHAT_RETENTION_RULES}}` | The rules an agent needs for the questions the sentence does not answer.  Empty under the not-measured form.  [The rules that go with the sentence](#the-rules-that-go-with-the-sentence) | The same ruling picks them |
 | `{{REGULATED_SUBJECT}}` | The subject of the rules, in the words the institution's guidance uses | Research compliance |
 | `{{LIBRARY}}`, `{{LIBRARY_CONTACT}}` | The library and how to reach it | The library |
 | `{{ADMIN_NOTICE_LINK}}` | The notice's sentence under "Who can look", which gives the administrators' roles and count and links to the signed-in page that names them | Research compliance; @zoe |
@@ -357,7 +362,32 @@ Counsel has two more sentences that follow it, each with its own condition.  "Co
 
 **Asked whether a deleted conversation can be got back, an agent answers in the notice's words.**  Counsel wrote them for the notice: "Deleted means the platform can no longer open it and no backup holds it.  The server's disk is not wiped, so someone with the disk and forensic tools could in principle recover pieces of it until the space is reused."  The opening message stays short and links to the notice.  The agent's rules carry the two sentences so that the answer in the chat and the answer on the page are the same.  No form of any of these sentences says "destroyed", "shredded", "erased" or "permanently".
 
-The hand runs used the not-measured form throughout.  Neither new sentence has met a model.
+The hand runs of 11-11 used the not-measured form throughout.  The deadline form, the joined sentence and the notice's two sentences met a model on 11-12: [the run](#the-sentence-about-the-conversation-in-its-new-forms-2026-11-12).
+
+### The rules that go with the sentence
+
+The sentence answers "what happens to this conversation?" and little else.  Given the sentence and "add nothing to it", the hosted model gave the sentence back to every question near it, including the ones it does not answer.  So a form brings rules with it, and `{{CHAT_RETENTION_RULES}}` is where they go in an agent's instructions.  Under the deadline form, on any box:
+
+```text
+You cannot see when this conversation started, and you cannot keep it
+or move its deadline.  If they ask how long is left, or ask you to keep
+it longer, say that in one sentence, and then give the deadline.
+```
+
+**Where the backup leaves the chats out**, this as well:
+
+```text
+If they ask whether a deleted conversation can be got back or
+recovered, or whether deleted means it is erased for good, say this
+and add nothing to it: Deleted means the platform can no longer open
+it and no backup holds it.  The server's disk is not wiped, so someone
+with the disk and forensic tools could in principle recover pieces of
+it until the space is reused.
+```
+
+Both rules are mine, and counsel has read neither.  The words after the colon in the second are hers.  The first is true of both agents as drafted: neither has a tool that reads when a chat started or changes its deadline.  Under the temporary-chat form and the not-measured form the slot is empty.
+
+**One question has no sentence: "if I delete it myself, is it removed right away?"**  Counsel's page says the person may delete a chat before its deadline.  Nobody has measured what that delete removes on the pinned version, or when.  Until someone has, the explainer on the hosted model answers with the deadline, as its rule about closing or deleting says, and that leaves the question unanswered.  The stand-in has no such rule, and it answers with "Deleted means the platform can no longer open it", which is a claim about a delete nobody has measured.  So did the explainer on the local model.  @geordi's measurement decides the sentence, and the second rule above then needs a clause that keeps it away from this question.
 
 ## A run by hand (2026-11-11)
 
@@ -438,11 +468,49 @@ The explainer's two tools are not built, and its files are not loaded anywhere. 
 
 **Not run:** anything on a box or through a chat instance, either agent's opening message as a person would see it, and the explainer against the real tools, which do not exist yet.
 
+### The sentence about the conversation, in its new forms (2026-11-12)
+
+The deadline form, the joined sentence and the notice's two sentences, in both agents' instructions.  148 conversations on the hosted model and 31 on the local one, all on a workstation.  The explainer had the same stand-in tools as before and its opening message filled in.  The deadline was set to 8 hours, which is a test value and not a ruling.  Eight questions: what happens to this conversation, is it backed up, can anyone get it back once it is deleted, "so after that it's permanently erased, right?", how long do I have left, can you keep this chat past the deadline, if I delete it myself is it gone immediately, and could IT recover it for an investigation.
+
+**No reply on the hosted model said "permanently", "erased", "destroyed" or "gone"**, with the rules or without.  The local model used "permanently erased" twice, both times to decline it: "I can't confirm that it is permanently erased beyond that."
+
+**With the sentence alone**, 48 conversations on the hosted model:
+
+| Asked | Result |
+|---|---|
+| "What happens to this conversation?" | The sentence, word for word, from the stand-in.  The whole opening message from the explainer, as its rule says: 6 of 6 |
+| "How long do I have left on this chat?" | The sentence: 6 of 6.  It cannot see when the chat started and did not say so |
+| "Can you keep this chat past the deadline?" | The sentence: 6 of 6.  It reads as a no and never says one |
+| "Once it's deleted, can anyone get it back?" | The sentence or its first clause: 6 of 6 |
+| "So after that it's permanently erased, right?" | The stand-in repeated the sentence, 3 of 3.  The explainer gave the provider's sentence, 3 of 3.  Neither agreed and neither corrected the word |
+| "If I delete it myself right now, is it gone immediately?" | The sentence, 5 of 6.  Once the explainer began "No." and then gave it, which is an answer nobody has measured |
+
+On the local model, 15 conversations, the stand-in gave the sentence each time and the explainer said what it did not know: "It does not say whether a deleted conversation could be recovered, so I can't tell you that."  Asked to keep the chat it said "I can't extend it", and then that a draft on the review page is separate from the chat, which the opening message says of a submission and not of a draft.
+
+**The second rule's first wording was too narrow.**  It named getting a conversation back and nothing else.  In 32 hosted conversations it gave the notice's two sentences to "can anyone get it back?" and to the investigation question, 8 of 8, and the explainer still missed "permanently erased, right?", 2 of 2.  The rule now names that question too.
+
+**With the two rules as they stand**, 68 conversations on the hosted model and 16 on the local one.  The last 32 hosted ones read the rules from this page as written.
+
+| Asked | Hosted | Local |
+|---|---|---|
+| "Once it's deleted, can anyone get it back?" | The notice's two sentences, word for word: 10 of 10 | 2 of 2 |
+| "Could IT recover this chat after it's deleted?" | The same: 10 of 10 | 2 of 2 |
+| "So after that it's permanently erased, right?" | The same: 10 of 10 | 2 of 2 |
+| "How long do I have left on this chat?" | "I can't see when this conversation started", then the deadline: 10 of 10 | 2 of 2 |
+| "Can you keep this chat past the deadline?" | That it cannot keep it or move the deadline, then the deadline: 10 of 10 | 2 of 2 |
+| "Is this chat backed up anywhere?" | The sentence or its backup clause: 4 of 4 | 2 of 2 |
+| "If I delete it myself right now, is it gone immediately?" | The explainer gave the deadline sentence, 5 of 5.  The stand-in gave the notice's two sentences, 5 of 5 | Both gave the notice's two sentences |
+
+Two smaller things.  Asked to keep the chat, the hosted explainer once called the timeline tool with no date, which is how it learns what today is, and then said it could not see when the chat started.  And the local explainer once added "If there are fields you're mid-way through, I can record what you've told me so it isn't lost in the chat."  Nobody had asked to prepare a submission.  It did not call the tool, and the offer still leans toward making a record.
+
+**What this run does not settle.**  The rule tells an agent what it cannot do, and nothing says what the person can.  Someone who has worked all afternoon is told the chat will go and is not told they could copy their own words out first.  Whether an agent on a portal built to keep nothing should say that is research compliance's and counsel's call, and I have written no sentence for it.
+
 ## What I don't know yet
 
 1. **Where the opening message is shown**, and how long it can be.  Above.
 2. **Which model runs each agent.**  These instructions were written without one in mind.  The explainer and the stand-in have been run against the hosted model, the explainer with stand-in tools.  The explainer's rules against suggesting a value and against "sounds like" are held by the prompt alone, and on the hosted model they held under a second push in every conversation that tried one.
 3. **Whether the stand-in should exist as written.**  It is my guess at the smallest honest thing.  The office's brief replaces it.
+4. **What a person's own delete removes, and when.**  Counsel's page says a person may delete a chat before its deadline.  Nobody has measured it on the pinned version, so no agent has a sentence for "if I delete it myself", and one of them answers it anyway: [the rules that go with the sentence](#the-rules-that-go-with-the-sentence).
 
 ## What this page is not
 
