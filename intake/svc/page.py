@@ -416,7 +416,7 @@ class Page:
                     f'</fieldset></form>')
         if state == "not answered":
             return (f'{head}<fieldset class="field unanswered"><legend><label for="{fid}">{e(r["label"])}'
-                    f'</label></legend>{asks}<p class="asks">This didn\'t come up in your conversation.  Fill '
+                    f'</label></legend>{asks}<p class="asks">Nothing was drafted for this one.  Fill '
                     f'it in if you know it, or leave it.  A blank field is sent as "not answered".</p>'
                     f'{self._control(r, "", fid)}<div class="meta"><span class="chip plain">Not answered</span>'
                     f'<button type="submit" name="op" value="confirm">Save this answer</button></div>'
@@ -441,14 +441,15 @@ class Page:
         left = [r for r in rows if r["state"] in ("drafted", "changed")]
         sending = len(rows) - len(blank)
         office = e(self.office)
-        where = (f'<div class="where" role="status"><strong>Nothing has been sent.</strong>  This is a draft '
-                 f'only you can see.  You can close this page, or the chat, and nothing goes anywhere.  The '
-                 f'draft is deleted on {e(self._day(d["expires_at"]))} if you don\'t send it.  '
+        where = (f'<div class="where" role="status"><strong>Nothing has been sent.</strong>  This is a draft, '
+                 f'and only your account can open it.  You can close this page, or the chat, and nothing goes '
+                 f'anywhere.  The draft is deleted on {e(self._day(d["expires_at"]))} if you don\'t send it.  '
                  f'{done} of {len(rows)} confirmed, {len(blank)} not answered.</div>')
         told = f'<p class="where" role="alert">{e(notice)}</p>' if notice else ""
-        lede = ("<p class=\"lede\">The assistant drafted some of these fields from your conversation.  Check "
-                "each one.  Change anything that isn't how you would put it.  The office receives only these "
-                "fields, never the conversation.</p>")
+        lede = ("<p class=\"lede\">The assistant drafted some of these fields from what you told it.  Check "
+                "each one, and change anything that isn't how you would put it.  The office receives only "
+                "these fields, as you confirm them.  It never receives the conversation, or a draft you "
+                "replaced.</p>")
         body = "".join(self._field(did, r, csrf) for r in rows)
         before = ""
         if left:
@@ -460,8 +461,8 @@ class Page:
         send = (f'<form method="post" action="/intake/d/{e(did)}/send" class="assert">'
                 f'<input type="hidden" name="csrf" value="{e(csrf)}"><h2 style="margin-top:0">Send it</h2>'
                 f'<p class="sentence">When you send this, these {sending} field{"s" if sending != 1 else ""} '
-                f'become a record at {office}, with your name on it.  The office decides what happens next and '
-                f'will write to you.  Closing the chat afterwards does not withdraw it.  Asking to withdraw it '
+                f'become a record at {office}, under your email address.  The office decides what '
+                f'happens next.  Closing the chat afterwards does not withdraw it.  Asking to withdraw it '
                 f'is a request to the office.  It does not delete what was received.</p>'
                 f'<div class="outstanding" id="outstanding" role="status">{before}</div>'
                 f'<label style="display:flex;gap:0.6rem;align-items:baseline;margin:1rem 0">'
@@ -500,13 +501,14 @@ class Page:
         office = e(self.office)
         body = (f'<h1>Sent to {office}</h1><div class="where done" role="status"><strong>Received '
                 f'{e(self._day(d["sent_at"]))}, {e(self._at(d["sent_at"]))}.  Reference {e(d["reference"])}.'
-                f'</strong>  The office will write to you at the address you signed in with.  Nothing else is '
-                f'needed from you now.</div><h2>What happens next</h2><p>Someone at {office} reads it and '
-                f'decides what, if anything, needs to happen.  That decision is theirs, not the assistant\'s and '
-                f'not yours.  If they need more, they\'ll ask you directly.</p><p>Your conversation with the '
-                f'assistant was not sent and is not part of this record.  If you want to change something you '
-                f'sent, write to {e(self.contact)} and quote the reference.  Asking to withdraw it is a request '
-                f'to the office.  It does not delete what was received.  This page can\'t be edited now.</p>'
+                f'</strong>  Keep the reference.  Nothing else is needed from you now.</div>'
+                f'<h2>What happens next</h2><p>It is with {office} now, and that office decides what, if '
+                f'anything, needs to happen.  That decision is theirs, not the assistant\'s and not yours.  '
+                f'To ask about it, write to {e(self.contact)} and quote the reference.</p><p>Your '
+                f'conversation with the assistant was not sent and is not part of this record.  Neither is '
+                f'any draft text you replaced.  If you want to change something you sent, write to '
+                f'{e(self.contact)} and quote the reference.  Asking to withdraw it is a request to the '
+                f'office.  It does not delete what was received.  This page can\'t be edited now.</p>'
                 f'<h2>What the office received</h2><p class="fine">This is yours to keep: select it and copy it, '
                 f'or print it.</p>{self._received(c, d["id"], fl, office=False)}<div class="actions">'
                 f'<button type="button" onclick="window.print()">Print or save a copy</button>'

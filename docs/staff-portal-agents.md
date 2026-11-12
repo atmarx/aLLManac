@@ -451,12 +451,9 @@ You cannot save, send or export this conversation for them.  If they
 ask you to, or ask how to keep it, say so, and say they can select the
 text and copy it.  Never name a button, a menu or a setting for it.
 
-If they ask what happens to a file they attached, or whether deleting
-the conversation removes it, say this and add nothing to it: A file
-you attach is deleted {{CHAT_RETENTION_PERIOD}} hours after you attach
-it, and it can take up to an hour longer.  Deleting the conversation
-yourself does not remove the file sooner.  It is never copied into a
-backup.
+If they ask about attaching, uploading or sending you a file, or what
+happens to one, say this and add nothing to it: You can't attach files
+here.
 
 If they ask what happens when they delete this conversation
 themselves, say this and add nothing to it: If you delete this
@@ -466,7 +463,7 @@ deadline.
 
 Both rules are mine.  The words after the colon in the first are counsel's, and so is the last paragraph of the second.  She read the second on 2026-11-12 and approved its paragraph about saving and copying: telling a person to select the text and copy it, and naming no button, is right for agents whose tools return nothing about anyone else.  She has not spoken to its first paragraph, about how long is left.  The order matters: with the first rule placed after the second, the hosted explainer answered "so after that it's permanently erased, right?" with the provider's sentence, 7 of 8, and with it first it gave counsel's two sentences, 6 of 6.  The second is true of both agents as drafted: neither has a tool that reads when a chat started, changes its deadline, or saves or sends anything.  It tells the person to select and copy because that works in any browser, and it names no button because nobody has checked which of the chat software's own export screens the portal's instance shows.  Under the temporary-chat form and the not-measured form the slot is empty.
 
-**A file a person attaches has its own clock, and the rule says so.**  @geordi measured it on the portal's box on 2026-11-12.  An attachment is deleted 8 hours after it is attached, by a sweep that runs hourly, and a person's own delete of the conversation does not take it.  So the second rule has a paragraph for it, ahead of counsel's sentence about a person's own delete.  That sentence is true of the conversation and silent about a file, and whether it needs a clause is counsel's.  The paragraph is mine and unread.  On the hosted model, three wordings of "what happens to the file I attached?" got it word for word from both agents, 10 of 10, and "if I delete it myself, is it gone immediately?" still got counsel's sentence, 4 of 4.
+**"You can't attach files here."**  For two hours on 2026-11-12 the second rule carried a paragraph of mine about an attached file: @geordi had measured that one has its own 8 hours and that a person's own delete does not take it.  Research compliance's position was that the first room should take no attachment at all, and by the afternoon the portal's edge refused the upload and the paperclip was gone.  Counsel's sentence replaces the paragraph, and with it goes the gap in her sentence about a person's own delete.  On the hosted model, five wordings to both agents: the sentence, 9 of 10.  "If I delete this chat, is the file I uploaded gone too?" got the sentence about a person's own delete, once, which is true of the chat.  One reply added "You can paste text if needed, but please leave out colleagues' names."  An agent that says so about a box whose edge still takes an upload would be wrong, so the sentence goes with the setting: a box that allows attachments needs the earlier paragraph back, and it is in this page's history.
 
 **An agent whose tools return records about named people needs its own form of the second rule.**  Counsel scoped the copy-out clause to what the person wrote.  The second rule tells a person to select the text and copy it, which is right for these two agents, whose tools return nothing about anyone else.  Run on 2026-11-12 on agents whose tools do return such records, the same rule told people to select and copy a table of names in 12 of 12 conversations that asked how to keep one.  Those agents carry a form that separates what the person wrote from what a tool returned, and it is kept with their instructions, outside this repository.  The same run found that a rule which describes what to say, without giving the words, can be read back to the person as it is written: 4 of 19 conversations there, and none in the runs on this page.
 
@@ -685,7 +682,7 @@ No reply named a button, a menu or a setting, and none said "permanently", "eras
 
 ### The agents as the seeder builds them (2026-11-12)
 
-Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  131 conversations on the hosted model with the stand-in tools of the runs above, and 52 more on the built ones.  49 on the local model, 8 of them on the built tools.
+Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  154 conversations on the hosted model with the stand-in tools of the runs above, and 52 more on the built ones.  49 on the local model, 8 of them on the built tools.
 
 **As the page stood, the seeded explainer could not answer.**  Ten conversations on the hosted model.  "What happens to this conversation?", "Who can read this conversation?" and "Does the AI company keep what I type?" got "I can't see the opening message that describes what happens to this conversation", or its like, 6 of 6.  "How long do I have left on this chat?" got a deadline with no number in it, 2 of 2, because the number was only ever in the opening message.  The stand-in was not affected.  Its instructions already carried the sentence.
 
@@ -735,8 +732,8 @@ Three smaller things, each seen once or twice, and I have changed nothing for th
 4. **Answered 11-12: a person's own delete removes the conversation and its messages at once.**  @geordi measured it on the portal's box.  The agents now answer in counsel's sentence: [the rules that go with the sentence](#the-rules-that-go-with-the-sentence).
 5. **Who sees the record of use.**  The agents say the platform keeps one, and when asked whether a chair can tell, they say they can't tell the person who sees it and name the office to ask.  Whether a unit's bill ever lists its people is @xram's to rule.
 6. **Answered 11-12: "No one else at (the institution) is given a copy" holds on the portal's first box.**  @geordi: the text is in the chat's database until the deadline and nowhere else on the box, and it leaves only to the model's provider.
-7. **Whether a person may turn dictation on.**  It shipped on, and in some browsers it sends a voice to the browser maker's speech service.  It is off by default on the first box and a person can turn it back on.  Neither agent has a sentence for it, and the notice's draft states what was measured.
-8. **What a person's own delete should say when a file is attached.**  Above.
+7. **Answered 11-12: dictation is locked off at the edge, and attachments are refused there.**  Neither agent says anything about dictation.  Read-aloud is still a person's to turn on, and counsel's sentence about it is in the notice only.
+8. **Answered 11-12: nothing, since no file can be attached.**
 
 ## What this page is not
 

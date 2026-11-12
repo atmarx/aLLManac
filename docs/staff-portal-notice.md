@@ -33,13 +33,13 @@ Counsel's rule for the opening message holds here too: a sentence with no verifi
 
 1. **The deployment's own counsel reads it.**  @nora read the first draft on 2026-11-12, found my restatements of her sentences right, and asked for four changes.  They are made, and she has not read the page since.
 2. **The administrators' roles and their number** (`{{ADMIN_ROLES}}`, `{{ADMIN_COUNT}}`), and the signed-in page that names them (`{{ADMIN_PAGE_LINK}}`).  Research compliance writes the first two, and has for the first box: a count of one, and roles that name the operator, the agents that work under that account, and the administrators of the machine underneath.  They come from @geordi's count on the first box: the portal's own administrator role is held by nobody, the database has no accounts of its own, so reaching it means a shell on the server, and one person's account can get one.  The automated agents that work under that account reach it the same way, and whoever administers the machine underneath can reach its disk.  The sentence has to say all of that.  The page is drawn and not built.  Until all three exist, "Who can look" cannot ship, and the opening message's sentence about who can read a conversation stays in its shorter form, for the project's own people only.
-3. **Where this notice lives.**  Settled by research compliance on 2026-11-12: on the portal's own box, readable before signing in, at the address the chat's footer already links, and filled from the same sources as the agents so that the card and the notice cannot disagree ([staff-portal.md](staff-portal.md), the sixteenth round).  In the platform's own chat configuration those two links point at the coursework pair, `/help/privacy/` and `/help/terms/`, which says conversations are kept until someone removes them.  That is untrue of the portal, and counsel ruled the same day that it blocks opening outright: nobody outside the project signs in until the links on a portal box lead to this pair.  How a box serves its own pair is @geordi's.  What he takes is the text between the two rules under "The notice" below, and the same under "The terms" on the other page, with the placeholders listed at the end of this page.  The opening message gets its link at the same time.
+3. **Where this notice lives.**  Settled by research compliance on 2026-11-12: on the portal's own box, readable before signing in, at the address the chat's footer already links, and filled from the same sources as the agents so that the card and the notice cannot disagree ([staff-portal.md](staff-portal.md), the sixteenth round).  In the platform's own chat configuration those two links point at the coursework pair, `/help/privacy/` and `/help/terms/`, which says conversations are kept until someone removes them.  That is untrue of the portal, and counsel ruled the same day that it blocks opening outright: nobody outside the project signs in until the links on a portal box lead to this pair.  @geordi built it the same day (`just policy-render`): it takes the text between the two rules under "The notice" below, and the same under "The terms" on the other page, fills the placeholders from the box's own sources, and refuses both pages while any is empty.  So this text is served as it stands, and a change here reaches a person at the box's next render.  The opening message gets its link once the pages are up.
 4. **The model provider's terms, read by someone.**  Until then the notice carries counsel's unverified sentence and says nothing else about the provider.
 5. **A period for the record of use, and the pruning that makes it true.**  @geordi builds the pruning.  The period is the institution's.
 6. **Who else sees the record of use.**  Counsel's position is that a unit's bill shows totals and never a person.  @xram rules it with the bill-back design.  The notice says "not decided" until then.
-7. **Dictation and attachments, each closed on the box or said here.**  Research compliance's position of 2026-11-12 is that dictation is off on the portal and locked off if the chat engine can lock it, and that the first room takes no attachment if the engine can refuse one without taking the agent's own file search away.  @geordi says whether either can be done.  Until then the two sections below state what was measured.  If dictation is locked off its section goes, and if attachments are refused that section says so in one sentence.  What the chat's own export menu produces is still unmeasured.
-8. **The page where a person reviews and sends a submission.**  It is not built, so nothing can be sent today, and the section about submissions describes a draft that can be made and a page that cannot yet be opened.  @marco is building it next.
-9. **A backup that runs.**  The first box has no backup installed.  Everything the notice says about backups was shown by test backups and restores, and the schedule is the one that will apply when it is installed.  @geordi.
+7. **Read-aloud, measured.**  Attachments are closed and dictation is locked off on the first box, by counsel's reads of 2026-11-12, and the notice says each in one sentence.  Read-aloud is off by default and a person can turn it on.  Counsel's sentence about it stays until @geordi has measured which voices a browser uses, and whether the setting can be taken out of a person's reach.  Dictation's lock is a header a browser honors, measured in one browser, which is why the notice says "turned off" and not "can't be used".  What the chat's own export menu produces is still unmeasured.
+8. **The review page and the office's page, on the box.**  Both are built (`intake/`) and neither has run on a box.  Until the review page does, nothing can be sent.  The notice also names who in the office can read a submission (`{{OFFICE_READERS}}`), which is research compliance's to write once the office's group has members.
+9. **A backup that runs.**  The first box has no backup installed.  Counsel's ruling: until one runs, the notice says there is none and does not describe one that doesn't exist.  So "Backups" is one of two blocks a box chooses between, below, and a box moves to the second on the day its backup is installed, with the number of months filled in.  @geordi.  When it is installed it also has to take the office's log of who opened a submission and the record of a withdrawal request, which are the office's record alongside the submissions.
 10. **Who runs it, who to ask, and the date** (`{{OPERATOR}}`, `{{CONTACT}}`, `{{POLICY_DATE}}`).
 
 ## The notice
@@ -58,7 +58,6 @@ It covers the portal and the assistants on it.  The course chats that run on the
 - **A conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it starts,** even if you are still using it, and it is never copied into a backup.
 - **The portal keeps a record that you made a call, when, which model and how many tokens.  It does not keep what was said.**  That record has no end date yet.
 - **The few people who run the portal can technically reach a conversation until it is deleted.**  No one else at {{INSTITUTION}} is given a copy.
-- **A file you attach has a clock of its own,** {{CHAT_RETENTION_PERIOD}} hours from when you attach it.  Deleting the conversation does not remove the file sooner.
 - **Nothing goes to {{COMPLIANCE_OFFICE}} from a conversation.**  That office receives only fields you have reviewed and sent yourself, on a separate page.
 - **What you type is sent to the model that answers.**  {{PROVIDER_SENTENCE}}
 
@@ -80,17 +79,13 @@ If you delete a conversation yourself, it is deleted at once, the same way as at
 
 Conversations cannot be searched, and nothing here is saved to a memory.  An assistant cannot save, send or export a conversation.  You cannot share a conversation by a link.
 
-### Files you attach
+### Files, dictation and read-aloud
 
-You can attach a text file to a message.  It is stored on the portal's server, and its text is sent to the model with your message.
+You can't attach files here.
 
-A file you attach is deleted {{CHAT_RETENTION_PERIOD}} hours after you attach it.  The removal runs once an hour, so allow up to an hour more.  That clock is the file's own.  A file attached late in a conversation outlasts the conversation, and deleting the conversation yourself does not remove the file sooner.
+Dictation is turned off.
 
-Attached files are never copied into a backup.
-
-### Dictation
-
-Dictation is off unless you turn it on in the chat's settings.  If you turn it on, some browsers send your voice to the browser maker's own speech service to turn it into text.  That service is not part of the portal, and this notice does not cover what it keeps.
+Read-aloud is off.  If you turn it on, your browser may send the reply's text to its maker's speech service to be read aloud, and the portal does not control that.
 
 ### The record that you used it
 
@@ -112,15 +107,19 @@ A draft lasts longer than the conversation that made it.  A draft you have not s
 
 Nothing is sent from a conversation.  You send a submission yourself, on a page that shows you every field first.  What that office then receives is each field as you confirmed it, the time you confirmed it, and whether you changed it from the draft.  It does not receive the drafted text you replaced, and it does not receive the conversation.
 
-Once you send it, a submission is a record of {{INSTITUTION}}, kept under that office's records schedule.  Deleting a conversation does not withdraw a submission, and neither does its deadline.
+Once you send it, a submission is a record of {{INSTITUTION}}, kept under that office's records schedule.  It goes to {{COMPLIANCE_OFFICE}}'s page, and nowhere else.  No assistant reads it.  An email may say one arrived, with its reference, and carries no field.  The text that was drafted for you is deleted when you send, so what is kept is what you confirmed.
+
+{{OFFICE_READERS}} can read a submission on that page.  The page records who opened which submission and when, and never what it showed.
+
+After you send, the page shows you what was received, and you can copy or print it.  Asking to withdraw a submission is a request to the office, recorded beside the submission, and it does not delete what was received.  Deleting a conversation does not withdraw a submission, and neither does its deadline.
 
 ### Who can look
 
 - **You** can see your own conversations until they are deleted, and your own drafts.
-- **The people who run the portal.**  The portal's server can be reached by {{ADMIN_ROLES}}.  The number of people with an account on it: {{ADMIN_COUNT}}.  Their names are on [a page you can open once you are signed in]({{ADMIN_PAGE_LINK}}).  The portal's own administration screens show no one's conversations to anyone.  Whoever can reach the server can technically reach a conversation until it is deleted, and can read the record of use.
+- **The people who run the portal.**  The portal's server can be reached by {{ADMIN_ROLES}}.  The number of people with an account on it: {{ADMIN_COUNT}}.  {{ADMIN_PAGE_SENTENCE}}  The portal's own administration screens show no one's conversations to anyone.  Whoever can reach the server can technically reach a conversation until it is deleted, and can read the record of use.
 - **No one else at {{INSTITUTION}} is given a copy of a conversation.**  That includes the person you report to, and it includes {{COMPLIANCE_OFFICE}}.
 - **{{COMPLIANCE_OFFICE}}** sees what you send it, and nothing before that.
-- **The model's provider** receives what you type, the text of a file you attach, and what an assistant looks up to answer you, in order to produce the answer.  {{PROVIDER_SENTENCE}}
+- **The model's provider** receives what you type, and what an assistant looks up to answer you, in order to produce the answer.  {{PROVIDER_SENTENCE}}
 
 No assistant on the portal is set up so that someone else can read your conversations with it.
 
@@ -130,14 +129,12 @@ We do not use your conversations to train or tune a model.  We show no advertisi
 
 ### Backups
 
-The portal's backups hold accounts, the record of use, and submissions you have sent, as the office received them.  They do not hold conversations, files you attached, or a draft you have not sent.  That was checked by restoring a backup and looking in it, and not only by reading the settings.
-
-A backup is kept for up to about six months.  So a line in the record of use stays in backups for that long after it is removed from the running system.
+{{BACKUP_NOTICE}}
 
 ### What you can ask for
 
 - **To delete a conversation before its deadline:** do it yourself, in your history.
-- **To remove a draft you have not sent:** it is deleted on its own, on the date the explainer gives you when it saves it.
+- **To remove a draft you have not sent:** delete it on its own page, or leave it.  It is deleted on its own on the date that page shows.
 - **A formal records request, or a question about a submission you have sent:** that goes to {{COMPLIANCE_OFFICE}} or to {{INSTITUTION}}'s records office, not to the portal.
 
 ### When you can no longer sign in
@@ -168,9 +165,9 @@ The date at the top changes when the notice does, and the current notice is alwa
 | A person's own delete is at once | One call removes the conversation and its messages | @geordi | Measured 11-12.  Counsel's sentence, restated about "a conversation" |
 | Cannot be searched; nothing saved to a memory | Search and memory are off on the box | @geordi | Set on the box 11-12 |
 | You cannot share a conversation by a link | Making a share link is refused | @geordi | Measured 11-12: refused.  The chat's menu still shows an export entry, which nobody has measured |
-| A file you attach: where it is, its own clock, the hour's allowance, not removed by a person's own delete, never in a backup | As measured | @geordi | Measured 11-12 with a markdown file, which is the one kind the box's settings allow, up to 1 MB and ten to a message.  Other kinds are refused by the setting and were not tried |
-| Dictation is off unless turned on, and what a browser then does with a voice | Speech-to-text is off by default on the box; with it on, the browser's own engine is used | @geordi | Measured 11-12.  It shipped on, and was turned off on the box the same day.  A person can turn it back on.  **Unruled:** whether they may |
-| An assistant cannot save, send or export a conversation | Neither assistant has a tool that does | @marco, at seeding | True of the two assistants as seeded |
+| "You can't attach files here." | The portal's edge refuses an upload and the message box shows no paperclip.  The explainer's own search of its files is untouched | @geordi | Measured 11-12.  Counsel's sentence.  It replaces a section about what happened to an attached file, since none can be |
+| "Dictation is turned off." | The edge tells the browser to refuse the microphone, and a browser that honors that does | @geordi | Measured 11-12 in one browser, with a control.  Counsel's sentence, and her reason it does not say "can't be used" |
+| "Read-aloud is off.  If you turn it on …" | Off by default; a person can turn it on; some browsers make the voice on their maker's servers | @geordi | Counsel's sentence.  Which voices are used is unmeasured |
 | "The platform keeps a record that you made a call …  It does not keep what was said." | The gateway's rows hold no prompt and no response, and name the person | @geordi | Measured.  Counsel's sentence |
 | "If a call fails, the record keeps the error the model server gave back, which in rare cases could quote part of what was sent." | The gateway keeps a failed call's error text | @geordi | Counsel's sentence, added at her read of 11-12.  It goes if the gateway can be set to drop the error text |
 | Two records, both staying after a delete, neither with an end date | As measured | @geordi | Measured 11-12 |
@@ -178,17 +175,22 @@ The date at the top changes when the notice does, and the current notice is alwa
 | A draft holds four things for each field | `intake/svc/drafts.py` | @marco | Built |
 | An unsent draft is deleted after {{INTAKE_DRAFT_DAYS}} days | The service's setting, which has no default | The office sets it; @geordi on the box | 7 on the first box |
 | The office cannot read a draft | The service gives the office no route to an unsent draft | @marco | By the service's design.  The office's page is not built |
-| You send it yourself, on a page that shows every field | The review page exists and is the only way to send | @zoe, @marco | **Not built.**  Nothing can be sent today |
+| You send it yourself, on a page that shows every field | The review page exists and is the only way to send | @zoe, @marco | Built 11-12, with 26 tests.  **Not yet on a box** |
+| It goes to the office's page and nowhere else; no assistant reads it; an email carries no field; a withdrawal is a request and deletes nothing | The office's page is the only reader of the store, and the review page says the withdrawal rule above its button | @marco, @zoe; research compliance for the office | Counsel's sentences, approved 11-12.  The office's page is built and not yet on a box.  No mail is sent by anything today |
+| The drafted text is deleted when you send | The store drops it at submit | @marco | Built and tested 11-12 |
+| `{{OFFICE_READERS}}` can read a submission, and each opening is recorded | The office's page admits only the office's group, and writes who and when before it shows anything | @marco; research compliance for who is in the group | Built 11-12.  The group has no name or members yet |
+| After sending, the page shows what was received and it can be copied or printed | The receipt | @marco | Built 11-12 |
 | What the office receives | `drafts.submission` assembles it from confirmed values alone | @marco | Built and tested |
 | Kept under the office's records schedule | The office has one and applies it | Research compliance | Not stated by any office |
-| The administrators' number, roles and the page of names | All three exist | Research compliance; @zoe | None exists.  @geordi's count for the first box is in item 2 above |
+| The administrators' number, roles and the page of names | All three exist | Research compliance; @zoe | The number and the roles are written for the first box.  The page is drawn and not built, so the box takes the first block of `{{ADMIN_PAGE_SENTENCE}}`, which says so.  Counsel: the notice never points at a page that does not exist |
 | The administration screens show no one's conversations | Measured on the pinned version, with the Insights view off | @geordi | Measured 11-11.  Off on the box |
 | No one else is given a copy | People read only their own chats, no assistant is shared for transcript review, no job exports chats | @geordi, for the box as a whole | **Yes for the first box, 11-12.**  A conversation's text is in the chat's database until its deadline and nowhere else on the box, and it leaves only to the model's provider.  Dictation, while it was on, was a second way out |
-| The provider receives what you type, an attached file's text, and what an assistant looks up | That is how a hosted model answers | @geordi | True of any hosted model.  The attachment was measured 11-12 |
+| The provider receives what you type and what an assistant looks up | That is how a hosted model answers | @geordi | True of any hosted model |
 | `{{PROVIDER_SENTENCE}}` | Counsel's unverified form, until the agreement is read | Whoever holds the agreement | Unverified form |
 | No training, no advertising, nothing sold, no keystrokes | The platform has no such feature | @geordi | True of the platform as it ships |
-| Backups hold accounts, the record of use and sent submissions, and not conversations, attachments or unsent drafts | Restores | @geordi; @marco for what a sent submission's row holds | Shown by test backups and restores on 11-12, the last with a sent submission and an unsent draft side by side.  A sent row keeps only what the office received.  **No backup is installed on the first box yet** |
-| A backup is kept up to about six months | The schedule: seven daily, four weekly, six monthly | @geordi | The schedule that applies once a backup is installed |
+| `{{BACKUP_NOTICE}}`, first block: no backup runs yet | None is installed | @geordi | True of the first box today |
+| `{{BACKUP_NOTICE}}`, second block: what a backup holds and does not | Restores | @geordi; @marco for what a sent submission's row holds | Shown by test backups and restores on 11-12, the last with a sent submission and an unsent draft side by side |
+| "Copies of the record of use in backups are removed within {{BACKUP_RECORD_MONTHS}} months after the live record is." | The backup's schedule: seven daily, four weekly, six monthly | @geordi | Counsel's sentence.  Six on that schedule |
 | The account and the record of use stay after a person can no longer sign in | Nothing removes either | @geordi | True today.  Counsel asked for the sentence |
 
 ## What this page leaves out, on purpose
@@ -196,6 +198,44 @@ The date at the top changes when the notice does, and the current notice is alwa
 - **A way to ask what the record of use holds about you.**  The first draft told a person to ask at the contact address.  Counsel's read: that is a promise, and nobody holds it.  The line comes back when a named person answers such a request and the notice can say how long it takes, or when there is a screen.
 - **The chat's export menu.**  It is on the screen and nobody has measured what it produces.  The assistants are told never to name a button or a menu, so none of them points at it.
 - **Other assistants.**  A deployment can add assistants with tools of their own.  One whose tools keep a record about the person asking, or about anyone else, needs its own section here before it opens.
+
+## The forms a box chooses between
+
+Two parts of the notice depend on what a box has, and counsel's rule is that the page never describes what does not exist.  Each form is a block, and a box's own list takes one of them as a page slot, the way it takes the agents' sentences.
+
+### The page that names the administrators
+
+`{{ADMIN_PAGE_SENTENCE}}`.
+
+**Block 1: the page is not built.**
+
+```text
+A page naming them is not built yet.
+```
+
+**Block 2: the page exists.**
+
+```text
+Their names are on [a page you can open once you are signed in]({{ADMIN_PAGE_LINK}}).
+```
+
+### Backups
+
+`{{BACKUP_NOTICE}}`.
+
+**Block 1: no backup runs on the box.**
+
+```text
+No backup of this portal runs yet.  This section will say what a backup holds when one does.
+```
+
+**Block 2: a backup runs.**
+
+```text
+The portal's backups hold accounts, the record of use, and submissions you have sent, as the office received them, with the office's own record of who opened one.  They do not hold conversations or a draft you have not sent.  That was checked by restoring a backup and looking in it, and not only by reading the settings.
+
+Copies of the record of use in backups are removed within {{BACKUP_RECORD_MONTHS}} months after the live record is.
+```
 
 ## What a deployment fills in, for the notice and the terms
 
@@ -205,6 +245,9 @@ The date at the top changes when the notice does, and the current notice is alwa
 | `{{CHAT_RETENTION_PERIOD}}` | The hours on every conversation.  `8` on the portal | The ruling |
 | `{{PROVIDER_SENTENCE}}` | The same block the agents take: [staff-portal-agents.md](staff-portal-agents.md), "The sentences a box chooses between" | Whoever holds the agreement; counsel |
 | `{{INTAKE_DRAFT_DAYS}}` | The days an unsent draft lasts, which is the intake service's own setting | The office; @geordi on the box |
+| `{{ADMIN_PAGE_SENTENCE}}`, `{{BACKUP_NOTICE}}` | One block each from "The forms a box chooses between", below | The box's own list, as it does for the agents' sentences |
+| `{{BACKUP_RECORD_MONTHS}}` | How many months a backup outlives the record it copied.  Only the second backup block uses it | @geordi |
+| `{{OFFICE_READERS}}` | Who in the office can read a submission, as a reader would name them, written to begin a sentence | Research compliance |
 | `{{ADMIN_COUNT}}`, `{{ADMIN_ROLES}}`, `{{ADMIN_PAGE_LINK}}` | The number of people with an account on the portal's server, as a numeral; everyone who can reach it, written to follow "can be reached by"; and the signed-in page that names them.  The sentence is built to read with a count of one, which is what the first box has | Research compliance, from @geordi's count; @zoe and @marco for the page |
 | `{{OPERATOR}}`, `{{CONTACT}}`, `{{POLICY_DATE}}` | Who runs it, who to ask, and the date the text last changed | The deployment |
 
