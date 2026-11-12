@@ -219,7 +219,8 @@ class Page:
     @staticmethod
     def here(nxt: str) -> str:
         """A path on this page to come back to, or "": never an open redirect."""
-        ok = nxt.startswith(("/intake/d/", "/intake/office")) and "//" not in nxt and "\\" not in nxt
+        ok = (nxt == "/intake/" or nxt.startswith(("/intake/d/", "/intake/office"))) and "//" not in nxt \
+            and "\\" not in nxt
         return nxt if ok and all(ch.isalnum() or ch in "/-_" for ch in nxt) else ""
 
     async def login(self, request):
@@ -303,6 +304,40 @@ class Page:
         if d["owner"] != who:
             return None, self.wrong_account(who, f"/intake/d/{draft_id}")
         return d, None
+
+    async def mine(self, request):
+        """The person's own drafts and what they sent: the way back to a draft
+        once the conversation that linked it is gone (counsel and research
+        compliance, 2026-11-12).  Theirs only, and no field's text."""
+        if self.missing:
+            return self.unset()
+        s = self.session(request)
+        if not s:
+            return self.to_signin(request)
+        with closing(drafts.connect(self.svc.db_path)) as c:
+            drafts.sweep(c)
+            fl = F.load(self.svc.fields_path)
+            rows = c.execute("SELECT * FROM draft WHERE owner=? ORDER BY COALESCE(sent_at, created_at) DESC",
+                             (s["email"],)).fetchall()
+            items = []
+            for d in rows:
+                if d["sent_at"]:
+                    items.append(f'<li><a href="/intake/d/{e(d["id"])}">Sent {e(self.short(d["sent_at"]))}, '
+                                 f'reference {e(d["reference"])}</a></li>')
+                else:
+                    st = drafts.rows(c, d["id"], fl)
+                    done = sum(r["state"] == "confirmed" for r in st)
+                    items.append(f'<li><a href="/intake/d/{e(d["id"])}">Not sent: started '
+                                 f'{e(self._day(d["created_at"]))}, {done} of {len(st)} confirmed</a>.  '
+                                 f'Deleted on its own on {e(self._day(d["expires_at"]))} unless you send it.</li>')
+        body = (f'<h1>Your drafts</h1><div class="where" role="status"><strong>Only your account can open '
+                f'these.</strong>  This list is how to get back to a draft after the conversation that made it '
+                f'is gone.</div>'
+                + (f'<ul>{"".join(items)}</ul>' if items else "<p>You have no drafts, sent or unsent.</p>")
+                + f'<p class="fine">Signed in as {e(s["email"])}.  An assistant in a new conversation adds to '
+                  f'your unsent draft, if you have one, and never shows you what it holds: that is this page.</p>'
+                  f'<p><a href="{e(self.public or "")}/">Back to the chat</a></p>')
+        return self.frame(f"Your drafts · {self.office}", body)
 
     async def view(self, request):
         if self.missing:
@@ -447,7 +482,9 @@ class Page:
         office = e(self.office)
         where = (f'<div class="where" role="status"><strong>Nothing has been sent.</strong>  This is a draft, '
                  f'and only your account can open it.  You can close this page, or the chat, and nothing goes '
-                 f'anywhere.  The draft is deleted on {e(self._day(d["expires_at"]))} if you don\'t send it.  '
+                 f'anywhere.  The draft is deleted on {e(self._day(d["expires_at"]))} if you don\'t send it.  To '
+                 f'come back to it after the chat is gone, <a href="/intake/">your drafts</a> are listed at '
+                 f'{e(self.public)}/intake/.  '
                  f'{done} of {len(rows)} confirmed, {len(blank)} not answered.</div>')
         told = f'<p class="where" role="alert">{e(notice)}</p>' if notice else ""
         lede = ("<p class=\"lede\">The assistant drafted some of these fields from what you told it.  Check "
@@ -699,6 +736,7 @@ class Page:
 
 def register(mcp, page: Page) -> None:
     """The page's routes on the service's own app."""
+    mcp.custom_route("/intake/", methods=["GET"])(page.mine)
     mcp.custom_route("/intake/login", methods=["GET"])(page.login)
     mcp.custom_route("/intake/auth/callback", methods=["GET"])(page.callback)
     mcp.custom_route("/intake/signout", methods=["GET"])(page.signout)

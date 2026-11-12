@@ -360,3 +360,24 @@ def test_the_receipt_shows_what_the_office_recorded_and_never_who(rig):
     assert "recorded as sent on 12 November 2026, by email to your address" in t
     assert "Your request to withdraw it was recorded, as received on 12 November 2026" in t
     assert "Casey" not in t and "casey@" not in t
+
+
+def test_the_way_back_lists_a_persons_own_drafts_and_nothing_of_anyone_elses(rig):
+    c, page, idp, svc = rig
+    r = c.get("/intake/")
+    assert r.status_code == 303 and r.headers["location"] == "/intake/login?next=%2Fintake%2F"
+    sent, ref = _sent(c, page, svc)
+    unsent = draft(svc, title="An unsent title", work="B")                 # the same person's open draft
+    svc.draft_fields(H(OTHER), {"title": "Someone else's"})
+    sign_in(c, page)
+    t = html.unescape(c.get("/intake/").text)
+    assert f"/intake/d/{sent}" in t and ref in t and f"/intake/d/{unsent}" in t and "0 of 5 confirmed" in t
+    assert "An unsent title" not in t and "Someone else's" not in t
+    assert f"{PUBLIC}/intake/" in html.unescape(c.get(f"/intake/d/{unsent}").text)
+
+
+def test_the_tool_points_at_the_way_back_and_never_reads_a_draft_back(svc):
+    wrote = svc.draft_fields(H(ME), {"title": "A secret title"})
+    assert "https://chat.example.edu/intake/," in wrote and "works after it is gone" in wrote
+    listed = svc.draft_fields(H(ME), {})
+    assert "never returns what a draft holds" in listed and "A secret title" not in listed

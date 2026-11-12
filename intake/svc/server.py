@@ -93,6 +93,8 @@ class Service:
             out.append("Nothing is sent from the chat.  The person reviews every field on that page, confirms "
                        "each one, and sends it themselves.  Unsent, it is deleted on its own on "
                        f"{self._expires(r['draft'])}.")
+            out.append(f"This conversation is deleted long before that.  The person's drafts are listed at "
+                       f"{self.link_base}/intake/, which works after it is gone.")
         return "\n".join(out)
 
     def _list(self, c, who: str, listed: list[dict]) -> str:
@@ -116,7 +118,9 @@ class Service:
         d = drafts.open_draft(c, who)
         if d is not None:
             out += ["", f"The person already has a draft open: {self.link(d['id'])}  Unsent, it is deleted on "
-                        f"its own on {self._expires(d)}."]
+                        f"its own on {self._expires(d)}.  A write adds to that draft.  This tool never returns "
+                        f"what a draft holds; the person sees it on that page.  Their drafts are listed at "
+                        f"{self.link_base}/intake/."]
         return "\n".join(out)
 
     def timeline(self, headers: dict, date: str = "") -> str:
