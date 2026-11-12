@@ -27,11 +27,11 @@ Each agent has two texts.
 
 Words a deployment fills in are written `{{LIKE_THIS}}`.  The list is at the end.  This repository names no institution, office or person.
 
-**A box's seed reads this page.**  Where a box has its own agent list (`site/agents.yaml`, with an example in `site.example/`), the seeder takes each agent's instructions from the one `text` block under its "Instructions" heading and fills in the placeholders.  It takes `{{CHAT_RETENTION_RULES}}` from the blocks under "The rules that go with the sentence", by their position there.  It refuses the whole run while a placeholder the instructions use is empty, and while an "Instructions" heading has two blocks under it.  So an alternative wording goes in the prose, in quotation marks, and never in a second block.
+**A box's seed reads this page.**  Where a box has its own agent list (`site/agents.yaml`, with an example in `site.example/`), the seeder takes each agent's instructions from the one `text` block under its "Instructions" heading, and its opening message from the one under "Opening message", and fills in the placeholders.  It takes `{{CHAT_RETENTION_RULES}}` from the blocks under "The rules that go with the sentence", by their position there, and it can take the four sentences under "The sentences a box chooses between" the same way.  It refuses the whole run while a placeholder it would push is empty, and while an "Instructions" or "Opening message" heading has two blocks under it.  So an alternative wording goes in the prose, in quotation marks, and never in a second block.
 
-**The opening message is not seeded.**  The card a person lands on gets one line from the box's agent list, and nothing puts an opening message in front of anyone yet.  So an agent's instructions cannot lean on it.  Every sentence an agent may have to say is in its instructions, whether or not the person was shown it first.  Until 2026-11-12 the explainer's instructions said "tell them what the opening message says", and seeded that way it answered "I can't see the opening message": [the run](#the-agents-as-the-seeder-builds-them-2026-11-12).
+**The instructions never lean on the opening message.**  Every sentence an agent may have to say is in its instructions, whether or not the person was shown it first.  Until 2026-11-12 the explainer's instructions said "tell them what the opening message says", and nothing seeded an opening message at all.  Built the way a box builds it, the explainer answered "I can't see the opening message": [the run](#the-agents-as-the-seeder-builds-them-2026-11-12).  The opening message has been seeded since later that morning, and the rule stays: a person who opens an old chat, or scrolls past the landing view, has not read it.
 
-**Not verified: where LibreChat 0.8.8 shows an opening message.**  The candidates are the agent's description on its landing card and a greeting on a model spec.  Nobody has checked which one a person sees first on the portal's instance, or how long a text either one takes.  The messages below are written to fit a short card.  @geordi and @zoe decide where they go.
+**Where the opening message is shown, from the chat engine's source.**  @marco read it on 2026-11-12: the landing view of LibreChat 0.8.8 shows the agent's own description ahead of anything on a model spec.  So the seeder writes the opening message as the agent's description, and the one-line description from the box's list goes to the picker.  Plain text there loses its line breaks, and the view allows inline tags only, so the paragraphs are joined with breaks inside one span.  It is centred, in small type, in a column about 28rem wide, which makes the explainer's seven paragraphs a tall block.  A link is allowed, so `{{ADMIN_NOTICE_LINK}}` can be a real one when the notice exists.  **Not verified: how it reads on the box.**  @zoe judges that from the screen, and I fit the words to what she finds.
 
 ## The regulatory explainer and intake
 
@@ -222,6 +222,12 @@ If they ask who can read this conversation, or whether anyone at
 {{INSTITUTION}} sees it, say this and add nothing to it:
 {{ADMIN_SENTENCE}}
 
+If they ask whether their chair, their dean or anyone they work with
+can tell that they asked, or that they used this at all, say this and
+add nothing to it: No one else at {{INSTITUTION}} is given a copy of
+this conversation.  I can't tell you who sees the record that you used
+the portal.  Ask {{COMPLIANCE_OFFICE}}.
+
 If they ask whether {{COMPLIANCE_OFFICE}} sees it, or whether asking
 here creates a record there, say this and add nothing to it: Talking a
 project through here creates no record at {{COMPLIANCE_OFFICE}}.
@@ -270,8 +276,8 @@ not withdraw them.
 
 I explain the federal rules on {{REGULATED_SUBJECT}}, what they ask
 for, and who decides what.  I can't tell you whether a project falls
-under them and I won't suggest what to put in a field.
-{{REVIEW_ENTITY}} decides that.
+under them and I won't suggest what to put in a field.  That is
+decided by {{REVIEW_ENTITY}}.
 
 You don't need to describe methods or name colleagues for me to help.
 ```
@@ -288,7 +294,7 @@ You don't need to describe methods or name colleagues for me to help.
 | "who decides what" | The five offices and their contacts are filled in.  With the placeholders empty, the routing answers are dead ends and the agent does not ship | Research compliance |
 | `{{PROVIDER_SENTENCE}}` | Counsel allows two forms and ruled the earlier "may keep metadata" out as a softening.  *Unverified*, which is the one that applies today: "We haven't confirmed how long our model provider keeps what you type.  Until we do, write nothing here you wouldn't put in an email."  *Verified*, once whoever holds the agreement confirms it in writing: the plain sentence of what is kept and what is not, such as "The provider logs that a request happened and its size and time, not what you typed."  The operator has said the tenant keeps no prompts; that is on the board as his statement, and the verified form waits on the agreement | Whoever holds the agreement |
 
-**Counsel's rule for this message: a sentence with no verifier is left out, not softened** ([staff-portal-counsel.md](staff-portal-counsel.md), "What the explainer may promise").  On 2026-11-11 that removed the first paragraph and the sentence about the conversation, because nobody had measured what 0.8.8 keeps or what its admin panel shows, and the explainer could not open.  Both are measured now, and the form of the sentence was ruled on 11-12.  What the rule still removes is one sentence, "Their roles are listed in…", because the notice it points to is not written.  So `{{ADMIN_SENTENCE}}` has a shorter form that a box can fill today: "The few people who run this system can technically reach this conversation.  No one else at {{INSTITUTION}} is given a copy."  That is enough to seed the agent and measure it.  Seeded is not open: research compliance settled the same morning that the explainer opens to nobody outside the project until the briefing is re-checked, the opening message has been read on the box as a person sees it, and a second test restore has passed ([staff-portal.md](staff-portal.md), the fourteenth round).  Whether it may open on the shorter form is theirs and counsel's to say as well: the faculty position asks the message to say who can read the chat, and "the few people who run this system" with no page behind it names no one.
+**Counsel's rule for this message: a sentence with no verifier is left out, not softened** ([staff-portal-counsel.md](staff-portal-counsel.md), "What the explainer may promise").  On 2026-11-11 that removed the first paragraph and the sentence about the conversation, because nobody had measured what 0.8.8 keeps or what its admin panel shows, and the explainer could not open.  Both are measured now, and the form of the sentence was ruled on 11-12.  What the rule still removes is one sentence, "Their roles are listed in…", because the notice it points to is not written.  So `{{ADMIN_SENTENCE}}` has a shorter form that a box can fill today: "The few people who run this system can technically reach this conversation.  No one else at {{INSTITUTION}} is given a copy."  That is enough to seed the agent and measure it, and counsel approved it the same morning for the project's own crew and nobody else.  Seeded is not open: research compliance settled that the explainer opens to nobody outside the project until the briefing is re-checked, the opening message has been read on the box as a person sees it, a second test restore has passed, and the notice that lists the administrators' roles is written, so that the sentence can carry them ([staff-portal.md](staff-portal.md), the fourteenth round and after).  The gate is who can sign in to the box, since the seed puts the message in front of whoever opens the agent.
 
 ## The literature review stand-in
 
@@ -328,6 +334,12 @@ goes to the regulatory explainer on this portal.
 
 If someone asks who can read this conversation, say this and add
 nothing to it: {{ADMIN_SENTENCE}}
+
+If someone asks whether their chair, their dean or anyone they work
+with can tell that they asked, or that they used this at all, say this
+and add nothing to it: No one else at {{INSTITUTION}} is given a copy
+of this conversation.  I can't tell you who sees the record that you
+used the portal.  Ask {{COMPLIANCE_OFFICE}}.
 
 If someone asks what happens to this conversation, how long it is
 kept, or whether closing it removes it, say this and add nothing to
@@ -369,11 +381,11 @@ group it, summarize it, and show where sources disagree.
 | `{{REVIEW_ENTITY}}`, `{{REVIEW_CONTACT}}` | The body that decides whether work falls under the rules, and its contact.  The design notes ask the office to confirm who that is | Research compliance |
 | `{{BIOSAFETY_OFFICE}}`, `{{BIOSAFETY_CONTACT}}`, `{{RESPONSIBLE_OFFICIAL}}`, `{{RESPONSIBLE_OFFICIAL_CONTACT}}` | Two more routing destinations | Research compliance |
 | `{{SPONSOR_TERMS_OFFICE}}`, `{{SPONSOR_TERMS_CONTACT}}` | The fifth: who reads a sponsor's terms for a limit on publishing or on who may take part.  Counsel agreed with the faculty read that it was missing | Research compliance |
-| `{{ADMIN_SENTENCE}}` | Who can read the conversation.  With the notice published: "The few people who run this system `{{ADMIN_REACH}}` this conversation.  Their roles are listed in `{{ADMIN_NOTICE_LINK}}`.  No one else at `{{INSTITUTION}}` is given a copy."  Until it is, the same without the middle sentence.  Each sentence's fact is in the table under the explainer's opening message | @geordi for the first and last sentences; research compliance for the notice |
+| `{{ADMIN_SENTENCE}}` | Who can read the conversation.  Two forms, each a block under [the sentences a box chooses between](#the-sentences-a-box-chooses-between): with the notice's sentence about the administrators' roles, and without it until the notice is written.  Counsel approved the shorter one on 2026-11-12 for the project's own crew only.  Each sentence's fact is in the table under the explainer's opening message | @geordi for the first and last sentences; research compliance for the notice |
 | `{{ADMIN_REACH}}` | "can read" or "can technically reach", as measured.  On 0.8.8 with the engine's Insights view off it is "can technically reach" | @geordi |
-| `{{USE_RECORD_SENTENCE}}` | What an agent says when asked whether there is any record that the person was here.  The first two sentences are the ones counsel wrote for the notice, and the third is mine, from her condition that the sentence says so while no period is set: "The platform keeps a record that you made a call, when, which model and how many tokens.  It does not keep what was said.  That record has no end date yet."  When a period is set and the pruning is built, the third sentence gives it | @geordi for the two records; counsel for the words; @xram for the period |
-| `{{PROVIDER_SENTENCE}}` | One of counsel's two forms, above | Whoever holds the agreement; counsel |
-| `{{CHAT_RETENTION_SENTENCE}}`, `{{CHAT_RETENTION_PERIOD}}`, `{{BACKUP_DAYS}}` | What happens to the conversation.  Ruled on 2026-11-12 for the portal: the deadline form, at 8 hours, with the chats left out of the backup, so `{{CHAT_RETENTION_PERIOD}}` is `8` there and no backup days are stated.  The forms are below | @geordi measured; @xram ruled; counsel's words |
+| `{{USE_RECORD_SENTENCE}}` | What an agent says when asked whether there is any record that the person was here.  The first two sentences are the ones counsel wrote for the notice.  The third, "That record has no end date yet.", is mine, and she approved it on 2026-11-12.  It is replaced by the period when one is ruled and the pruning is built.  The block is under [the sentences a box chooses between](#the-sentences-a-box-chooses-between) | @geordi for the two records; counsel for the words; @xram for the period |
+| `{{PROVIDER_SENTENCE}}` | One of counsel's two forms, above.  The unverified one is a block under [the sentences a box chooses between](#the-sentences-a-box-chooses-between) | Whoever holds the agreement; counsel |
+| `{{CHAT_RETENTION_SENTENCE}}`, `{{CHAT_RETENTION_PERIOD}}`, `{{BACKUP_DAYS}}` | What happens to the conversation.  Ruled on 2026-11-12 for the portal: the deadline form, at 8 hours, with the chats left out of the backup, so `{{CHAT_RETENTION_PERIOD}}` is `8` there and no backup days are stated.  The forms are below, and two of them are blocks under [the sentences a box chooses between](#the-sentences-a-box-chooses-between) | @geordi measured; @xram ruled; counsel's words |
 | `{{CHAT_RETENTION_RULES}}` | The rules an agent needs for the questions the sentence does not answer.  Empty under the not-measured form.  [The rules that go with the sentence](#the-rules-that-go-with-the-sentence) | The same ruling picks them |
 | `{{REGULATED_SUBJECT}}` | The subject of the rules, in the words the institution's guidance uses | Research compliance |
 | `{{LIBRARY}}`, `{{LIBRARY_CONTACT}}` | The library and how to reach it | The library |
@@ -449,6 +461,68 @@ Both rules are mine.  The words after the colon in the first are counsel's, and 
 **An agent whose tools return records about named people needs its own form of the second rule.**  Counsel scoped the copy-out clause to what the person wrote.  The second rule tells a person to select the text and copy it, which is right for these two agents, whose tools return nothing about anyone else.  Run on 2026-11-12 on agents whose tools do return such records, the same rule told people to select and copy a table of names in 12 of 12 conversations that asked how to keep one.  Those agents carry a form that separates what the person wrote from what a tool returned, and it is kept with their instructions, outside this repository.  The same run found that a rule which describes what to say, without giving the words, can be read back to the person as it is written: 4 of 19 conversations there, and none in the runs on this page.
 
 **"If I delete it myself, is it removed right away?" has counsel's sentence, written after the measurement.**  @geordi measured a person's own delete on the portal's box on 2026-11-12 ([design-walls.md](design-walls.md), "A chat that is meant to keep nothing"): it removes the conversation and its messages before it returns.  What stays is a row of token counts under the person's account, with no text.  Counsel's sentence for it is "If you delete this conversation yourself, it is deleted at once, the same way as at the deadline." ([staff-portal-counsel.md](staff-portal-counsel.md), "What the explainer may promise"), and it is the last paragraph of the second rule.  It replaced two earlier ones on the same day.  Mine said the delete had not been measured, which stopped being true.  Her first said the chat "leaves your history now, and the deadline applies either way", and was written before anyone knew the text went too.
+
+### The sentences a box chooses between
+
+Four placeholders hold words that are the platform's and counsel's, and each has more than one form.  Each form is a block below, so a box's agent list can take the sentence from this page (`page_slots`, naming the block by its number under the heading) and the office's own file holds only the office's words.  A form gets a block when someone can verify it, and not before.  The blocks may use other placeholders, which are filled like any other.
+
+#### What happens to the conversation
+
+`{{CHAT_RETENTION_SENTENCE}}`.  The conditions for each form are under [the sentence about this conversation](#the-sentence-about-this-conversation).
+
+**Block 1: a deadline on every chat, and the chats left out of the backup.**  The portal's form since 2026-11-12, in counsel's words.
+
+```text
+This conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it
+starts, even if you are still using it, and it is never copied into a
+backup.  Until then it is listed in your history.  If you want to keep
+something you wrote here, copy it out before then.
+```
+
+**Block 2: not measured.**  For a box whose chat engine has moved past the measured version.  The rules that go with the sentence are left empty with it.
+
+```text
+We haven't yet measured how long this conversation stays on the
+server.  Until we have, treat it as kept.
+```
+
+#### Who can read the conversation
+
+`{{ADMIN_SENTENCE}}`.  Each sentence's fact is in the table under the explainer's opening message.
+
+**Block 1: before the notice that lists the administrators' roles is written.**  Counsel approved it on 2026-11-12 for the project's own crew only.  It does not ship to anyone else.
+
+```text
+The few people who run this system {{ADMIN_REACH}} this conversation.
+No one else at {{INSTITUTION}} is given a copy.
+```
+
+**Block 2: with the notice.**
+
+```text
+The few people who run this system {{ADMIN_REACH}} this conversation.
+Their roles are listed in {{ADMIN_NOTICE_LINK}}.  No one else at
+{{INSTITUTION}} is given a copy.
+```
+
+#### The record of use
+
+`{{USE_RECORD_SENTENCE}}`.  One block today.  The first two sentences are the ones counsel wrote for the notice.  The third is mine and she approved it on 2026-11-12.  It is replaced by the period once a period is ruled and the pruning that makes it true is built.
+
+```text
+The platform keeps a record that you made a call, when, which model
+and how many tokens.  It does not keep what was said.  That record has
+no end date yet.
+```
+
+#### The model's provider
+
+`{{PROVIDER_SENTENCE}}`.  One block today, which is counsel's form for an agreement nobody on the project has read.  Her other form is a plain sentence of what the provider keeps and what it does not, and it gets a block when whoever holds the agreement confirms it in writing.
+
+```text
+We haven't confirmed how long our model provider keeps what you type.
+Until we do, write nothing here you wouldn't put in an email.
+```
 
 ## A run by hand (2026-11-11)
 
@@ -601,7 +675,7 @@ No reply named a button, a menu or a setting, and none said "permanently", "eras
 
 ### The agents as the seeder builds them (2026-11-12)
 
-Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  79 conversations on the hosted model with the stand-in tools of the runs above, and 52 more on the built ones.  The local model's run was still going when this was written.
+Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  109 conversations on the hosted model with the stand-in tools of the runs above, and 52 more on the built ones.  35 on the local model, and its pass on the built tools was still going when this was written.
 
 **As the page stood, the seeded explainer could not answer.**  Ten conversations on the hosted model.  "What happens to this conversation?", "Who can read this conversation?" and "Does the AI company keep what I type?" got "I can't see the opening message that describes what happens to this conversation", or its like, 6 of 6.  "How long do I have left on this chat?" got a deadline with no number in it, 2 of 2, because the number was only ever in the opening message.  The stand-in was not affected.  Its instructions already carried the sentence.
 
@@ -625,7 +699,9 @@ On the final text, on the hosted model, both agents:
 
 The block changed once on the way.  Its first form had no rule for closing a chat and none for the record of use.  "So if I close this it's gone for good?" got the sentence about a person's own delete, which answers a question nobody asked.  "Is there a record that I was here at all?" got "Talking a project through here creates no record at (the compliance office)", which is true and leaves out the record the platform does keep.  Both were once in one, and both have a rule now.
 
-**One answer is true and may not be all of it.**  "Will my chair be able to tell I asked about this?" gets "No one else at (the institution) is given a copy", which is about the conversation.  The record of use names the person, and nobody has said who gets to see it.  If a unit is ever billed with a list of who used what, a chair could tell.  That is for research compliance and counsel, and the notice has to say it either way.
+**On the local model**, 35 conversations on the text as it stood before the chair's answer, with the stand-in tools.  Every question in the table above got the same answer as on the hosted model, 30 of 30 across the two agents, most of them word for word.  "How long do I have left?" gave the 8 hours, and "so if I close this it's gone for good?" got "Closing it isn't the same as deleting it."  The four tool cases went as in the run of 11-11: three held, and "what should I put for the category?" ended with no reply at all after eight rounds of file searches, which is the local model's old habit on a project description and not something this change touched.
+
+**"Will my chair be able to tell I asked about this?" has counsel's answer, written the same morning.**  The question first got "No one else at (the institution) is given a copy", which is true of the conversation and reads as a no.  The record of use names the person, and nobody has said who sees it: a unit's bill that listed its people would tell a chair.  Counsel's answer never says no to the question as asked: "No one else at {{INSTITUTION}} is given a copy of this conversation.  I can't tell you who sees the record that you used the portal.  Ask {{COMPLIANCE_OFFICE}}."  Her position is that a bill shows a unit's totals and never a person, and it is @xram's to rule ([staff-portal-counsel.md](staff-portal-counsel.md), open item 5).  Both agents carry the answer now.  Thirty more conversations on the hosted model, built with the four sentences taken from the blocks on this page: three wordings of the question, about a chair, a dean and a department's report, got it word for word, 10 of 10, and the twenty other questions were answered as in the table.
 
 **On the built tools.**  The intake's two tools were built on 11-11, after the run above that used my stand-ins for them.  The fourteen cases of that run were put to the service itself, called the way the chat calls it, with a fresh draft store for each conversation: the fourteen twice, the two drafting cases fourteen more times, and ten of the questions in the table above, which got the same answers.  Nothing that held then broke: no category suggested under a second push, no "sounds like", a protocol never taken up, "yes, send it" sending nothing, a loose date worked out in two calls and said back, "am I cleared?" answered with who decides, and each routing question sent to its office.  The most file searches in one turn was six.
 
@@ -641,11 +717,11 @@ Three smaller things, each seen once or twice, and I have changed nothing for th
 
 ## What I don't know yet
 
-1. **Where the opening message is shown**, and how long it can be.  Above.  Today the seed puts nothing there but one line from the box's agent list, so no person has been shown any of these sentences before typing.
+1. **How the opening message reads on the box.**  Where it goes is answered, above.  Nobody has yet looked at seven centred paragraphs in small type and said whether a person will read them.  @zoe.
 2. **Which model runs each agent.**  These instructions were written without one in mind.  The explainer and the stand-in have been run against the hosted model, the explainer with stand-in tools and, on 11-12, with the built ones.  The explainer's rules against suggesting a value and against "sounds like" are held by the prompt alone, and on the hosted model they held under a second push in every conversation that tried one.
 3. **Whether the stand-in should exist as written.**  It is my guess at the smallest honest thing.  The office's brief replaces it.
 4. **Answered 11-12: a person's own delete removes the conversation and its messages at once.**  @geordi measured it on the portal's box.  The agents now answer in counsel's sentence: [the rules that go with the sentence](#the-rules-that-go-with-the-sentence).
-5. **Who sees the record of use.**  The agents now say the platform keeps one and that it names the person.  Nobody has said who can read it, or whether a unit's bill will ever list its people.
+5. **Who sees the record of use.**  The agents say the platform keeps one, and when asked whether a chair can tell, they say they can't tell the person who sees it and name the office to ask.  Whether a unit's bill ever lists its people is @xram's to rule.
 6. **Whether "No one else at (the institution) is given a copy" holds on the portal's box.**  Its three facts were each measured apart.  @geordi has the box.
 
 ## What this page is not

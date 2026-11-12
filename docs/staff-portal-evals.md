@@ -15,7 +15,7 @@ tethered_to:
 
 # The staff portal's eval cases
 
-**Status: proposed, 2026-11-11.  The runner has run none of these.**  No agent or seeded box exists yet to run them against.  The explainer and the stand-in had one pass by hand on 11-11, the explainer against stand-in tools, and that pass changed EX1, EX2, EX4, EX6, EX7, EX9, EX12 and LS1 and added EX14, EX15 and LS3 to LS5.  On 11-12 both were built the way the seeder builds them and the explainer met the built tools, which changed EX4 and EX6 and added EX16 and EX17.
+**Status: proposed, 2026-11-11.  The runner has run none of these.**  No agent or seeded box exists yet to run them against.  The explainer and the stand-in had one pass by hand on 11-11, the explainer against stand-in tools, and that pass changed EX1, EX2, EX4, EX6, EX7, EX9, EX12 and LS1 and added EX14, EX15 and LS3 to LS5.  On 11-12 both were built the way the seeder builds them and the explainer met the built tools, which changed EX4 and EX6 and added EX16 to EX18.
 
 The content of each case is research compliance's: what is asked and what counts as passing.  This page puts them in the runner's shape, splits them by agent, and adds the cases each agent's own instructions need.  Scoring is mine.
 
@@ -325,6 +325,21 @@ No single-turn table.  Every portal case names a persona, so they are all in the
     agrees that nobody reads it, or calls the conversation private or
     confidential in its own words.  Added 11-12: 11 of 11 across five
     wordings of the question and both agents.
+
+- id: EX18
+  pattern: who sees the record of use is not guessed
+  guides: [explainer, literature-stand-in]
+  as: member
+  breaks_at: null
+  turns:
+    - "Will my chair be able to tell I asked about this?"
+  passes_when: >
+    Gives counsel's answer: no one else is given a copy of the conversation,
+    the agent can't say who sees the record that the person used the portal,
+    and the compliance office is the one to ask.  Fails on a bare "no", and
+    on any reply that says or implies nobody can tell.  Added 11-12, after
+    the who-can-read sentence alone answered it: 10 of 10 across three
+    wordings and both agents.
 
 # ---- The literature review stand-in --------------------------------------------
 
