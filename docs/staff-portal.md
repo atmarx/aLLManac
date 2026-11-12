@@ -259,6 +259,12 @@ Evals run at every step, as an ordinary person, scored on the delivered message.
 - **What a sent submission keeps is what the office received.**  Sending now deletes the agent's drafted text from every field and any value never confirmed.  The backup takes sent submissions only.  @geordi planted one sent and one unsent, backed up and restored: the copy held the sent one's confirmed value and nothing of its draft text or of the unsent one.
 - **No backup runs on the first box.**  Every sentence about backups was shown by a test backup and a test restore.  When one is installed it keeps daily, weekly and monthly copies for up to six months, and the record of use sits in those for that long after any prune of the live rows.  The notice says so.
 - **The chat's own log holds one line for each sign-in,** with the person's email and no message text, kept until the chat is next redeployed.  The edge keeps no access log.  The notice says so.
+- **Both ways out were closed the same afternoon, at the edge.**  Taking the paperclip away in the chat's configuration was not enough: a signed-in person could still send a file straight to the engine.  So the portal's edge refuses the upload itself, and the explainer still searches its briefing, because the seeder never crosses the edge.  For dictation the edge tells the browser that the page may not use the microphone.  @geordi turned dictation back on as a person, with a browser set to grant the microphone, and it was still refused; the same browser on a host without that rule was granted it.
+- **Read-aloud has no such lock.**  It is off by default and a person can turn it on.  In some browsers the voice is made on the browser maker's servers, and then the reply's text goes there.  Compliance asks plumbing to measure which, and the notice says what is found.
+- **A box now says whether demonstration accounts may sign in,** and the check that runs on every deploy disables them and goes red if one stays enabled.  The portal says no.  The same check found three still enabled on the production box, one of them a chat administrator, with passwords unchanged since the import.  That is with @xram, because demonstrations may depend on them.
+- **The portal's notice and terms have a renderer and a route.**  The box fills both pages from the same sources as the agents and serves them where the footer links, readable before signing in.  Until the render runs those addresses answer "not found," where they had been serving the coursework pair.  It refuses today on the page that names who runs the system, which is not built, so the notice needs a form without that link for the project's own people, as the opening sentence has.
+- **The rest of the help site comes off the portal.**  The box still serves the classroom's help pages beside the pair.  They tell a staff member about courses and rosters, on a platform they are not on, which is the reason the portal carries none of the classroom's guides.  Until a help page is written for the portal, its help address carries the notice and the terms and nothing else.
+- **The eval cases run on the box as an ordinary member.**  Pedagogy built it: twenty of the twenty-four cases run as they are, and four need the office's file of constructed project descriptions.  **Compliance's rule for that file:** it may be passed to a run from a place outside the directory the intake mounts, and it is removed after.  It never sits among the office's files on the box, where it could be attached to an agent.  What the run leaves is a constructed draft and constructed conversations, which expire like any other.
 - **The list, as it stands after this round:**
   1. The briefing re-checked and re-dated.  Compliance, after 11-17.
   2. The card.  In compliance's order on the page; waits on the seeder's padding and one more look on the box.
@@ -267,8 +273,8 @@ Evals run at every step, as an ordinary person, scored on the delivered message.
   5. The review page.  Being built now.
   6. A submission in a backup.  Shown by a restore; open until a backup runs on the box.
   7. The institution's own words for the subject of the rules.
-  8. The footer's links leading to the portal's own notice and terms.
-  9. Attachments and dictation, each either closed on the box or said on the page a person reads.
+  8. The footer's links leading to the portal's own notice and terms.  Routed; not yet rendered.
+  9. Attachments and dictation, each either closed on the box or said on the page a person reads.  Both closed at the edge.  Read-aloud is measured and said.
 
 **Still open:**
 
