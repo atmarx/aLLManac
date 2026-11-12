@@ -8,7 +8,7 @@ describe: >-
   the changes, and for each student it makes four things.  It adds a line to
   the course's roster with the student's email address.  It makes the student
   an account and a place in the class, so their first campus sign-in opens
-  this course and no other.  It makes a key of the student's own, counted
+  this course.  It makes a key of the student's own, counted
   against the course's budget and with a limit of its own.  And it keeps that
   key in the vault, where the student fetches it by asking the Coder Guide.
 approach:
@@ -24,7 +24,7 @@ effects:
     entry: ["The student's email address, in your course's", record.]
   - name: An account and a place in the class
     soft: Keycloak
-    entry: [Their first campus sign-in opens your course, and no other.]
+    entry: [The account is waiting for them.  Their first, campus sign-in opens your course.]
   - name: A key of their own
     soft: LiteLLM
     entry: ["Counted against your course's budget, with a", limit of its own.]

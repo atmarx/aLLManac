@@ -25,7 +25,7 @@ You paste your class list to the Instructor Guide in the {{PLATFORM}} chat.  The
 
 **A line on the roster.**  The student's email address is added to your course's record.  The roster is what every other step reads.
 
-**An account and a place in the class.**  The platform makes the student an account and gives it the member role for your course.  The first time they sign in with their campus account, your course opens for them and no other course does.
+**An account and a place in the class.**  The platform makes the student an account before they ever sign in, and gives it the member role for your course.  The first time they sign in with their campus account, they are linked to that account and your course opens for them.  A student enrolled in two courses gets in to both, and to no course that has not added them.
 
 **A key of their own.**  The meter is given a key in the student's name, counted against your course's budget and with a limit of its own.  One student cannot spend the whole course's budget.
 

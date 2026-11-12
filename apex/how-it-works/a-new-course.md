@@ -32,7 +32,7 @@ You ask for a course in the {{PLATFORM}} chat, and an operator approves it and s
 
 **A copy of the key in the vault.**  Every key the platform makes is also stored in a vault.  A lost key can be given back, and there is a record of who held which key and when.
 
-**An address.**  The course gets its own name on the web, with a certificate, so the link in your syllabus goes to your course and no other.
+**An address.**  The course gets its own name on the web, with a certificate, so the link in your syllabus goes to your course.  A second name beside it is the course's admin panel, which only its staff can open.
 
 ## What you do next
 
