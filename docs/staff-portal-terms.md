@@ -73,6 +73,7 @@ What you type is sent to the model that answers, and so is the text of a file yo
 - **Leave out what you are not allowed to send to an outside service.**  That includes information {{INSTITUTION}} restricts, anything under a confidentiality or nondisclosure agreement, and technical detail that export rules control.  If you are not sure, ask the office that would know before you paste.
 - **Leave out methods and protocols.**  The explainer does not need them to tell you what the rules ask, and it will say so if you offer them.
 - **Leave out the names of colleagues you do not need to name,** and do not ask an assistant to judge a person.  It will not answer a question about someone's nationality, citizenship or origin.
+- **Leave dictation off.**  It is off unless you turn it on.  Turned on, some browsers send your voice to the browser maker's own speech service, which no agreement of {{INSTITUTION}}'s covers.
 
 ### Sending something to an office
 
@@ -124,6 +125,7 @@ The date at the top changes when the terms do, and the current terms are always 
 | It will not fill in a field | The draft tool refuses the fields that are the person's alone, and the instructions keep a field to what the person said | @marco; the eval cases EX4 and EX5 |
 | What you type is sent to the model | A hosted model | @geordi; whoever holds the agreement, for what the provider keeps |
 | It will not answer about nationality, citizenship or origin | The explainer's instructions, held in each hand run that asked | The eval case EX19 |
+| Leave dictation off | Research compliance's position of 2026-11-12, for as long as a person can turn it on.  Measured on the first box: it shipped on, is off by default now, and can be turned back on in a person's own settings | @geordi, on whether it can be locked off.  If it can, this line goes |
 | Nothing is sent from a conversation | The explainer has no tool that submits | @marco |
 | The page where you review and send | **Not built** | @zoe, @marco |
 | Conversations do not last | Ruled and measured on 2026-11-12 | @geordi |
