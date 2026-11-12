@@ -591,10 +591,12 @@ class Page:
                 f'recorded beside the submission and changes nothing in it.  What the office does with the '
                 f'request is the office\'s decision, and the person was told so before sending.</p>{form}'
                 f'<h2>What the person sent</h2><p class="fine">Exactly what they confirmed, field by field.  The '
-                f'assistant\'s draft and the conversation were never sent and aren\'t stored.</p>{received}'
+                f'assistant\'s draft text was deleted when they sent, and the conversation was never sent.  '
+                f'This page can show neither.</p>{received}'
                 f'<h2>Who in the office has opened it</h2><table><thead><tr><th>When</th><th>Who</th></tr>'
                 f'</thead><tbody>{opens}</tbody></table><p>To reply, write to the person at the address above '
-                f'and quote the reference.</p>')
+                f'and quote the reference.  Leave what they wrote out of the mail: the reference tells '
+                f'them which one you mean.</p>')
         return self.frame(f"{ref} · {self.office}", body)
 
     async def office_withdrawal(self, request):
