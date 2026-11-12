@@ -337,6 +337,8 @@ Everything else above still holds: the same service account, update in place, th
 
 `just agents-check` asks the seeder what it means to seed, so on such a box it checks those agents' files, prompts and servers, and doesn't ask them for the guides' report tool.  The loader's tests read the real page: `python -m pytest -q scripts/tests`.
 
+**Its eval cases are on their own page, and the run names it:** `just evals --cases docs/staff-portal-evals.md`.  The guides' cases are not for these agents, so `just evals` with no page refuses on such a box and says so.  Every case there is asked as `member`, an ordinary signed-in person the runner makes itself on a reserved address, so it needs no course and never touches the course service's fixture.  `--fills <file>` (or `EVAL_FILLS`) supplies the words a few turns need from the office's own file; a case missing them is skipped and named.  A drafting case leaves a real unsent draft under that persona, which expires with the rest.  Not yet run on a box (2026-11-12).
+
 ### The `modelSpecs` block is hand-written, once per instance
 
 Three facts collide here, and the collision is the design:

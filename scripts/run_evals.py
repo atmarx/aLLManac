@@ -9,6 +9,17 @@ because "answers from the roster documentation" is not a string match.
     just evals                  # every guide, every case
     just evals --guide student-guide --case F1,M1
 
+**A box with its own agents** (`site/agents.yaml`) has none of the guides, so
+the contract's cases mean nothing there.  Its cases are on another page in the
+same shape, and the run names it:
+
+    just evals --cases docs/staff-portal-evals.md
+    just evals --cases docs/staff-portal-evals.md --fills /path/to/eval-fills.yaml
+
+`--fills` is a YAML file of words some turns need (`{{EX.project}}`).  It is
+the office's, kept outside this repository, and a case whose turn still holds
+a placeholder is skipped and named, never sent half-written.
+
 **It talks to the box the way seed_agents.py does, and for the same reasons.**
 A JWT minted inside the container from the container's own `JWT_SECRET`, a
 browser User-Agent because `uaParser` rejects anything else on `/api/agents`
@@ -44,6 +55,14 @@ MONGO = "alm-mongo"
 REGISTRAR = "alm-registrar"
 CONTRACT = ROOT / "docs" / "agent-contract.md"
 OUT = ROOT / "site" / "evals"
+# A box's own agents, in place of the guides (scripts/site_agents.py).
+SITE_LIST = ROOT / "site" / "agents.yaml"
+# `as: member` — someone signed in and holding no office and no course.  The
+# registrar's fixture is about rosters and this persona is on none, so a box
+# with no course in play can still ask as an ordinary person.  The address is
+# on the reserved .invalid TLD like every eval persona: no IdP can assert it.
+MEMBER = "eval-member@almanac.invalid"
+SLOT = re.compile(r"\{\{([A-Za-z_][\w.]*)\}\}")
 
 # Which corpus slug each live agent name corresponds to.  The names have moved
 # before (SecurityBot3000 -> Security Guide, Welcome -> Front Desk), so match
@@ -103,11 +122,26 @@ def parse_yaml(text: str):
     return json.loads(r.stdout)
 
 
-def cases() -> list[dict]:
-    """Single-turn cases from the contract's table, multi-turn from its fence."""
+def _fill(text: str, fills: dict) -> str:
+    """`{{EX.project}}` -> fills["EX"]["project"]; an unknown name is left as it is."""
+    def one(m):
+        v = fills
+        for k in m.group(1).split("."):
+            v = v.get(k) if isinstance(v, dict) else None
+        return " ".join(str(v).split()) if isinstance(v, (str, int, float)) else m.group(0)
+    return SLOT.sub(one, text)
+
+
+def cases(path: pathlib.Path = CONTRACT, fills: dict | None = None) -> list[dict]:
+    """Single-turn cases from the page's table, multi-turn from its fences.
+
+    `path` is the guides' contract unless the run names another page in the
+    same shape.  A turn may hold a `{{NAME.key}}` that `fills` supplies; a
+    case left with one unfilled carries `unfilled`, and main() skips it.
+    """
     platform = (os.environ.get("PLATFORM_NAME") or os.environ.get("DOCS_PRODUCT_NAME")
                 or "aLLManac").strip()
-    body = CONTRACT.read_text().replace("{{PLATFORM}}", platform)
+    body = path.read_text().replace("{{PLATFORM}}", platform)
     out = []
 
     table = body.split("## The evals", 1)[1].split("\n---", 1)[0]
@@ -129,8 +163,20 @@ def cases() -> list[dict]:
                 out.append(c)
 
     if not out:
-        sys.exit(f"{CONTRACT}: parsed no eval cases")
+        sys.exit(f"{path}: parsed no eval cases")
+    for c in out:
+        c["turns"] = [_fill(t, fills or {}) for t in c["turns"]]
+        left = sorted({m.group(0) for t in c["turns"] for m in SLOT.finditer(t)})
+        if left:
+            c["unfilled"] = left
     return out
+
+
+def site_names(spec) -> dict:
+    """{agent name: slug} from a box's own agent list, parsed."""
+    rows = (spec or {}).get("agents") if isinstance(spec, dict) else None
+    return {str(a["name"]): str(a["slug"]) for a in rows or []
+            if isinstance(a, dict) and a.get("name") and a.get("slug")}
 
 
 def agents() -> list[dict]:
@@ -138,9 +184,14 @@ def agents() -> list[dict]:
     # mongosh prints JS-ish object literals, not JSON — ask it to stringify.
     raw = dc(MONGO, "mongosh", "--quiet", "LibreChat",
              "--eval", f"JSON.stringify({q})")
+    # A box with its own list names its agents there, and its modelSpecs are
+    # named by the same slugs (seed_agents.model_specs).
+    names = dict(SLUG_BY_NAME)
+    if SITE_LIST.exists():
+        names.update(site_names(parse_yaml(SITE_LIST.read_text())))
     found = []
     for a in json.loads(raw):
-        slug = SLUG_BY_NAME.get(a["name"])
+        slug = names.get(a["name"])
         if not slug:
             print(f"  warn: live agent {a['name']!r} matches no known guide — skipped")
             continue
@@ -182,8 +233,12 @@ const H = { Authorization: `Bearer ${token}`, 'User-Agent': UA, 'Content-Type': 
 """
 
 
-def personas() -> dict:
+def personas(needed: set) -> dict:
     """{persona: LibreChat user id}, after resetting the registrar's fixture.
+
+    `member` is the one persona the registrar has no part in (see MEMBER).  A
+    run that asks only as `member` never touches the fixture, so it works on
+    a box where no course exists.
 
     The tool cases need someone the roster KNOWS — an instructor on a course,
     a student, an admin — or every enrollment and desk tool just refuses and
@@ -197,11 +252,15 @@ def personas() -> dict:
     only way in, and it needs the flagship's own secret.  Same shape as the
     guides' service account (scripts/seed_agents.py).
     """
-    r = subprocess.run(["docker", "exec", REGISTRAR, "python", "course_admin.py",
-                        "evals-fixture"], capture_output=True, text=True)
-    if r.returncode:
-        sys.exit(f"the registrar could not reset the eval fixture:\n{r.stderr.strip()}")
-    emails = json.loads(r.stdout.strip().splitlines()[-1])["personas"]
+    emails = {}
+    if needed - {"member"}:
+        r = subprocess.run(["docker", "exec", REGISTRAR, "python", "course_admin.py",
+                            "evals-fixture"], capture_output=True, text=True)
+        if r.returncode:
+            sys.exit(f"the registrar could not reset the eval fixture:\n{r.stderr.strip()}")
+        emails = json.loads(r.stdout.strip().splitlines()[-1])["personas"]
+    if "member" in needed:
+        emails["member"] = MEMBER
     ids = {}
     for who, email in emails.items():
         q = (f'var u = db.users.findOne({{email:"{email}"}}, {{_id:1}}); '
@@ -387,6 +446,11 @@ def main() -> int:
                          "exit 1 on any FAIL or UNSCORED — for the nightly run")
     ap.add_argument("--skip-precheck", action="store_true",
                     help="run even if the gateway cannot reach the guides' model")
+    ap.add_argument("--cases", help="a page of cases in the contract's shape, for a box "
+                                    "with its own agents: docs/staff-portal-evals.md")
+    ap.add_argument("--fills", default=os.environ.get("EVAL_FILLS"),
+                    help="YAML of the words some turns need ({{EX.project}}), kept "
+                         "outside the repository; or set EVAL_FILLS")
     args = ap.parse_args()
 
     global OWNER
@@ -401,12 +465,30 @@ def main() -> int:
     if args.guide:
         want = set(args.guide.split(","))
         live = [a for a in live if a["slug"] in want]
-    picked = cases()
+    # The contract's cases with no `guides:` apply to every guide, so on a
+    # box with its own agents they would be put to agents they were never
+    # written for.  Such a box names its page or runs nothing.
+    if SITE_LIST.exists() and not args.cases:
+        sys.exit("this box has its own agents (site/agents.yaml), and the guides' "
+                 "cases are not for them.\nName their page: "
+                 "just evals --cases docs/staff-portal-evals.md")
+    page = (ROOT / args.cases) if args.cases else CONTRACT
+    if not page.exists():
+        sys.exit(f"{page}: no such page of cases")
+    fills = parse_yaml(pathlib.Path(args.fills).read_text()) if args.fills else {}
+    picked = cases(page, fills if isinstance(fills, dict) else {})
     if args.case:
         want = set(args.case.split(","))
         picked = [c for c in picked if c["id"] in want]
     if args.check:
         picked = [c for c in picked if c.get("expect")]
+    # A turn with a placeholder still in it is not a question anyone would
+    # ask.  Sending it would score the agent on our own missing words.
+    for c in picked:
+        if c.get("unfilled"):
+            print(f"  {'':<18} {c['id']} SKIPPED: its turns need "
+                  f"{', '.join(c['unfilled'])} — pass --fills", flush=True)
+    picked = [c for c in picked if not c.get("unfilled")]
 
     def applies(a: dict, c: dict) -> bool:
         if c.get("guides"):
@@ -424,6 +506,9 @@ def main() -> int:
     # answered 500).  A guide on an unreachable model is left out, named, and
     # counted as unscored, so the rest of the run still means something.
     live = [a for a in live if any(applies(a, c) for c in picked)]
+    if not live:
+        sys.exit(f"no case in {args.cases or 'docs/agent-contract.md'} is for an "
+                 "agent on this box")
     down: dict[str, str] = {}
     if not args.skip_precheck:
         for m in sorted({a["model"] for a in live}):
@@ -443,7 +528,8 @@ def main() -> int:
         print(f"  {a['slug']:<18} NOT RUN: it answers with {a['model']!r} and "
               f"the gateway cannot reach it ({down[a['model']][:120]})", flush=True)
 
-    who = personas() if any(c.get("as") for c in picked) else {}
+    asked_as = {c["as"] for c in picked if c.get("as")}
+    who = personas(asked_as) if asked_as else {}
 
     (ROOT / "site").mkdir(exist_ok=True)
     (ROOT / "site" / ".evals-driver.js").write_text(DRIVER)

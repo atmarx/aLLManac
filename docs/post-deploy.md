@@ -154,6 +154,7 @@ Run it after `just render`, after `just course`, and before anyone outside the t
 ```bash
 just evals
 just evals --guide student-guide --case F1,M1
+just evals --cases docs/staff-portal-evals.md     # a box with its own agents (site/agents.yaml)
 ```
 
 Asks every guide every case in `docs/agent-contract.md` and writes the transcript to `site/evals/` (per box, gitignored).  The prose cases **score nothing** — a human reads them, because "answers from the roster documentation" is not a string match.  The tool cases (`expect:` in the contract) score themselves: `just evals-check` runs only those and exits 1 on any wrong call, and it's what the nightly `guide-evals` cron runs ([ci.md](ci.md)).
