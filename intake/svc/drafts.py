@@ -18,7 +18,9 @@ Two writers, kept apart:
 
 An unsent draft is deleted on its own after INTAKE_DRAFT_DAYS; a missing,
 expired and deleted draft are one answer ("no such draft").  A sent draft is
-the office's record and is kept as the office's retention says, not here.
+the office's record and is kept as the office's retention says, not here; at
+sending, it drops the agent's drafted text and keeps only what the office
+receives (`submit`).
 """
 
 import datetime as dt
@@ -226,6 +228,12 @@ def submit(c, draft_id: str, viewer: str, fields: list[dict], asserted: bool) ->
         raise Blocked("Not confirmed yet: " + "; ".join(r["label"] for r in left) + ".")
     ref = "IN-" + secrets.token_hex(4).upper()
     c.execute("UPDATE draft SET sent_at=?, reference=? WHERE id=?", (now(), ref, draft_id))
+    # A sent draft is the office's record, and it is backed up.  It keeps what
+    # the office receives and nothing else (counsel, 2026-11-12): the agent's
+    # drafted text goes now, `changed` already says whether the person
+    # replaced it, and so does any value that was never confirmed.
+    c.execute("UPDATE field SET draft_value=NULL WHERE draft_id=?", (draft_id,))
+    c.execute("UPDATE field SET value=NULL WHERE draft_id=? AND confirmed_at IS NULL", (draft_id,))
     return ref
 
 

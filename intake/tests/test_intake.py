@@ -99,6 +99,12 @@ def test_the_page_states_and_what_the_office_receives(svc):
     assert sent["sent_on"] == {"id": "sent_on", "label": "When it went out", "value": None, "answered": False,
                                "confirmed_at": None, "changed": False}
     assert set(sent["work"]) == {"id", "label", "value", "answered", "confirmed_at", "changed"}   # no draft text
+    # The stored row keeps only what the office received: the agent's "B" is gone,
+    # and the person's "B, said better" stays with its changed mark.
+    kept = {r["field_id"]: (r["draft_value"], r["value"]) for r in c.execute(
+        "SELECT field_id, draft_value, value FROM field WHERE draft_id=?", (did,))}
+    assert kept["work"] == (None, "B, said better") and kept["title"] == (None, "A")
+    assert all(d is None for d, _ in kept.values())
     with pytest.raises(drafts.Blocked, match="has been sent"):
         drafts.person_set(c, did, me, by["title"], "late")
     # A write after sending opens a new draft; the sent one is untouched.

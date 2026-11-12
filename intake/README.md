@@ -15,7 +15,7 @@ Identity is the platform's track (@xram, 11-11): the chat presents `INTAKE_MCP_T
 
 ## The draft
 
-Per field: the agent's draft, the value, when the person confirmed it (this server's clock), and whether the value differs from the draft, whitespace aside.  That is counsel's whole list.  `drafts.submission` assembles what the office receives from those alone: the value or "not answered", the confirmation time and the changed mark.  It never includes the draft text or anything from the conversation.
+Per field: the agent's draft, the value, when the person confirmed it (this server's clock), and whether the value differs from the draft, whitespace aside.  That is counsel's whole list.  `drafts.submission` assembles what the office receives from those alone: the value or "not answered", the confirmation time and the changed mark.  It never includes the draft text or anything from the conversation.  At sending, the stored draft drops the agent's text too, and any value never confirmed, so a sent draft, which is the office's record and is backed up, holds only what the office received.
 
 The page's operations are in `svc/drafts.py` (`person_set`, `confirm`, `put_draft_back`, `delete`, `submit`).  The page itself is not built yet.  It signs people in itself against the portal's issuer (Esmerelda, 11-11), so no edge header is involved, and it opens a draft only for its owner.  A missing, expired, deleted or someone else's draft gives one answer.
 

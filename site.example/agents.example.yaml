@@ -29,6 +29,23 @@ page_slots:
     page: docs/staff-portal-agents.md
     section: [The rules that go with the sentence]
     fences: [1, 2]
+  # The sentences a box chooses between: one block per form, and a form gets
+  # a block only when someone can verify it.  Each block's conditions are on
+  # the page, under the same heading.
+  CHAT_RETENTION_SENTENCE:          # 1: a deadline on every chat, chats out of the backup
+    page: docs/staff-portal-agents.md
+    section: [The sentences a box chooses between, What happens to the conversation]
+    fences: [1]
+  ADMIN_SENTENCE:                   # 1: without the roles, for the crew only; 2 once the notice lists them
+    page: docs/staff-portal-agents.md
+    section: [The sentences a box chooses between, Who can read the conversation]
+    fences: [1]
+  USE_RECORD_SENTENCE:
+    page: docs/staff-portal-agents.md
+    section: [The sentences a box chooses between, The record of use]
+  PROVIDER_SENTENCE:
+    page: docs/staff-portal-agents.md
+    section: [The sentences a box chooses between, The model's provider]
 
 agents:
   - slug: explainer

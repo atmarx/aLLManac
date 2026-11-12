@@ -156,7 +156,12 @@ def test_the_example_list_loads_as_written(tmp_path):
     yaml = pytest.importorskip("yaml")
     s = yaml.safe_load((sa.ROOT / "site.example" / "agents.example.yaml").read_text())
     (tmp_path / "dgof-regulatory-briefing.md").write_text("# A briefing\n")
-    ex, lit = sa.load(s, lambda p: dict(SLOTS), env={"INTAKE_KB": str(tmp_path)})
+    # The sentences the example takes from the page leave the office's file.
+    office = {k: v for k, v in SLOTS.items() if k not in s["page_slots"]}
+    office["ADMIN_REACH"] = "can technically reach"
+    ex, lit = sa.load(s, lambda p: dict(office), env={"INTAKE_KB": str(tmp_path)})
+    assert "it is never copied into a backup" in ex["description"]
+    assert "until someone removes" not in ex["description"]
     assert lit["description"].startswith("<span>") and lit["summary"]
     assert ex["mcp"] == ["timeline_mcp_almanac-intake", "draft_fields_mcp_almanac-intake"]
     assert lit["mcp"] == [] and lit["knowledge"] == []
