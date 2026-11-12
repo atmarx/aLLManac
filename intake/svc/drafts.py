@@ -46,8 +46,35 @@ CREATE TABLE IF NOT EXISTS field (
   value TEXT,                       -- what the page holds now
   confirmed_at TEXT,                -- this server's clock, never the browser's
   changed INTEGER NOT NULL DEFAULT 0,
+  had_draft INTEGER,                -- set at sending: whether the agent had drafted it
   PRIMARY KEY (draft_id, field_id)
 );
+-- The office's page (svc/office.py).  Both append-only: a row is never
+-- changed or removed, and each lives as long as the submission it is about.
+CREATE TABLE IF NOT EXISTS office_open (
+  id INTEGER PRIMARY KEY,
+  at TEXT NOT NULL,                 -- this server's clock
+  reader TEXT NOT NULL,             -- the email of who opened it
+  reader_name TEXT NOT NULL,
+  draft_id TEXT NOT NULL            -- which submission; never what it showed
+);
+CREATE TABLE IF NOT EXISTS withdrawal (
+  id INTEGER PRIMARY KEY,
+  draft_id TEXT NOT NULL,
+  received_on TEXT NOT NULL,        -- the date the request reached the office
+  how TEXT NOT NULL,                -- one of office.HOW
+  recorded_by TEXT NOT NULL,
+  recorded_by_name TEXT NOT NULL,
+  recorded_at TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS office_open_kept BEFORE UPDATE ON office_open
+  BEGIN SELECT RAISE(ABORT, 'the office log is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS office_open_kept_d BEFORE DELETE ON office_open
+  BEGIN SELECT RAISE(ABORT, 'the office log is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS withdrawal_kept BEFORE UPDATE ON withdrawal
+  BEGIN SELECT RAISE(ABORT, 'a withdrawal request is kept as recorded'); END;
+CREATE TRIGGER IF NOT EXISTS withdrawal_kept_d BEFORE DELETE ON withdrawal
+  BEGIN SELECT RAISE(ABORT, 'a withdrawal request is kept as recorded'); END;
 """
 
 
@@ -65,6 +92,9 @@ def connect(path: str) -> sqlite3.Connection:
     c.row_factory = sqlite3.Row
     c.execute("PRAGMA foreign_keys=ON")
     c.executescript(SCHEMA)
+    # A store made before had_draft existed gets the column; nothing else moves.
+    if "had_draft" not in {r["name"] for r in c.execute("PRAGMA table_info(field)")}:
+        c.execute("ALTER TABLE field ADD COLUMN had_draft INTEGER")
     return c
 
 
@@ -162,6 +192,7 @@ def rows(c, draft_id: str, fields: list[dict]) -> list[dict]:
                  "changed" if r["changed"] else "drafted")
         out.append({**f, "draft_value": r["draft_value"] if r else None, "value": value,
                     "confirmed_at": r["confirmed_at"] if r else None, "changed": bool(r and r["changed"]),
+                    "had_draft": bool(r and (r["draft_value"] is not None or r["had_draft"])),
                     "state": state})
     return out
 
@@ -232,7 +263,9 @@ def submit(c, draft_id: str, viewer: str, fields: list[dict], asserted: bool) ->
     # the office receives and nothing else (counsel, 2026-11-12): the agent's
     # drafted text goes now, `changed` already says whether the person
     # replaced it, and so does any value that was never confirmed.
-    c.execute("UPDATE field SET draft_value=NULL WHERE draft_id=?", (draft_id,))
+    # Whether there was a draft at all is kept as a yes or no, so "as drafted"
+    # and "the person's own" can still be told apart; the text is not.
+    c.execute("UPDATE field SET had_draft=(draft_value IS NOT NULL), draft_value=NULL WHERE draft_id=?", (draft_id,))
     c.execute("UPDATE field SET value=NULL WHERE draft_id=? AND confirmed_at IS NULL", (draft_id,))
     return ref
 

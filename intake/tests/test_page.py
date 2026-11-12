@@ -1,8 +1,10 @@
 """The review page (svc/page.py), through the service's own app, signed in
 against a fake issuer that signs real ID tokens."""
 
+import html
 import json
 import re
+from contextlib import closing as _closing
 import time
 from urllib.parse import parse_qs, urlparse
 
@@ -19,7 +21,7 @@ ME, OTHER = "pi@example.edu", "someone@example.edu"
 ENV = {"INTAKE_PUBLIC_URL": PUBLIC, "INTAKE_OIDC_ISSUER": ISS, "INTAKE_OIDC_CLIENT_ID": CLIENT,
        "INTAKE_OIDC_CLIENT_SECRET": "s3cret", "INTAKE_SESSION_SECRET": "x" * 40,
        "INTAKE_OFFICE": "the compliance office", "INTAKE_OFFICE_CONTACT": "compliance@example.edu",
-       "INTAKE_BANNER": "This is a test portal."}
+       "INTAKE_BANNER": "This is a test portal.", "INTAKE_OFFICE_GROUP": "research-compliance"}
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
 
@@ -33,7 +35,7 @@ class FakeIssuer:
         u = str(request.url)
         if u.endswith("/.well-known/openid-configuration"):
             return httpx.Response(200, json={"authorization_endpoint": f"{ISS}/auth", "token_endpoint": f"{ISS}/token",
-                                             "jwks_uri": f"{ISS}/certs"})
+                                             "jwks_uri": f"{ISS}/certs", "end_session_endpoint": f"{ISS}/logout"})
         if u.endswith("/certs"):
             jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(KEY.public_key()))
             return httpx.Response(200, json={"keys": [{**jwk, "kid": "k1", "use": "sig", "alg": "RS256"}]})
@@ -61,9 +63,9 @@ def draft(svc, **values) -> str:
     return re.search(r"/intake/d/([\w-]+)", svc.draft_fields(H(ME), values or {"title": "A", "work": "B"})).group(1)
 
 
-def sign_in(c, page, email=ME):
+def sign_in(c, page, email=ME, office=False, name=None):
     from svc.page import SESSION, sign
-    s = {"email": email, "csrf": "tok", "exp": time.time() + 600}
+    s = {"email": email, "name": name or email, "office": office, "csrf": "tok", "exp": time.time() + 600}
     c.cookies.set(SESSION, sign(page.secret, s), domain="chat.example.edu", path="/intake")
     return s["csrf"]
 
@@ -206,3 +208,106 @@ def test_a_box_without_the_settings_says_so_and_the_tools_still_work(svc):
         r = c.get("/intake/d/anything")
     assert r.status_code == 503 and "isn't set up" in r.text
     assert "/intake/d/" in svc.draft_fields(H(ME), {"title": "A"})
+
+
+# ---- signing out, everywhere ---------------------------------------------------------
+
+def test_the_wrong_account_page_signs_out_at_the_issuer_and_comes_back_to_the_link(rig):
+    c, page, idp, svc = rig
+    did = draft(svc)
+    sign_in(c, page, OTHER)
+    t = c.get(f"/intake/d/{did}").text
+    assert "signs you out of the chat as well" in t and f"/intake/signout?next=%2Fintake%2Fd%2F{did}" in t
+    r = c.get(f"/intake/signout?next=/intake/d/{did}")
+    q = parse_qs(urlparse(r.headers["location"]).query)
+    assert r.headers["location"].startswith(f"{ISS}/logout?")
+    assert q["post_logout_redirect_uri"] == [f"{PUBLIC}/intake/d/{did}"] and q["client_id"] == [CLIENT]
+    assert 'intake_session=""' in r.headers["set-cookie"] or "Max-Age=0" in r.headers["set-cookie"]
+    r = c.get("/intake/signout?next=https://evil.example.com/")
+    assert parse_qs(urlparse(r.headers["location"]).query)["post_logout_redirect_uri"] == [f"{PUBLIC}/"]
+
+
+# ---- the office's page ---------------------------------------------------------------
+
+def _sent(c, page, svc, **values):
+    csrf = sign_in(c, page)
+    did = draft(svc, **(values or {"title": "A", "work": "B"}))
+    for fid, v in (values or {"title": "A", "work": "B, said better"}).items():
+        c.post(f"/intake/d/{did}/field/{fid}", data={"csrf": csrf, "op": "confirm", "value": v})
+    c.post(f"/intake/d/{did}/field/stands", data={"csrf": csrf, "op": "confirm", "value": "Funded"})
+    c.post(f"/intake/d/{did}/send", data={"csrf": csrf, "assert": "yes"})
+    return did, re.search(r"IN-[0-9A-F]{8}", c.get(f"/intake/d/{did}").text).group(0)
+
+
+def test_membership_comes_from_the_groups_claim_at_sign_in(rig):
+    c, page, idp, svc = rig
+    from svc.page import SESSION, unsign
+    _through_the_issuer(c, idp, draft(svc), groups=["/research-compliance"])
+    assert unsign(page.secret, c.cookies.get(SESSION))["office"] is True
+    c.cookies.clear()
+    _through_the_issuer(c, idp, draft(svc), groups=["/someone-else"])
+    assert unsign(page.secret, c.cookies.get(SESSION))["office"] is False
+
+
+def test_only_the_offices_group_opens_the_page(rig):
+    c, page, idp, svc = rig
+    did, ref = _sent(c, page, svc)
+    sign_in(c, page, OTHER)
+    assert c.get("/intake/office").status_code == 403
+    r = c.get(f"/intake/office/s/{ref}")
+    assert r.status_code == 403 and "B, said better" not in r.text
+    with closing(svc) as conn:
+        assert conn.execute("SELECT count(*) FROM office_open").fetchone()[0] == 0
+
+
+def test_the_list_shows_no_field_and_opening_one_is_logged_first(rig):
+    c, page, idp, svc = rig
+    did, ref = _sent(c, page, svc, title="A secret title", work="B")
+    sign_in(c, page, "officer@example.edu", office=True, name="Casey Officer")
+    t = c.get("/intake/office").text
+    assert ref in t and ME in t and "Not yet" in t and "secret title" not in t
+    one = html.unescape(c.get(f"/intake/office/s/{ref}").text)
+    assert "A secret title" in one and "That is logged, as every opening is." in one
+    assert "Casey Officer (you)" in one and "as drafted" in one
+    assert "the person's own answer; the assistant can't fill this one" in one      # stands, person-only
+    with closing(svc) as conn:
+        rows = conn.execute("SELECT reader, draft_id FROM office_open").fetchall()
+        assert [tuple(r) for r in rows] == [("officer@example.edu", did)]
+        # The log keeps who and which, and nothing of what it showed.
+        assert "secret" not in str([tuple(r) for r in conn.execute("SELECT * FROM office_open")])
+    assert "1 time" in c.get("/intake/office").text
+
+
+def test_the_log_and_a_withdrawal_request_are_kept_as_written(rig):
+    c, page, idp, svc = rig
+    did, ref = _sent(c, page, svc)
+    sign_in(c, page, "officer@example.edu", office=True, name="Casey Officer")
+    c.get(f"/intake/office/s/{ref}")
+    bad = c.post(f"/intake/office/s/{ref}/withdrawal", data={"csrf": "tok", "received_on": "soon",
+                                                             "how": "by letter"})
+    assert bad.status_code == 400
+    ok = c.post(f"/intake/office/s/{ref}/withdrawal", data={"csrf": "tok", "received_on": "2026-11-12",
+                                                            "how": "by letter"})
+    assert "is recorded" in ok.text and "B, said better" not in ok.text       # no second read
+    t = c.get(f"/intake/office/s/{ref}").text
+    assert "Requested</span> 12 November 2026, by letter, recorded by Casey Officer" in t
+    assert "B, said better" in t                                              # nothing in it changed
+    assert "Requested 12 November 2026" in c.get("/intake/office").text
+    import sqlite3
+    with closing(svc) as conn:
+        for sql in ("DELETE FROM office_open", "UPDATE withdrawal SET how='x'", "DELETE FROM withdrawal"):
+            with pytest.raises(sqlite3.IntegrityError):
+                conn.execute(sql)
+
+
+def test_the_persons_receipt_tells_their_own_answer_from_the_draft(rig):
+    c, page, idp, svc = rig
+    did, ref = _sent(c, page, svc)
+    csrf = sign_in(c, page)
+    t = c.get(f"/intake/d/{did}").text
+    assert "as drafted" in t and "you changed the draft" in t and "only you can answer this one" in t
+
+
+def closing(svc):
+    from svc import drafts
+    return _closing(drafts.connect(svc.db_path))

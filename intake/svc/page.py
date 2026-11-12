@@ -33,6 +33,9 @@ Configuration, from the environment, all required for the page to serve:
 and optional:
   INTAKE_BANNER             a test portal's banner text; empty means none
   INTAKE_EMAIL_CLAIM        the claim that names the person (default email)
+  INTAKE_OFFICE_GROUP       the office's group at the issuer; unset, the office's
+                            page (/intake/office) is closed to everyone
+  INTAKE_GROUPS_CLAIM       the ID token's claim listing groups (default groups)
 Unset, the page answers that it isn't set up here, and the tools still work.
 """
 
@@ -53,7 +56,7 @@ from zoneinfo import ZoneInfo
 import httpx
 import jwt
 
-from . import drafts, fields as F, words
+from . import drafts, fields as F, office as O, words
 
 SESSION, HANDSHAKE = "intake_session", "intake_signin"
 SESSION_SECONDS, HANDSHAKE_SECONDS = 8 * 3600, 600
@@ -154,6 +157,8 @@ class Page:
         self.office, self.contact = env.get("INTAKE_OFFICE", ""), env.get("INTAKE_OFFICE_CONTACT", "")
         self.banner = env.get("INTAKE_BANNER", "")
         self.claim = env.get("INTAKE_EMAIL_CLAIM") or "email"
+        self.group = env.get("INTAKE_OFFICE_GROUP", "").strip().strip("/")
+        self.groups_claim = env.get("INTAKE_GROUPS_CLAIM") or "groups"
         self.tz = ZoneInfo(svc.tz or "UTC")
         self.issuer = Issuer(env.get("INTAKE_OIDC_ISSUER", ""), env.get("INTAKE_OIDC_CLIENT_ID", ""),
                              env.get("INTAKE_OIDC_CLIENT_SECRET", ""), f"{self.public}/intake/auth/callback",
@@ -187,13 +192,15 @@ class Page:
         return self.note("This draft is gone", "Nothing was sent.  Start again from the chat.",
                          f'<a href="{e(self.public or "/")}/">Back to the chat</a>', status=404)
 
-    def wrong_account(self, viewer: str):
+    def wrong_account(self, viewer: str, back: str):
         return self.note("This link isn't for your account",
                          "Drafts can only be opened by the person who made them, signed in as themselves.  "
                          f"You're signed in as <strong>{e(viewer)}</strong>.",
-                         f'If this is your draft, <a href="/intake/signout">sign out</a> and sign in again '
-                         "with the account you used in the chat.  If someone sent you this link, nothing in it "
-                         "was shown to you.", status=403)
+                         "If someone sent you this link, nothing in it was shown to you.",
+                         "If this is your draft, sign in with the account you used in the chat.  This signs you "
+                         "out of the chat as well.",
+                         f'<a class="button" href="/intake/signout?{urlencode({"next": back})}">Sign out and sign '
+                         f'in as someone else</a>', status=403)
 
     # -- session --
 
@@ -209,13 +216,17 @@ class Page:
         from starlette.responses import RedirectResponse
         return RedirectResponse("/intake/login?" + urlencode({"next": request.url.path}), status_code=303)
 
+    @staticmethod
+    def here(nxt: str) -> str:
+        """A path on this page to come back to, or "": never an open redirect."""
+        ok = nxt.startswith(("/intake/d/", "/intake/office")) and "//" not in nxt and "\\" not in nxt
+        return nxt if ok and all(ch.isalnum() or ch in "/-_" for ch in nxt) else ""
+
     async def login(self, request):
         from starlette.responses import RedirectResponse
         if self.missing:
             return self.unset()
-        nxt = request.query_params.get("next", "")
-        # Only back to a draft on this host: never an open redirect.
-        nxt = nxt if nxt.startswith("/intake/d/") and "//" not in nxt and "\\" not in nxt else f"{self.public}/"
+        nxt = self.here(request.query_params.get("next", "")) or f"{self.public}/"
         state, nonce, verifier = (secrets.token_urlsafe(24) for _ in range(3))
         try:
             url = await self.issuer.authorize_url(state, nonce, verifier)
@@ -248,15 +259,32 @@ class Page:
                              "can't match it to a draft.  The people who run the portal can fix that.",
                              status=400)
         r = RedirectResponse(hs["next"], status_code=303)
-        self._cookie(SESSION, sign(self.secret, {"email": email, "csrf": secrets.token_urlsafe(24),
+        groups = claims.get(self.groups_claim) or []
+        groups = [groups] if isinstance(groups, str) else groups
+        member = bool(self.group) and self.group in {str(g).strip().strip("/") for g in groups}
+        name = str(claims.get("name") or claims.get("preferred_username") or email)
+        self._cookie(SESSION, sign(self.secret, {"email": email, "name": name, "office": member,
+                                                 "csrf": secrets.token_urlsafe(24),
                                                  "exp": time.time() + SESSION_SECONDS}), SESSION_SECONDS)(r)
         r.delete_cookie(HANDSHAKE, path="/intake")
         return r
 
     async def signout(self, request):
-        r = self.note("Signed out of the review page",
-                      "Your sign-in to the review page has ended.  To open a draft as someone else, sign out "
-                      "of the chat as well, then open the link again.")
+        """Out of the page and out at the issuer, so the chat's sign-in ends too,
+        then back to the link (screens, section 3)."""
+        from starlette.responses import RedirectResponse
+        back = self.public + (self.here(request.query_params.get("next", "")) or "/")
+        try:
+            end = (await self.issuer.meta()).get("end_session_endpoint") if not self.missing else None
+        except httpx.HTTPError:
+            end = None
+        if end:
+            r = RedirectResponse(end + "?" + urlencode({"client_id": self.issuer.client_id,
+                                                        "post_logout_redirect_uri": back}), status_code=303)
+        else:
+            r = self.note("Signed out of this page",
+                          "Your sign-in to this page has ended, but the sign-in service couldn't be reached to "
+                          "end the chat's.  Sign out of the chat as well, then open the link again.")
         r.delete_cookie(SESSION, path="/intake")
         return r
 
@@ -269,7 +297,7 @@ class Page:
         if d is None:
             return None, self.gone()
         if d["owner"] != who:
-            return None, self.wrong_account(who)
+            return None, self.wrong_account(who, f"/intake/d/{draft_id}")
         return d, None
 
     async def view(self, request):
@@ -446,16 +474,29 @@ class Page:
         return self.frame(f"Review before you send · {self.office}",
                           f"<h1>Review what you would send to {office}</h1>{where}{told}{lede}{body}{send}")
 
-    def receipt(self, c, d, fl):
-        sent = drafts.submission(c, d["id"], fl)
+    def _received(self, c, did, fl, office: bool) -> str:
+        """What the office received, field by field, in the receipt's layout."""
+        drafted = {r["id"]: r["had_draft"] for r in drafts.rows(c, did, fl)}
+        only = {f["id"] for f in fl if f["person_only"]}
         items = ""
-        for r in sent:
+        for r in drafts.submission(c, did, fl):
             if not r["answered"]:
                 items += f'<dt>{e(r["label"])}</dt><dd><em>Not answered</em></dd>'
                 continue
-            how = "you changed the draft" if r["changed"] else "your answer"
+            if r["id"] in only:
+                how = ("the person's own answer; the assistant can't fill this one" if office
+                       else "only you can answer this one")
+            elif r["changed"]:
+                how = "changed from the draft by the person" if office else "you changed the draft"
+            elif drafted[r["id"]]:
+                how = "as drafted"
+            else:
+                how = "the person's own answer" if office else "your answer"
             items += (f'<dt>{e(r["label"])}</dt><dd>{self._text(r["value"])}<span class="fine">  Confirmed '
                       f'{e(self._at(r["confirmed_at"]))} · {e(how)}</span></dd>')
+        return f'<dl class="record">{items}</dl>'
+
+    def receipt(self, c, d, fl):
         office = e(self.office)
         body = (f'<h1>Sent to {office}</h1><div class="where done" role="status"><strong>Received '
                 f'{e(self._day(d["sent_at"]))}, {e(self._at(d["sent_at"]))}.  Reference {e(d["reference"])}.'
@@ -467,10 +508,115 @@ class Page:
                 f'sent, write to {e(self.contact)} and quote the reference.  Asking to withdraw it is a request '
                 f'to the office.  It does not delete what was received.  This page can\'t be edited now.</p>'
                 f'<h2>What the office received</h2><p class="fine">This is yours to keep: select it and copy it, '
-                f'or print it.</p><dl class="record">{items}</dl><div class="actions">'
+                f'or print it.</p>{self._received(c, d["id"], fl, office=False)}<div class="actions">'
                 f'<button type="button" onclick="window.print()">Print or save a copy</button>'
                 f'<a href="{e(self.public or "")}/">Back to the chat</a></div>')
         return self.frame(f"Sent · {self.office}", body)
+
+
+    # ---- the office's page (svc/office.py; screens, section 5) -----------------------
+
+    def office_session(self, request):
+        """(session, None) for a member of the office's group, else (None, the page)."""
+        if self.missing:
+            return None, self.unset()
+        s = self.session(request)
+        if not s:
+            return None, self.to_signin(request)
+        if not self.group or not s.get("office"):
+            return None, self.note(
+                "This page is for the office",
+                f"It shows what people sent to {e(self.office)}, so only that office's group can open it.  "
+                f"You're signed in as <strong>{e(s['email'])}</strong>.",
+                "If you are in that group and still see this, sign out and in again: membership is read when "
+                "you sign in.", status=403)
+        return s, None
+
+    def short(self, iso: str) -> str:
+        t = dt.datetime.fromisoformat(iso).astimezone(self.tz)
+        return f"{words.day(t.date())}, {self._at(iso)}"
+
+    async def office_list(self, request):
+        s, page = self.office_session(request)
+        if page:
+            return page
+        with closing(drafts.connect(self.svc.db_path)) as c:
+            rows = O.sent(c)
+        trs = "".join(
+            f'<tr><td><a href="/intake/office/s/{e(r["reference"])}">{e(r["reference"])}</a></td>'
+            f'<td>{e(self.short(r["sent_at"]))}</td><td>{e(r["owner"])}</td>'
+            f'<td>{"Requested " + e(words.day(words.parse(r["withdrawal"]))) if r["withdrawal"] else ""}</td>'
+            f'<td>{"Not yet" if not r["opened"] else e(str(r["opened"]) + (" time, " if r["opened"] == 1 else " times, last ") + words.day(dt.datetime.fromisoformat(r["last_opened"]).astimezone(self.tz).date()))}</td></tr>'
+            for r in rows) or '<tr><td colspan="5">Nothing has been sent yet.</td></tr>'
+        body = (f'<h1>Submissions received</h1><div class="where"><strong>Signed in as {e(s["name"])}, in '
+                f'{e(self.office)}\'s group.</strong>  Opening a submission is logged: who opened which, and '
+                f'when.  The log never records what it showed.</div><table><thead><tr><th>Reference</th>'
+                f'<th>Sent</th><th>From</th><th>Withdrawal</th><th>Opened by the office</th></tr></thead>'
+                f'<tbody>{trs}</tbody></table><p class="fine">This list shows no field from any submission.  '
+                f'To read one, open it.</p>')
+        return self.frame(f"Submissions received · {self.office}", body)
+
+    async def office_one(self, request):
+        s, page = self.office_session(request)
+        if page:
+            return page
+        ref = request.path_params["ref"]
+        with closing(drafts.connect(self.svc.db_path)) as c:
+            d = O.by_reference(c, ref)
+            if d is None:
+                return self.note("No submission has that reference",
+                                 '<a href="/intake/office">Submissions received</a>', status=404)
+            at = O.opened(c, d["id"], s["email"], s["name"])     # logged before anything of it is read
+            fl = F.load(self.svc.fields_path)
+            received = self._received(c, d["id"], fl, office=True)
+            ws = O.withdrawals(c, d["id"])
+            log = O.openings(c, d["id"])
+        wl = "".join(f'<p><span class="chip wait">Requested</span> {e(words.day(words.parse(w["received_on"])))}, '
+                     f'{e(w["how"])}, recorded by {e(w["recorded_by_name"])}.</p>' for w in ws) \
+            or "<p>No withdrawal has been requested.</p>"
+        how = "".join(f'<option value="{e(h)}">{e(h[0].upper() + h[1:])}</option>' for h in O.HOW)
+        form = (f'<form method="post" action="/intake/office/s/{e(ref)}/withdrawal"><input type="hidden" '
+                f'name="csrf" value="{e(s["csrf"])}"><fieldset class="field"><legend>Record a withdrawal '
+                f'request</legend><label>The date it reached the office <input type="date" name="received_on">'
+                f'</label> <label>How it came <select name="how">{how}</select></label><div class="meta">'
+                f'<button type="submit">Record it</button></div></fieldset></form>')
+        opens = "".join(f'<tr><td>{e(self.short(o["at"]))}</td><td>{e(o["reader_name"])}'
+                        f'{" (you)" if o["reader"] == s["email"] and o["at"] == at else ""}</td></tr>' for o in log)
+        body = (f'<p class="fine" style="margin:0 0 0.4rem"><a href="/intake/office">Submissions received</a> ›'
+                f'</p><h1>{e(ref)}</h1><div class="where"><strong>Sent by {e(d["owner"])}, '
+                f'{e(self.short(d["sent_at"]))}.</strong>  You opened it at {e(self._at(at))}.  That is logged, '
+                f'as every opening is.</div><h2>Withdrawal</h2>{wl}<p class="fine">A withdrawal request is '
+                f'recorded beside the submission and changes nothing in it.  What the office does with the '
+                f'request is the office\'s decision, and the person was told so before sending.</p>{form}'
+                f'<h2>What the person sent</h2><p class="fine">Exactly what they confirmed, field by field.  The '
+                f'assistant\'s draft and the conversation were never sent and aren\'t stored.</p>{received}'
+                f'<h2>Who in the office has opened it</h2><table><thead><tr><th>When</th><th>Who</th></tr>'
+                f'</thead><tbody>{opens}</tbody></table><p>To reply, write to the person at the address above '
+                f'and quote the reference.</p>')
+        return self.frame(f"{ref} · {self.office}", body)
+
+    async def office_withdrawal(self, request):
+        s, page = self.office_session(request)
+        if page:
+            return page
+        form = await request.form()
+        if not hmac.compare_digest(str(form.get("csrf", "")), s["csrf"]):
+            return self.note("That didn't go through", "This page was open too long, or came from somewhere "
+                             "else.  Reload it and try again; nothing was recorded.", status=403)
+        ref = request.path_params["ref"]
+        back = f'<a href="/intake/office/s/{e(ref)}">Back to {e(ref)}</a>'
+        with closing(drafts.connect(self.svc.db_path)) as c:
+            d = O.by_reference(c, ref)
+            if d is None:
+                return self.note("No submission has that reference", status=404)
+            try:
+                O.record_withdrawal(c, d["id"], str(form.get("received_on", "")), str(form.get("how", "")),
+                                    s["email"], s["name"])
+            except drafts.Blocked as b:
+                return self.note("Nothing was recorded", e(str(b)), back, status=400)
+        # No redirect to the submission: that would be another opening the log counts.
+        return self.note("The withdrawal request is recorded", "It sits beside the submission and changes "
+                         "nothing in what was received.", back)
 
 
 def register(mcp, page: Page) -> None:
@@ -480,3 +626,6 @@ def register(mcp, page: Page) -> None:
     mcp.custom_route("/intake/signout", methods=["GET"])(page.signout)
     mcp.custom_route("/intake/d/{draft}", methods=["GET"])(page.view)
     mcp.custom_route("/intake/d/{draft}/{what:path}", methods=["POST"])(page.act)
+    mcp.custom_route("/intake/office", methods=["GET"])(page.office_list)
+    mcp.custom_route("/intake/office/s/{ref}", methods=["GET"])(page.office_one)
+    mcp.custom_route("/intake/office/s/{ref}/withdrawal", methods=["POST"])(page.office_withdrawal)

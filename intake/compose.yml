@@ -29,6 +29,9 @@ services:
       INTAKE_OFFICE: ${INTAKE_OFFICE:-}
       INTAKE_OFFICE_CONTACT: ${INTAKE_OFFICE_CONTACT:-}
       INTAKE_BANNER: ${INTAKE_BANNER:-}
+      # The office's page (/intake/office): closed to everyone while unset.
+      INTAKE_OFFICE_GROUP: ${INTAKE_OFFICE_GROUP:-}
+      INTAKE_GROUPS_CLAIM: ${INTAKE_GROUPS_CLAIM:-groups}
     volumes:
       - intake-data:/data
       - ${INTAKE_KB:?the directory holding research compliance's field list and dated table}:/kb:ro

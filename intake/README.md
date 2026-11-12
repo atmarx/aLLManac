@@ -37,6 +37,20 @@ What a box needs (all in `compose.yml`; unset, the page says it isn't set up and
 | `INTAKE_SESSION_SECRET` | 32 characters or more; rotating it signs everyone out of the page |
 | `INTAKE_OFFICE`, `INTAKE_OFFICE_CONTACT` | The office as a reader names it, and where a person writes about something sent |
 | `INTAKE_BANNER` | A test portal's banner; empty for none |
+| `INTAKE_OFFICE_GROUP` | The office's group at the issuer.  Unset, the office's page is closed to everyone |
+| `INTAKE_GROUPS_CLAIM` | The ID token's claim that lists groups (default `groups`); the page's client needs a group-membership mapper that puts it in the ID token |
+
+The client also needs a **post-logout redirect** of `https://<chat host>/intake/*`: the wrong-account page's one button signs the person out at the issuer, so out of the chat too, and brings them back to the link (screens, section 3).
+
+## The office's page
+
+`/intake/office`, for the office's group only ([docs/staff-portal-screens.md](../docs/staff-portal-screens.md), section 5; `svc/office.py`).  Membership is read from the ID token when a person signs in.
+
+- **The list shows no field:** reference, when sent, who sent it, any withdrawal request, and how often the office has opened it.  So every read of what a person wrote is an opening.
+- **Opening one is logged before anything of it is read:** who and when, never what it showed (counsel, 11-12).  The submission shows its own log, colleagues included.
+- **A withdrawal request** is recorded beside it (the date it arrived, and how, from a fixed list) and changes nothing in what was received.  Recording one doesn't reopen the submission, so it isn't counted as a read.
+- **No print, no download, no edit, no agent.**  The store is the record.
+- **Both tables are append-only:** triggers refuse an update or a delete.  They belong with the submissions in the backup.
 
 The edge routes `/intake/*` on the chat's host to this service and nothing else of it: `/mcp` stays reachable only from the chat.
 
@@ -49,5 +63,5 @@ An unsent draft is deleted on its own after `INTAKE_DRAFT_DAYS`.  The number is 
 ## Tests
 
 ```
-python -m pytest -q tests        # 26 pass; the last checks the office's own files when they are on the machine
+python -m pytest -q tests        # 32 pass; the last checks the office's own files when they are on the machine
 ```
