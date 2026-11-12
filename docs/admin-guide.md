@@ -339,6 +339,19 @@ Everything else above still holds: the same service account, update in place, th
 
 **Its eval cases are on their own page, and the run names it:** `just evals --cases docs/staff-portal-evals.md`.  The guides' cases are not for these agents, so `just evals` with no page refuses on such a box and says so.  Every case there is asked as `member`, an ordinary signed-in person the runner makes itself on a reserved address, so it needs no course and never touches the course service's fixture.  `--fills <file>` (or `EVAL_FILLS`) supplies the words a few turns need from the office's own file; a case missing them is skipped and named.  A drafting case leaves a real unsent draft under that persona, which expires with the rest.  Not yet run on a box (2026-11-12).
 
+### A box's own edge rules
+
+The chat host's site block in the tracked `caddy/Caddyfile` imports `/etc/caddy-site/chat/*.caddy`.  Nothing is mounted there by default, the glob matches nothing, and the edge behaves as it always has.  A box that needs rules of its own on its chat host writes them as Caddy snippets in `site/caddy/chat/` and mounts the directory on the edge from `site/compose.yml`:
+
+```yaml
+services:
+  edge:
+    volumes:
+      - ./site/caddy:/etc/caddy-site:ro
+```
+
+A DIRECTORY mount, like every other one here.  `just up` picks up the mount; after that, an edited snippet needs only the edge's reload (`config-refresh`, which every deploy runs).  The staff portal is the first box with one: it refuses a person's uploads (`POST /api/files`, avatars aside) and sends `Permissions-Policy: microphone=()`, so dictation can't start.  The seeder is unaffected, because it talks to the chat inside its container and never through the edge.
+
 ### The `modelSpecs` block is hand-written, once per instance
 
 Three facts collide here, and the collision is the design:
