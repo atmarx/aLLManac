@@ -16,7 +16,7 @@ A faculty member who has just told an assistant about a project gets a link.  Wh
 
 This is the build spec for every screen in [staff-portal.md](staff-portal.md) that isn't a chat.  It is for @marco to build from.  The mockups are static HTML in [`staff-portal-screens/`](staff-portal-screens/index.html): open `index.html` in a browser.  They use the edge's own palette (`caddy/nocourse`) and need no script to read.
 
-**Status: proposed, 2026-11-11.**  Words are placeholders until @piper writes them, and names are neutral placeholders.  `{{braces}}` are per-deployment slots, filled from `.env` the way `PLATFORM_NAME` is.
+**Status: proposed, 2026-11-11; the review page, the receipt and the office's page are built (`intake/svc/page.py`) and carry @piper's words, which the mockups now follow.**  Names in the mockups are neutral placeholders.  `{{braces}}` are per-deployment slots, filled from `.env` the way `PLATFORM_NAME` is.
 
 ## Four rules every screen keeps
 
@@ -88,13 +88,13 @@ Mockup: [`office.html`](staff-portal-screens/office.html).  Where a submission g
 - **A withdrawal request is a line above the fields**: when it came, how (by mail to the office's address), and who in the office recorded it.  A request changes nothing in what was received.  The person was told so before sending (the sentence above the button in §1) and on the receipt.  Recording one is a small form on that submission (date received, how) and nothing else.
 - **Who in the office has opened it** is shown on the submission, from the same log.  Colleagues see each other's openings, which saves two people reading the same one, and the log is no secret from the people in it.
 - **No print, no download, no edit, no agent.**  The store is the record, and a copy in a mailbox or a folder sits outside its schedule.  To reply, staff write to the person and quote the reference.
-- **What the office does next isn't decided** (a status, who takes it, a reply recorded beside it), so the page offers none of it.
+- **Two marks, and no words** (research compliance, 11-12).  **Taken by**: the member who will answer, set by that member for themselves with one button ("I'll answer this one"); another member taking it shows on top.  **Replied**: a date and how, from a fixed list of four (by email to the person's address, by letter, in person, by phone).  Both show in the list and on the submission.  No outcome and no note: a determination lives in the office's own records, never on a page built to show what a person sent.
+- **Everything on the page is append-only:** openings, withdrawal requests and marks.  A later mark shows on top of an earlier one, and the history stays.
 
 ## Open, and whose
 
 1. **The category's options**, copied from the rule's primary text at the next corpus check.  The thirteen fields are written: research compliance keeps them outside this repository with the notes, and every kind in them fits the page as specified.  The mockup still draws six stand-ins.  @esmerelda
 2. **Escaping in what the explainer's tools render** (`$`, `^`, `~`, `:` before a word), and an eval case that carries each.  Which escape survives 0.8.8's renderer is part of the job.  @marco
-3. **What the office does with a submission after reading it**: a status, who takes it, whether a reply is recorded beside it.  §5 draws none until it's decided.  @esmerelda
-4. **The names for the machine's administrators** on the first box (`{{HOST_ADMINS}}` in the mockup), and the post-logout redirect on the review page's client for §3's button.  @geordi
+3. **The names for the machine's administrators** on the first box (`{{HOST_ADMINS}}` in the mockup), and the post-logout redirect on the review page's client for §3's button.  @geordi
 
-**Settled:** an unsent draft lives seven days at most; the intake's pages and the administrators' page live on the chat's own host; the opening message is the agent's description on the landing view (@marco read the engine's source, 2026-11-12).
+**Settled:** what the office can mark after reading (two marks, §5); an unsent draft lives seven days at most; the intake's pages and the administrators' page live on the chat's own host; the opening message is the agent's description on the landing view (@marco read the engine's source, 2026-11-12).

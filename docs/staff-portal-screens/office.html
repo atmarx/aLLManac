@@ -41,11 +41,11 @@
     </div>
 
     <table>
-      <thead><tr><th>Reference</th><th>Sent</th><th>From</th><th>Withdrawal</th><th>Opened by the office</th></tr></thead>
+      <thead><tr><th>Reference</th><th>Sent</th><th>From</th><th>Taken by</th><th>Replied</th><th>Withdrawal</th><th>Opened by the office</th></tr></thead>
       <tbody>
-        <tr><td><a href="#one">RC-2026-0148</a></td><td>12 Nov, 4:05 pm</td><td>Sam Sample</td><td></td><td>Not yet</td></tr>
-        <tr><td><a href="#one">RC-2026-0147</a></td><td>11 Nov, 9:52 pm</td><td>Avery Placeholder</td><td>Requested 12 Nov</td><td>2 times, last 12 Nov</td></tr>
-        <tr><td><a href="#one">RC-2026-0146</a></td><td>10 Nov, 11:20 am</td><td>Kit Fixture</td><td></td><td>1 time, 10 Nov</td></tr>
+        <tr><td><a href="#one">RC-2026-0148</a></td><td>12 Nov, 4:05 pm</td><td>Sam Sample</td><td></td><td></td><td></td><td>Not yet</td></tr>
+        <tr><td><a href="#one">RC-2026-0147</a></td><td>11 Nov, 9:52 pm</td><td>Avery Placeholder</td><td>Casey Sample</td><td>12 Nov</td><td>Requested 12 Nov</td><td>2 times, last 12 Nov</td></tr>
+        <tr><td><a href="#one">RC-2026-0146</a></td><td>10 Nov, 11:20 am</td><td>Kit Fixture</td><td>Riley Stub</td><td></td><td></td><td>1 time, 10 Nov</td></tr>
       </tbody>
     </table>
     <p class="fine">This list shows no field from any submission.  To read one, open it.</p>
@@ -60,12 +60,30 @@
       You opened it at 10:14 am.  That is logged, as every opening is.
     </div>
 
+    <h2>The office's marks</h2>
+    <dl class="record">
+      <dt>Taken by</dt>
+      <dd>Casey Sample, since 12 November 2026, 9:35 am
+        <span class="fine">Set by Casey Sample.  Only the member who will answer sets it, for themselves.</span></dd>
+      <dt>Replied</dt>
+      <dd>12 November 2026, by email
+        <span class="fine">Recorded by Casey Sample</span></dd>
+    </dl>
+    <form method="post" action="#"><fieldset class="field"><legend>Mark it</legend>
+      <div class="actions" style="margin-top:0">
+        <button type="submit" name="op" value="take">I'll answer this one</button>
+      </div>
+      <p style="margin:1rem 0 0.4rem">Record a reply: <label>the date <input type="date" name="replied_on"></label> <label>how <select name="how"><option>By email to the person's address</option><option>By letter</option><option>In person</option><option>By phone</option></select></label> <button type="submit" name="op" value="replied">Record it</button></p>
+    </fieldset></form>
+    <p class="fine">Two marks and no words: who will answer, and when a reply went.  No outcome and no note.  A determination lives in the office's own records, never on a page built to show what a person sent.  Every mark stays; a later one shows on top of an earlier one, and the history is kept.</p>
+
     <h2>Withdrawal</h2>
-    <p><span class="chip wait">Requested</span> 12 November 2026, by email to <span class="slot">{{INTAKE_OFFICE_CONTACT}}</span>, recorded by Casey Sample.</p>
+    <p><span class="chip wait">Requested</span> 12 November 2026, by email to the office's address, recorded by Casey Sample.</p>
     <p class="fine">A withdrawal request is recorded beside the submission and changes nothing in it.  What the office does with the request is the office's decision, and the person was told so before sending.</p>
+    <form method="post" action="#"><fieldset class="field"><legend>Record a withdrawal request</legend><label>The date it reached the office <input type="date" name="received_on"></label> <label>How it came <select name="how"><option>By email to the office's address</option><option>By letter</option><option>In person</option><option>By phone</option></select></label><div class="meta"><button type="submit">Record it</button></div></fieldset></form>
 
     <h2>What the person sent</h2>
-    <p class="fine">Exactly what they confirmed, field by field.  The assistant's draft and the conversation were never sent and aren't stored.</p>
+    <p class="fine">Exactly what they confirmed, field by field.  The assistant's draft text was deleted when they sent, and the conversation was never sent.  This page can show neither.</p>
     <dl class="record">
       <dt>Project title</dt>
       <dd>Sensor calibration for low-power field instruments
@@ -100,10 +118,10 @@
       </tbody>
     </table>
 
-    <p>To reply, write to the person at the address above and quote the reference.</p>
+    <p>To reply, write to the person at the address above and quote the reference.  Leave what they wrote out of the mail: the reference tells them which one you mean.</p>
   </div>
 
-  <p class="mock-note">Mockup.  No print or download button, and no agent: the store is the record, and a copy in a mailbox or a folder sits outside its schedule.  Nothing here edits a field.  What the office does next (a status, who takes it, a reply recorded here) isn't decided, so the page offers none of it yet.  Names are placeholders.</p>
+  <p class="mock-note">Mockup.  No print or download button, and no agent: the store is the record, and a copy in a mailbox or a folder sits outside its schedule.  Nothing here edits a field.  The two marks are research compliance's ruling of 11-12: who will answer, and when a reply went, and nothing else.  Names are placeholders.</p>
 </main>
 </body>
 </html>

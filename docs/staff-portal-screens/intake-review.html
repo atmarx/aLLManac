@@ -31,10 +31,10 @@
 
   <div class="where" role="status">
     <strong>Nothing has been sent.</strong>
-    This is a draft only you can see.  You can close this page, or the chat, and nothing goes anywhere.  The draft is deleted on 18 November if you don't send it.
+    This is a draft, and only your account can open it.  You can close this page, or the chat, and nothing goes anywhere.  The draft is deleted on 18 November if you don't send it.
   </div>
 
-  <p class="lede">The assistant drafted some of these fields from your conversation.  Check each one.  Change anything that isn't how you would put it.  The office receives only these fields, never the conversation.</p>
+  <p class="lede">The assistant drafted some of these fields from what you told it.  Check each one, and change anything that isn't how you would put it.  The office receives only these fields, as you confirm them.  It never receives the conversation, or a draft you replaced.</p>
 
   <!-- 1: drafted, confirmed -->
   <form method="post" action="/intake/d/7Kq3…/field/title">
@@ -116,7 +116,7 @@
   <form method="post" action="/intake/d/7Kq3…/field/start">
     <fieldset class="field unanswered">
       <legend><label for="f-start">When the work starts</label></legend>
-      <p class="asks">This didn't come up in your conversation.  Fill it in if you know it, or leave it.  A blank field is sent as "not answered".</p>
+      <p class="asks">Nothing was drafted for this one.  Fill it in if you know it, or leave it.  A blank field is sent as "not answered".</p>
       <input type="date" id="f-start" name="value">
       <div class="meta">
         <span class="chip plain">Not answered</span>
@@ -128,7 +128,7 @@
   <!-- the assert -->
   <form method="post" action="/intake/d/7Kq3…/send" class="assert">
     <h2 style="margin-top:0">Send it</h2>
-    <p class="sentence">When you send this, these six fields become a record at research compliance, with your name on it.  The office decides what happens next and will write to you.  Closing the chat afterwards does not withdraw it.  Asking to withdraw it is a request to the office.  It does not delete what was received.</p>
+    <p class="sentence">When you send this, these six fields become a record at research compliance, under your email address.  The office decides what happens next.  Closing the chat afterwards does not withdraw it.  Asking to withdraw it is a request to the office.  It does not delete what was received.</p>
 
     <div class="outstanding" id="outstanding" role="status">
       Before you can send: confirm <a href="#f-summary">what the project does</a> and <a href="#f-sponsor">who funds it</a>.<br>
