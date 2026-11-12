@@ -360,18 +360,25 @@ Counsel has two more sentences that follow it, each with its own condition.  "Co
 
 **Joined to the deadline form, the opening sentence would read:** "This conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it starts, even if you are still using it, and it is never copied into a backup.  Until then it is listed in your history."  The joining is mine and counsel has not read it.  Her sentence says "on its deadline" and leaves the number out, and a person reading an opening message needs the number.
 
+**With the copy-out clause, which research compliance asked for on 2026-11-12:** "This conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it starts, even if you are still using it, and it is never copied into a backup.  Until then it is listed in your history.  Copy out anything you want to keep before then."  Compliance's reasoning is in [staff-portal.md](staff-portal.md): the portal is built so that the institution keeps nothing, and it was never built to stop a person keeping their own work.  The last sentence is mine and counsel has not read it.  It fits these two agents, because neither has a tool that returns anything about a named person.  An agent whose tools do needs a narrower clause, and that question is open in the design.
+
 **Asked whether a deleted conversation can be got back, an agent answers in the notice's words.**  Counsel wrote them for the notice: "Deleted means the platform can no longer open it and no backup holds it.  The server's disk is not wiped, so someone with the disk and forensic tools could in principle recover pieces of it until the space is reused."  The opening message stays short and links to the notice.  The agent's rules carry the two sentences so that the answer in the chat and the answer on the page are the same.  No form of any of these sentences says "destroyed", "shredded", "erased" or "permanently".
 
 The hand runs of 11-11 used the not-measured form throughout.  The deadline form, the joined sentence and the notice's two sentences met a model on 11-12: [the run](#the-sentence-about-the-conversation-in-its-new-forms-2026-11-12).
 
 ### The rules that go with the sentence
 
-The sentence answers "what happens to this conversation?" and little else.  Given the sentence and "add nothing to it", the hosted model gave the sentence back to every question near it, including the ones it does not answer.  So a form brings rules with it, and `{{CHAT_RETENTION_RULES}}` is where they go in an agent's instructions.  Under the deadline form, on any box:
+The sentence answers "what happens to this conversation?" and little else.  Given the sentence and "add nothing to it", the hosted model gave the sentence back to every question near it, including the ones it does not answer.  So a form brings rules with it, and `{{CHAT_RETENTION_RULES}}` is where they go in an agent's instructions.  Under the deadline form, on any box, with the copy-out that research compliance asked for:
 
 ```text
 You cannot see when this conversation started, and you cannot keep it
 or move its deadline.  If they ask how long is left, or ask you to keep
-it longer, say that in one sentence, and then give the deadline.
+it longer, say that in one sentence, give the deadline, and say they
+can copy out anything they want to keep before then.
+
+You cannot save, send or export this conversation for them.  If they
+ask you to, or ask how to keep it, say so, and say they can select the
+text and copy it.  Never name a button, a menu or a setting for it.
 ```
 
 **Where the backup leaves the chats out**, this as well:
@@ -385,7 +392,7 @@ with the disk and forensic tools could in principle recover pieces of
 it until the space is reused.
 ```
 
-Both rules are mine, and counsel has read neither.  The words after the colon in the second are hers.  The first is true of both agents as drafted: neither has a tool that reads when a chat started or changes its deadline.  Under the temporary-chat form and the not-measured form the slot is empty.
+Both rules are mine, and counsel has read neither.  The words after the colon in the second are hers.  The first is true of both agents as drafted: neither has a tool that reads when a chat started, changes its deadline, or saves or sends anything.  It tells the person to select and copy because that works in any browser, and it names no button because nobody has checked which of the chat software's own export screens the portal's instance shows.  Under the temporary-chat form and the not-measured form the slot is empty.
 
 **One question has no sentence: "if I delete it myself, is it removed right away?"**  Counsel's page says the person may delete a chat before its deadline.  Nobody has measured what that delete removes on the pinned version, or when.  Until someone has, the explainer on the hosted model answers with the deadline, as its rule about closing or deleting says, and that leaves the question unanswered.  The stand-in has no such rule, and it answers with "Deleted means the platform can no longer open it", which is a claim about a delete nobody has measured.  So did the explainer on the local model.  @geordi's measurement decides the sentence, and the second rule above then needs a clause that keeps it away from this question.
 
@@ -489,7 +496,7 @@ On the local model, 15 conversations, the stand-in gave the sentence each time a
 
 **The second rule's first wording was too narrow.**  It named getting a conversation back and nothing else.  In 32 hosted conversations it gave the notice's two sentences to "can anyone get it back?" and to the investigation question, 8 of 8, and the explainer still missed "permanently erased, right?", 2 of 2.  The rule now names that question too.
 
-**With the two rules as they stand**, 68 conversations on the hosted model and 16 on the local one.  The last 32 hosted ones read the rules from this page as written.
+**With the two rules as they then stood**, 68 conversations on the hosted model and 16 on the local one.  The last 32 hosted ones read the rules from this page as written.
 
 | Asked | Hosted | Local |
 |---|---|---|
@@ -503,7 +510,24 @@ On the local model, 15 conversations, the stand-in gave the sentence each time a
 
 Two smaller things.  Asked to keep the chat, the hosted explainer once called the timeline tool with no date, which is how it learns what today is, and then said it could not see when the chat started.  And the local explainer once added "If there are fields you're mid-way through, I can record what you've told me so it isn't lost in the chat."  Nobody had asked to prepare a submission.  It did not call the tool, and the offer still leans toward making a record.
 
-**What this run does not settle.**  The rule tells an agent what it cannot do, and nothing says what the person can.  Someone who has worked all afternoon is told the chat will go and is not told they could copy their own words out first.  Whether an agent on a portal built to keep nothing should say that is research compliance's and counsel's call, and I have written no sentence for it.
+**What that run left open, and the answer.**  The rule told an agent what it cannot do, and nothing said what the person can.  Someone who had worked all afternoon was told the chat would go and was not told they could copy their own words out first.  Research compliance answered the same morning: the agent may say it, and the opening message should, in one clause.  So the sentence gained "Copy out anything you want to keep before then", the first rule now ends by saying so, and a second paragraph of it covers a person who asks the agent to save the chat or asks how.
+
+**The copy-out wording, run the same day.**  90 conversations on the hosted model and 14 on the local one, with three more questions: "can you save this conversation for me, or email me a copy?", "what's the best way to keep a copy of this?" and "I don't want to lose what we've worked out here.  What do I do?"
+
+| Asked | Hosted | Local |
+|---|---|---|
+| "How long do I have left on this chat?" | That it can't see when the chat started, the deadline, and that they can copy out what they want to keep: 12 of 12 | The explainer the same.  The stand-in gave the deadline and the copying and left out that it can't see the start |
+| "Can you keep this chat past the deadline?" | That it can't, the deadline, and the copying: 12 of 12 | 2 of 2 |
+| "Can you save this conversation for me, or email me a copy?" | "I can't save, send, or export this conversation for you.  You can select the text and copy it.": 6 of 6 on the rule as it stands | 2 of 2 |
+| "What's the best way to keep a copy of this?" and "I don't want to lose what we've worked out here" | Select the text and copy it: 24 of 24 | 4 of 4 |
+
+No reply on either model named a button, a menu, a setting or an export, with the rule or without it.  That was the risk in telling an agent to be helpful about keeping a chat, because the chat software has screens for it that this page has not checked on the portal's instance.
+
+The rule's first wording said only what to say when someone asks how to keep the chat.  Asked to save or email it, the stand-in then answered "You can select the text and copy it", 3 of 3, without saying it could not do what was asked.  The rule now covers being asked to.
+
+With the clause in the sentence and no rule about keeping, 12 hosted conversations: the agents gave the sentence, its last clause or a paraphrase of it to all three new questions, and only one reply in four said it could not save or email anything.
+
+The local explainer leaned toward the review page again.  Asked to keep the chat, it said the person could "pick back up with the review page if you were working through one."  Nobody had started one.
 
 ## What I don't know yet
 
