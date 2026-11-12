@@ -321,6 +321,20 @@ The hashes live in `site/agents-state.json` — per box, gitignored.  Delete it 
 
 While iterating on the prompts, `just agents-seed --skip-files` refreshes only the instructions and touches no files at all.
 
+### A box's own agents (a deployment that carries no guides)
+
+A box with **`site/agents.yaml`** gets exactly the agents that file lists, and none of the classroom's guides.  The staff portal is the first such box.  Without the file nothing changes.  [`site.example/agents.example.yaml`](../site.example/agents.example.yaml) is the portal's pair, commented, and inert under that name until it's copied to `site/agents.yaml`.
+
+Everything else above still holds: the same service account, update in place, the same state file, the hand-pasted `modelSpecs`, and `agents-refresh` on every deploy after the first seed.  What changes is where each agent's parts come from:
+
+- **Instructions** are the one `text` fence under a heading path on a tracked page (`docs/staff-portal-agents.md`), so what the model is told is what the page's authors ran.  A section with no fence or with two refuses the run.
+- **`{{SLOTS}}`** are filled from the slots file the file names, which the office that owns the words writes and someone copies onto the box.  **Any slot an instruction uses that is missing or empty refuses the whole run, and the refusal names every one.**  That's how "the agent does not ship while its routing answers are blank" is kept.  A slot nothing uses may stay empty.
+- **`page_slots`** are slots whose words are the platform's, taken from a page's fences in the order named.  `CHAT_RETENTION_RULES` is the one there is, and which fences apply follows the box's retention ruling.
+- **Tool slots** (`{{TIMELINE_TOOL}}`) are filled with the tool name the model is actually shown, `<tool>_mcp_<server>`, from the tools the agent carries.
+- **Knowledge** is named file by file from `knowledge_dir`, usually `$INTAKE_KB`, the office's directory the intake already mounts.  It's a hand copy: those files live in neither repository.
+
+`just agents-check` asks the seeder what it means to seed, so on such a box it checks those agents' files, prompts and servers, and doesn't ask them for the guides' report tool.  The loader's tests read the real page: `python -m pytest -q scripts/tests`.
+
 ### The `modelSpecs` block is hand-written, once per instance
 
 Three facts collide here, and the collision is the design:

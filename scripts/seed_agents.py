@@ -60,6 +60,9 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import site_agents  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORPUS = ROOT / "corpus"
 
@@ -731,6 +734,48 @@ def model_specs(seeded: list[dict], model: str) -> str:
     return "\n".join(lines)
 
 
+def parse_yaml(text: str):
+    """js-yaml inside the chat container, never PyYAML on the host: a deploy
+    box's python has no pip (scripts/run_evals.py, parse_yaml)."""
+    r = subprocess.run(["docker", "compose", "exec", "-T", "librechat", "node", "-e",
+                        "const y=require('js-yaml');let s='';process.stdin.on('data',d=>s+=d)"
+                        ".on('end',()=>process.stdout.write(JSON.stringify(y.load(s)??null)))"],
+                       cwd=ROOT, input=text, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"could not parse YAML in the chat container:\n{r.stderr.strip()}")
+    return json.loads(r.stdout)
+
+
+def agent_specs(parse=None) -> list[dict]:
+    """What this box seeds, one dict per agent: slug, name, description,
+    instructions (the text pushed), knowledge (paths), mcp (tool names) and
+    servers (the mcpServers keys those tools need).
+
+    A box with `site/agents.yaml` gets exactly the agents it lists and no
+    guide (scripts/site_agents.py, docs/admin-guide.md, "A box's own agents").
+    Any other box gets GUIDES, from corpus/.  agents_check.py asks this same
+    function, so the check and the seeder cannot disagree about what was meant.
+    """
+    if site_agents.LIST.exists():
+        parse = parse or parse_yaml
+        try:
+            return site_agents.load(parse(site_agents.LIST.read_text()),
+                                    lambda p: parse(p.read_text()))
+        except site_agents.Refused as e:
+            sys.exit("site/agents.yaml cannot be seeded as it stands:\n"
+                     + "\n".join(f"  {p}" for p in e.problems))
+    out = []
+    for slug, name, desc, *rest in GUIDES:
+        p = CORPUS / slug / "SYSTEM-PROMPT.md"
+        if not p.exists():
+            sys.exit(f"{p} missing — run `just docs-corpus` first.")
+        mcp = rest[0] if rest else REPORT_TOOLS
+        out.append({"slug": slug, "name": name, "description": desc,
+                    "instructions": prompt_text(p), "knowledge": knowledge(slug),
+                    "mcp": mcp, "servers": {REGISTRAR_MCP, USAGE_MCP}})
+    return out
+
+
 def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     skip_files = "--skip-files" in sys.argv[1:]
@@ -751,19 +796,16 @@ def main() -> int:
         except json.JSONDecodeError:
             print(f"{STATE} is unreadable — re-uploading everything")
 
+    specs = agent_specs()
     agents = []
-    for slug, name, desc, *rest in GUIDES:
-        mcp_tools = rest[0] if rest else REPORT_TOOLS
-        p = CORPUS / slug / "SYSTEM-PROMPT.md"
-        if not p.exists():
-            sys.exit(f"{p} missing — run `just docs-corpus` first.")
-        text = prompt_text(p)
-        a = {"slug": slug, "name": name, "description": desc,
-             "instructions": text}
+    for s in specs:
+        slug = s["slug"]
+        a = {"slug": slug, "name": s["name"], "description": s["description"],
+             "instructions": s["instructions"]}
         # `want` is computed even with --skip-files: it is what decides
         # whether the agent gets file_search at all.
-        a["want"] = [{"name": f.name, "sha": sha(f)} for f in knowledge(slug)]
-        a["mcp"] = mcp_tools
+        a["want"] = [{"name": f.name, "sha": sha(f)} for f in s["knowledge"]]
+        a["mcp"] = s["mcp"]
         a["known"] = (state.get(slug) or {}).get("files") or {}
         # The id this box minted for the slug last time — the identity the
         # seeder updates in place, whatever the display name is now.
@@ -781,7 +823,8 @@ def main() -> int:
             .replace("__SKIP_FILES__", "true" if skip_files else "false")
             .replace("__MODEL_EXPLICIT__", "true" if model_explicit else "false"))
 
-    print(f"seeding {len(agents)} guide agents as {email or SERVICE_OWNER['email'] + ' (service account)'} "
+    kind = "of this box's own agents (site/agents.yaml)" if site_agents.LIST.exists() else "guide agents"
+    print(f"seeding {len(agents)} {kind} as {email or SERVICE_OWNER['email'] + ' (service account)'} "
           f"(provider {provider}, model {model}"
           f"{' — EXPLICIT, existing agents will be re-pointed' if model_explicit else ' for new agents; existing keep theirs'})"
           f"{'' if skip_files else ', with knowledge'}")
@@ -793,10 +836,11 @@ def main() -> int:
         compose("exec", "-T", "librechat", "rm", "-rf", "/app/api/.seed-corpus",
                 capture_output=True)
         staged = 0
-        for slug, *_ in GUIDES:
+        for spec in specs:
+            slug = spec["slug"]
             compose("exec", "-T", "librechat", "mkdir", "-p",
                     f"/app/api/.seed-corpus/{slug}", check=True, capture_output=True)
-            for f in knowledge(slug):
+            for f in spec["knowledge"]:
                 compose("cp", str(f), f"librechat:/app/api/.seed-corpus/{slug}/{f.name}",
                         check=True, capture_output=True)
                 staged += 1

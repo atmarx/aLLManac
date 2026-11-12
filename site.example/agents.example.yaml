@@ -1,0 +1,59 @@
+# A box's own agents — an EXAMPLE, inert under this name.
+#
+# Copied to site/agents.yaml, it changes what `just agents-seed` puts on this
+# box: exactly the agents listed here, and none of the classroom's guides.
+# Leave it absent on a classroom box.  docs/admin-guide.md, "A box's own agents".
+#
+# This one is the staff portal's pair from docs/staff-portal-agents.md: the
+# regulatory explainer and the literature review stand-in.  Paths are relative
+# to the repository root unless absolute; $NAME is read from this box's .env.
+#
+# The seeder refuses the whole run, naming each one, while any instruction it
+# would push still holds a {{SLOT}} that is missing or empty.  An empty slot
+# nothing here uses is fine.
+
+# The words the deployment fills in, one NAME: per slot, written by the office
+# that owns them.  A copy on the box; this repository holds no institution's.
+slots: site/slots.yaml
+
+# Where knowledge files are read from.  The intake mounts the same directory,
+# so one copy of the office's files serves both.
+knowledge_dir: $INTAKE_KB
+
+# Slots whose words are the platform's, read from a tracked page's ```text
+# fences, in the order named (1 is the section's first fence).  Which rules
+# apply follows the retention ruling for this box: here, chats left out of
+# the backup (1) and a deadline on every chat (2).
+page_slots:
+  CHAT_RETENTION_RULES:
+    page: docs/staff-portal-agents.md
+    section: [The rules that go with the sentence]
+    fences: [1, 2]
+
+agents:
+  - slug: explainer
+    name: Regulatory Explainer
+    description: The federal rules on research, what they ask for and who decides, and help putting together what a review needs.
+    # The one ```text fence under this heading path, as the page's authors ran it.
+    instructions:
+      page: docs/staff-portal-agents.md
+      section: [The regulatory explainer and intake, Instructions]
+    # By name, from knowledge_dir.  The office's design notes never go here:
+    # an agent that can quote its own guardrails teaches people around them.
+    knowledge: [dgof-regulatory-briefing.md]
+    # The key under mcpServers in this box's librechat.yaml.
+    server: almanac-intake
+    tools: [timeline, draft_fields]
+    # Filled with the name the model is shown (timeline_mcp_almanac-intake),
+    # so the instructions and the attached tool cannot disagree.
+    tool_slots:
+      TIMELINE_TOOL: timeline
+      DRAFT_TOOL: draft_fields
+
+  - slug: literature
+    name: Literature Review (stand-in)
+    description: A stand-in while the literature review manager is built.  It works only from text you paste in.
+    instructions:
+      page: docs/staff-portal-agents.md
+      section: [The literature review stand-in, Instructions]
+    # No tools and no knowledge, on purpose: its opening message says so.

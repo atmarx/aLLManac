@@ -1,0 +1,158 @@
+"""A box's own agents (scripts/site_agents.py), read from the real page.
+
+The instructions are taken from docs/staff-portal-agents.md as it stands, so
+a change to that page that would stop a box from seeding fails here first.
+"""
+import pathlib
+import sys
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import site_agents as sa  # noqa: E402
+
+PAGE = "docs/staff-portal-agents.md"
+EXPLAINER = {"page": PAGE, "section": ["The regulatory explainer and intake", "Instructions"]}
+STAND_IN = {"page": PAGE, "section": ["The literature review stand-in", "Instructions"]}
+RULES = {"page": PAGE, "section": ["The rules that go with the sentence"], "fences": [1, 2]}
+
+# Words a deployment fills in, invented for the test.
+SLOTS = {
+    "INSTITUTION": "Example University",
+    "COMPLIANCE_OFFICE": "the compliance office", "COMPLIANCE_CONTACT": "compliance@example.edu",
+    "REVIEW_ENTITY": "the review committee", "REVIEW_CONTACT": "review@example.edu",
+    "EXPORT_CONTROL_OFFICE": "the export desk", "EXPORT_CONTROL_CONTACT": "export@example.edu",
+    "BIOSAFETY_OFFICE": "the biosafety office", "BIOSAFETY_CONTACT": "biosafety@example.edu",
+    "RESPONSIBLE_OFFICIAL": "the responsible official", "RESPONSIBLE_OFFICIAL_CONTACT": "ro@example.edu",
+    "SPONSOR_TERMS_OFFICE": "sponsored programs", "SPONSOR_TERMS_CONTACT": "osp@example.edu",
+    "REGULATED_SUBJECT": "research with dangerous agents",
+    "LIBRARY": "the library", "LIBRARY_CONTACT": "library@example.edu",
+    "CHAT_RETENTION_SENTENCE": "This conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it starts.",
+    "CHAT_RETENTION_PERIOD": 8,
+    "ADMIN_REACH": "",
+}
+
+
+def spec(kb, **over):
+    s = {"slots": "slots.yaml", "knowledge_dir": str(kb), "page_slots": {"CHAT_RETENTION_RULES": RULES},
+         "agents": [
+             {"slug": "explainer", "name": "Regulatory Explainer", "description": "Ask about the rules.",
+              "instructions": EXPLAINER, "knowledge": ["briefing.md"], "server": "x-intake",
+              "tools": ["timeline", "draft_fields"],
+              "tool_slots": {"TIMELINE_TOOL": "timeline", "DRAFT_TOOL": "draft_fields"}},
+             {"slug": "literature", "name": "Literature stand-in", "description": "Paste text in.",
+              "instructions": STAND_IN},
+         ]}
+    s.update(over)
+    return s
+
+
+@pytest.fixture
+def kb(tmp_path):
+    (tmp_path / "briefing.md").write_text("# A briefing\n")
+    return tmp_path
+
+
+def load(s, slots=SLOTS, env=None):
+    return sa.load(s, lambda p: dict(slots), env=env if env is not None else {})
+
+
+def test_both_agents_load_from_the_page_with_every_slot_filled(kb):
+    ex, lit = load(spec(kb))
+    assert "{{" not in ex["instructions"] and "{{" not in lit["instructions"]
+    assert "Example University" in ex["instructions"]
+    assert ex["mcp"] == ["timeline_mcp_x-intake", "draft_fields_mcp_x-intake"]
+    assert ex["knowledge"] == [kb / "briefing.md"]
+    assert lit["mcp"] == [] and lit["knowledge"] == []
+    assert lit["instructions"].startswith("You are a stand-in.")
+
+
+def test_a_tool_slot_is_filled_with_the_name_the_model_is_shown(kb):
+    ex, _ = load(spec(kb))
+    assert "timeline_mcp_x-intake" in ex["instructions"]
+    assert "draft_fields_mcp_x-intake" in ex["instructions"]
+
+
+def test_the_platforms_rules_come_from_the_page_in_the_order_named(kb):
+    _, lit = load(spec(kb))
+    first = lit["instructions"].index("If they ask whether a deleted conversation")
+    second = lit["instructions"].index("You cannot see when this conversation started")
+    assert first < second
+
+
+def test_a_slot_within_a_slot_is_filled(kb):
+    _, lit = load(spec(kb))
+    assert "deleted 8 hours after it starts" in lit["instructions"]
+
+
+def test_an_empty_slot_an_agent_uses_refuses_the_run_and_names_it(kb):
+    with pytest.raises(sa.Refused) as e:
+        load(spec(kb), {**SLOTS, "REGULATED_SUBJECT": ""})
+    assert any("explainer" in p and "REGULATED_SUBJECT" in p and "empty" in p for p in e.value.problems)
+
+
+def test_a_missing_slot_refuses_and_every_one_is_named_at_once(kb):
+    slots = {k: v for k, v in SLOTS.items() if k not in ("LIBRARY", "LIBRARY_CONTACT")}
+    with pytest.raises(sa.Refused) as e:
+        load(spec(kb), slots)
+    named = " ".join(e.value.problems)
+    assert "{{LIBRARY}}" in named and "{{LIBRARY_CONTACT}}" in named
+
+
+def test_an_empty_slot_nobody_uses_is_fine(kb):
+    assert SLOTS["ADMIN_REACH"] == ""
+    load(spec(kb))
+
+
+def test_a_section_with_two_fences_and_no_choice_refuses(kb):
+    s = spec(kb, page_slots={"CHAT_RETENTION_RULES": {"page": PAGE,
+                                                      "section": ["The rules that go with the sentence"]}})
+    with pytest.raises(sa.Refused, match="holds 2 text fences"):
+        load(s)
+
+
+def test_a_heading_that_is_not_there_refuses(kb):
+    s = spec(kb)
+    s["agents"][1]["instructions"] = {"page": PAGE, "section": ["No such agent", "Instructions"]}
+    with pytest.raises(sa.Refused, match="No such agent"):
+        load(s)
+
+
+def test_a_tool_slot_must_name_a_tool_the_agent_carries(kb):
+    s = spec(kb)
+    s["agents"][0]["tool_slots"]["DRAFT_TOOL"] = "drafts"
+    with pytest.raises(sa.Refused, match="does not carry"):
+        load(s)
+
+
+def test_knowledge_is_a_markdown_file_in_the_directory_by_name(kb):
+    s = spec(kb)
+    s["agents"][0]["knowledge"] = ["missing.md", "../elsewhere.md", "notes.txt"]
+    with pytest.raises(sa.Refused) as e:
+        load(s)
+    assert len(e.value.problems) == 3
+
+
+def test_a_knowledge_dir_naming_an_unset_setting_refuses(kb):
+    with pytest.raises(sa.Refused, match="NOT_SET_ANYWHERE is not set"):
+        load(spec(kb, knowledge_dir="$NOT_SET_ANYWHERE"))
+    assert load(spec(kb, knowledge_dir="$KB"), env={"KB": str(kb)})
+
+
+def test_a_slot_in_both_the_file_and_the_page_refuses(kb):
+    with pytest.raises(sa.Refused, match="one source per slot"):
+        load(spec(kb), {**SLOTS, "CHAT_RETENTION_RULES": "something"})
+
+
+def test_a_heading_inside_a_fence_is_not_a_heading():
+    md = "## A\n\n```text\n## B\nbody\n```\n\n## B\n\n```text\nreal\n```\n"
+    assert sa.fences(sa.section(md, ["B"])) == ["real"]
+
+
+def test_the_example_list_loads_as_written(tmp_path):
+    yaml = pytest.importorskip("yaml")
+    s = yaml.safe_load((sa.ROOT / "site.example" / "agents.example.yaml").read_text())
+    (tmp_path / "dgof-regulatory-briefing.md").write_text("# A briefing\n")
+    ex, lit = sa.load(s, lambda p: dict(SLOTS), env={"INTAKE_KB": str(tmp_path)})
+    assert ex["mcp"] == ["timeline_mcp_almanac-intake", "draft_fields_mcp_almanac-intake"]
+    assert lit["mcp"] == [] and lit["knowledge"] == []

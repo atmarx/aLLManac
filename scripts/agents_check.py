@@ -38,10 +38,10 @@ questions, in the order they go wrong:
      *instructions* and touches no knowledge file at all, so a contract fix
      can sit inert on a box behind every other section green.  The seeder
      records a hash of the prompt it actually pushed (`site/agents-state.json`);
-     this compares it to the rendered `SYSTEM-PROMPT.md` through the shared
-     `prompt_sha()`, because the first version hashed the raw file while the
-     seeder strips `<!-- -->` lines, and every guide read as permanently
-     stale.  A box with no hash yet warns and does not redden.
+     this compares it to the text the seeder would push now, which it asks
+     of the seeder (`agent_specs()`), because the first version hashed the
+     raw file while the seeder strips `<!-- -->` lines, and every guide read
+     as permanently stale.  A box with no hash yet warns and does not redden.
 
   7. Can a signed-in person SEE any of this?  Every question above reads the
      agents collection with no ACL filter, which answers "does it exist" and
@@ -73,18 +73,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # two copies of this string drifting apart.
 sys.path.insert(0, str(ROOT / "scripts"))
 from seed_agents import (  # noqa: E402
-    AGENT_PROVIDER, NOT_KNOWLEDGE, REGISTRAR_MCP, USAGE_MCP, knowledge, prompt_sha,
-    sha,
+    AGENT_PROVIDER, REGISTRAR_MCP, _sha_text, agent_specs, sha, site_agents,
 )
 
 OK, BAD, MEH = "  ok   ", "  FAIL ", "  warn "
 
-# NOT_KNOWLEDGE, knowledge() and sha() are IMPORTED, never retyped.  They
-# were two identical literals in two files until 2026-09-21, which is one
-# edit away from a check that reports a file as drifted because the seeder
-# deliberately never uploads it.  A per-file comparison needs both sides to
-# agree on the file SET as well as each file's bytes, so the set has to be
-# one definition.
+# What each agent should carry, agent_specs(), and sha() are IMPORTED, never
+# retyped.  The file set was two identical literals in two files until
+# 2026-09-21, which is one edit away from a check that reports a file as
+# drifted because the seeder deliberately never uploads it.  A per-file
+# comparison needs both sides to agree on the file SET as well as each file's
+# bytes, so the set has one definition: the seeder's.
 
 
 def dc(*args: str) -> str:
@@ -234,11 +233,15 @@ def main() -> int:
     # would read as "no corpus by design" — a green check on a box whose
     # guides are unverifiable.  `just deploy` renders first for this reason;
     # a hand run gets told rather than misled.
-    if not (ROOT / "corpus").is_dir():
+    own = site_agents.LIST.exists()
+    if not own and not (ROOT / "corpus").is_dir():
         sys.exit(f"{BAD}corpus/ has not been rendered on this box, so the "
                  f"knowledge checks below would all pass vacuously.  "
                  f"Run `just docs-corpus` first.")
     cfg = chat_config()
+    # What the seeder means to put on this box, asked of the seeder itself:
+    # the guides from corpus/, or the box's own list (site/agents.yaml).
+    meant = {m["slug"]: m for m in agent_specs()}
     live = agents()
     state = seeded_files()
     paced = pacing()
@@ -264,13 +267,14 @@ def main() -> int:
     # MCP_SERVER_PREFIX or MODEL_PROVIDER_NAME and copied the tracked config
     # unedited is exactly that box (docs/customizing.md).
     servers = set((cfg.get("mcpServers") or {}).keys())
-    for key in (USAGE_MCP, REGISTRAR_MCP):
+    for key in sorted(set().union(*(m["servers"] for m in meant.values()))):
         if key in servers:
             print(f"{OK}mcpServers declares {key}")
         else:
+            why = (f"site/agents.yaml gives its agents tools on it.  Declare it"
+                   if own else f"the guides' tools are named for MCP_SERVER_PREFIX.  Rename the key")
             print(f"{BAD}mcpServers has no {key} (it has: {', '.join(sorted(servers)) or 'none'}) "
-                  f"— the guides' tools are named for MCP_SERVER_PREFIX.  Rename the key "
-                  f"in site/librechat/librechat.yaml (docs/customizing.md).")
+                  f"— {why} in site/librechat/librechat.yaml (docs/customizing.md).")
             bad += 1
     endpoints = {e.get("name") for e in ((cfg.get("endpoints") or {}).get("custom") or [])}
     if AGENT_PROVIDER in endpoints:
@@ -306,14 +310,14 @@ def main() -> int:
         # so the render itself says whether this guide is meant to have
         # knowledge.  No guessing from the agent's own state.
         slug = spec.get("name") or ""
-        pages = sorted((ROOT / "corpus" / slug).glob("*.md")) if slug else []
-        wants_knowledge = any(f.name not in NOT_KNOWLEDGE for f in pages)
+        wanted = (meant.get(slug) or {}).get("knowledge") or []
+        wants_knowledge = bool(wanted)
         if wants_knowledge:
             answering.add(aid)
         if not wants_knowledge:
             extra = "" if not n else f" — but it has {n}, which is wrong"
             print(f"{OK if not n else BAD}{label:20} {aid}  "
-                  f"no corpus by design (routes, does not answer){extra}")
+                  f"{'no knowledge by design' if own else 'no corpus by design (routes, does not answer)'}{extra}")
             if n:
                 bad += 1
             continue
@@ -347,7 +351,7 @@ def main() -> int:
             # shortcut makes it worse — `--skip-files` is the fast path and
             # the one that leaves the drift in place, so the blind spot
             # lined up exactly with the command a busy operator reaches for.
-            want = {f.name: sha(f) for f in knowledge(slug)}
+            want = {f.name: sha(f) for f in wanted}
             got = state.get(slug)
             if not got:
                 # No per-file record yet: say so rather than pass silently.
@@ -389,7 +393,10 @@ def main() -> int:
     print("\ncan anyone report a problem?")
     want = f"report_problem_mcp_{REGISTRAR_MCP}"
     carries = [a for i, a in live.items() if i in answering and want in a["tools"]]
-    if not answering:
+    if own:
+        print(f"{OK}this box seeds its own agents (site/agents.yaml); the guides' "
+              f"report hatch is not asked of them")
+    elif not answering:
         print(f"{MEH}no guides to check")
     elif not carries:
         print(f"{BAD}no guide carries {want} — the front door cannot take a "
@@ -418,21 +425,22 @@ def main() -> int:
         stale = []
         for spec in specs:
             slug = spec.get("name") or ""
-            src = ROOT / "corpus" / slug / "SYSTEM-PROMPT.md"
-            if not slug or not src.exists():
+            if slug not in meant:
                 continue
-            # prompt_sha, NOT a hash of the file: the rendered page carries
-            # <!-- --> provenance lines the seeder strips before pushing.
-            # Hashing the raw bytes here made every guide read as stale,
-            # permanently.  Imported so the two sides cannot drift.
-            want = prompt_sha(src)
+            # The text the seeder would push, hashed the way it hashed what
+            # it did push — NOT a hash of a file: a rendered page carries
+            # <!-- --> provenance lines the seeder strips, and a box's own
+            # agents fill slots.  Hashing the raw bytes here once made every
+            # guide read as stale, permanently.  One definition, both sides.
+            want = _sha_text(meant[slug]["instructions"])
             got = seeded.get(slug)
             if got and got != want:
                 stale.append((spec.get("label") or slug, slug))
         if stale:
             for label, slug in stale:
-                print(f"{BAD}{label:20} prompt differs from corpus/{slug}/"
-                      f"SYSTEM-PROMPT.md — the box is running an older one")
+                src = "site/agents.yaml" if own else f"corpus/{slug}/SYSTEM-PROMPT.md"
+                print(f"{BAD}{label:20} prompt differs from what {src} gives "
+                      f"now — the box is running an older one")
             print(f"{BAD}{len(stale)} guide(s) on a stale prompt.  A contract "
                   f"change reaches a box only through `just agents-seed`; "
                   f"nothing else moves it, and no other check can see it.")
