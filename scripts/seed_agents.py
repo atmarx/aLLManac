@@ -598,6 +598,17 @@ def _sha_text(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
+def pushed_sha(spec: dict) -> str:
+    """The hash recorded for what an agent was told.  A guide's is its
+    instructions alone, as it always was, so no box reads as stale for this.
+    An agent with an opening message is also judged on that, since the
+    message is a promise the landing view makes and drifts the same way."""
+    text = spec["instructions"]
+    if spec.get("summary") is not None:
+        text += "\n\0\n" + spec["description"]
+    return _sha_text(text)
+
+
 def compose(*args: str, **kw) -> subprocess.CompletedProcess:
     return subprocess.run(["docker", "compose", *args], cwd=ROOT,
                           stdin=subprocess.DEVNULL, text=True, **kw)
@@ -703,7 +714,7 @@ def adopt(owner: str, agent_ids: list[str]) -> None:
               f"{moved_files} file(s), {moved_acl} ACL entr(ies)")
 
 
-def model_specs(seeded: list[dict], model: str) -> str:
+def model_specs(seeded: list[dict], model: str, summaries: dict | None = None) -> str:
     # `model` is the fallback; a row carrying its own wins, because after the
     # AGENT_MODEL fix two guides can legitimately differ.
     """The paste-me block for this box's librechat.yaml.
@@ -720,6 +731,10 @@ def model_specs(seeded: list[dict], model: str) -> str:
         lines += [f"    - name: {a['slug']}",
                   f"      label: {a['name']}",
                   f"      default: {'true' if i == 0 else 'false'}",
+                  # The picker's line, for an agent whose own description
+                  # is its opening message (scripts/site_agents.py).
+                  *([f"      description: {json.dumps(summaries[a['slug']])}"]
+                    if (summaries or {}).get(a["slug"]) else []),
                   "      preset:",
                   "        endpoint: agents",
                   f"        agent_id: {a['id']}",
@@ -869,12 +884,12 @@ def main() -> int:
         # docs/agent-contract.md moves no count at all.  So a contract fix
         # can sit inert on a box behind a fully green check — which is the
         # inert-change family's eighth door (docs/design-walls.md).
-        prompts = {a["slug"]: a["instructions"] for a in agents}
+        prompts = {s["slug"]: pushed_sha(s) for s in specs}
         for row in rows:
             state[row["slug"]] = {
                 "id": row["id"],
                 "files": row.get("files") or {},
-                "prompt": _sha_text(prompts.get(row["slug"], "")),
+                "prompt": prompts.get(row["slug"], _sha_text("")),
             }
         try:
             STATE.parent.mkdir(parents=True, exist_ok=True)
@@ -892,7 +907,7 @@ def main() -> int:
     elif rows:
         print("\n--- paste into this box's librechat.yaml "
               "(docs/admin-guide.md, \"The guide agents\") ---\n")
-        print(model_specs(rows, model))
+        print(model_specs(rows, model, {s["slug"]: s["summary"] for s in specs if s.get("summary")}))
     return r.returncode
 
 

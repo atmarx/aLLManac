@@ -157,5 +157,55 @@ def test_the_example_list_loads_as_written(tmp_path):
     s = yaml.safe_load((sa.ROOT / "site.example" / "agents.example.yaml").read_text())
     (tmp_path / "dgof-regulatory-briefing.md").write_text("# A briefing\n")
     ex, lit = sa.load(s, lambda p: dict(SLOTS), env={"INTAKE_KB": str(tmp_path)})
+    assert lit["description"].startswith("<span>") and lit["summary"]
     assert ex["mcp"] == ["timeline_mcp_almanac-intake", "draft_fields_mcp_almanac-intake"]
     assert lit["mcp"] == [] and lit["knowledge"] == []
+
+
+EX_OPENING = {"page": PAGE, "section": ["The regulatory explainer and intake", "Opening message"]}
+LIT_OPENING = {"page": PAGE, "section": ["The literature review stand-in", "Opening message"]}
+
+
+def with_openings(kb):
+    s = spec(kb)
+    s["agents"][0]["opening"] = EX_OPENING
+    s["agents"][1]["opening"] = LIT_OPENING
+    return s
+
+
+def test_an_opening_message_becomes_the_description_the_landing_view_shows(kb):
+    ex, lit = load(with_openings(kb))
+    # 0.8.8 renders a description as HTML only when its first tag is one it
+    # allows on the landing view; <span> is, <p> is not.
+    assert lit["description"].startswith("<span>This is a stand-in.") and lit["description"].endswith("</span>")
+    assert "<p>" not in lit["description"] and "\n" not in lit["description"]
+    paras = lit["description"][len("<span>"):-len("</span>")].split("<br><br>")
+    assert len(paras) == 3 and paras[2].startswith("This conversation is deleted 8 hours")
+    assert "{{" not in ex["description"] and "research with dangerous agents" in ex["description"]
+    # The one-liner moves to the picker.
+    assert lit["summary"] == "Paste text in."
+
+
+def test_without_an_opening_the_description_is_the_one_liner_and_there_is_no_summary(kb):
+    ex, _ = load(spec(kb))
+    assert ex["description"] == "Ask about the rules." and "summary" not in ex
+
+
+def test_the_opening_is_escaped_not_read_as_markup():
+    assert sa.landing_html("a < b & c\nd\n\ne") == "<span>a &lt; b &amp; c d<br><br>e</span>"
+
+
+def test_an_empty_slot_in_an_opening_refuses_like_one_in_the_instructions(kb):
+    with pytest.raises(sa.Refused) as e:
+        load(with_openings(kb), {**SLOTS, "PROVIDER_SENTENCE": ""})
+    assert any("explainer opening" in p and "PROVIDER_SENTENCE" in p for p in e.value.problems)
+
+
+def test_the_recorded_hash_is_unchanged_for_a_guide_and_covers_an_opening(kb):
+    import seed_agents as s
+    guide = {"instructions": "x", "description": "a guide"}
+    assert s.pushed_sha(guide) == s._sha_text("x")
+    _, lit = load(with_openings(kb))
+    before = s.pushed_sha(lit)
+    lit["description"] += "!"
+    assert s.pushed_sha(lit) != before

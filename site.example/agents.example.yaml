@@ -38,6 +38,12 @@ agents:
     instructions:
       page: docs/staff-portal-agents.md
       section: [The regulatory explainer and intake, Instructions]
+    # What a person reads before they type.  It becomes the agent's own
+    # description, which is what 0.8.8's landing view shows, and the one-line
+    # description above moves to the picker (the paste-me modelSpecs block).
+    opening:
+      page: docs/staff-portal-agents.md
+      section: [The regulatory explainer and intake, Opening message]
     # By name, from knowledge_dir.  The office's design notes never go here:
     # an agent that can quote its own guardrails teaches people around them.
     knowledge: [dgof-regulatory-briefing.md]
@@ -56,4 +62,7 @@ agents:
     instructions:
       page: docs/staff-portal-agents.md
       section: [The literature review stand-in, Instructions]
+    opening:
+      page: docs/staff-portal-agents.md
+      section: [The literature review stand-in, Opening message]
     # No tools and no knowledge, on purpose: its opening message says so.

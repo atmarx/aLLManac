@@ -73,7 +73,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # two copies of this string drifting apart.
 sys.path.insert(0, str(ROOT / "scripts"))
 from seed_agents import (  # noqa: E402
-    AGENT_PROVIDER, REGISTRAR_MCP, _sha_text, agent_specs, sha, site_agents,
+    AGENT_PROVIDER, REGISTRAR_MCP, agent_specs, pushed_sha, sha, site_agents,
 )
 
 OK, BAD, MEH = "  ok   ", "  FAIL ", "  warn "
@@ -446,7 +446,7 @@ def main() -> int:
             # <!-- --> provenance lines the seeder strips, and a box's own
             # agents fill slots.  Hashing the raw bytes here once made every
             # guide read as stale, permanently.  One definition, both sides.
-            want = _sha_text(meant[slug]["instructions"])
+            want = pushed_sha(meant[slug])
             got = seeded.get(slug)
             if got and got != want:
                 stale.append((spec.get("label") or slug, slug))

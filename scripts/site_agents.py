@@ -14,6 +14,9 @@ What the file names, and where each part comes from:
   page_slots    a slot whose words are the platform's rather than the office's,
                 taken from fences on a tracked page, in the order named
   knowledge     files from one directory on the box, named one by one
+  opening       another fence, the opening message: it becomes the agent's
+                description, which is what the landing view shows, and the
+                one-line `description` moves to the picker (landing_html)
   tools         MCP tools on a server the box's librechat.yaml declares; a
                 tool slot names one of them, and is filled with the name the
                 model is actually shown, so the two cannot disagree
@@ -171,6 +174,24 @@ def fill(text: str, slots: dict, what: str) -> str:
     raise Refused([f"{what}: slots still unfilled after four passes — a slot's value names itself?"])
 
 
+def landing_html(text: str) -> str:
+    """An opening message as the landing view will show it.
+
+    LibreChat 0.8.8's landing view shows the AGENT's description before
+    anything on the model spec (`entity?.description || spec description ||
+    greeting`, client/src/components/Chat/Landing.tsx), so that is where an
+    opening message has to go.  Plain text there collapses every newline, so
+    paragraphs would run together; it renders a description as sanitized
+    HTML when the first tag is one it allows, and on the landing view that
+    is inline tags only (`a strong b em i br code span img`, no `p`).  So:
+    one <span>, a fence's wrapped lines joined, paragraphs split by a blank
+    line, and the words escaped, since nothing in them is meant as markup.
+    """
+    paras = [" ".join(p.split()) for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
+    esc = [p.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") for p in paras]
+    return "<span>" + "<br><br>".join(esc) + "</span>"
+
+
 def load(spec: dict, read_slots, root: pathlib.Path = ROOT, env=None) -> list[dict]:
     """The box's agents, each as the seeder pushes it.
 
@@ -257,6 +278,16 @@ def load(spec: dict, read_slots, root: pathlib.Path = ROOT, env=None) -> list[di
             except (KeyError, TypeError):
                 problems.append(f"{what}: instructions needs page: and section:")
 
+        landing = ""
+        if a.get("opening"):
+            try:
+                landing = landing_html(fill(from_page(root, a["opening"], f"{what} opening"), mine,
+                                            f"{what} opening"))
+            except Refused as e:
+                problems += e.problems
+            except (KeyError, TypeError):
+                problems.append(f"{what}: opening needs page: and section:")
+
         files = []
         for f in a.get("knowledge") or []:
             if kdir is None:
@@ -271,10 +302,15 @@ def load(spec: dict, read_slots, root: pathlib.Path = ROOT, env=None) -> list[di
                 problems.append(f"{what}: knowledge {f} is not in {kdir}")
             files.append(p)
 
-        out.append({"slug": slug, "name": str(a.get("name") or ""),
-                    "description": " ".join(str(a.get("description") or "").split()),
-                    "instructions": text, "knowledge": files,
-                    "mcp": list(full.values()), "servers": {server} if server else set()})
+        summary = " ".join(str(a.get("description") or "").split())
+        row = {"slug": slug, "name": str(a.get("name") or ""), "description": landing or summary,
+               "instructions": text, "knowledge": files,
+               "mcp": list(full.values()), "servers": {server} if server else set()}
+        if landing:
+            # The landing view shows the agent's description; the picker
+            # shows the spec's, which the paste-me block carries.
+            row["summary"] = summary
+        out.append(row)
     if problems:
         raise Refused(problems)
     return out
