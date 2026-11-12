@@ -38,6 +38,7 @@ What a box needs (all in `compose.yml`; unset, the page says it isn't set up and
 | `INTAKE_OIDC_CLIENT_ID`, `INTAKE_OIDC_CLIENT_SECRET` | A confidential client for the page.  Redirect URI `https://<chat host>/intake/auth/callback`; standard flow only |
 | `INTAKE_SESSION_SECRET` | 32 characters or more; rotating it signs everyone out of the page |
 | `INTAKE_OFFICE`, `INTAKE_OFFICE_CONTACT` | The office as a reader names it, and where a person writes about something sent |
+| `INTAKE_OFFICE_AFTER_SEND`, `INTAKE_OFFICE_NO_OBLIGATION` | The office's own commitments, in its words: what it does once it receives a submission, and whether a person has to send one.  Both are shown above the send button, and the first again on the receipt.  They are the same text as the agents' `OFFICE_AFTER_SEND` and `OFFICE_NO_OBLIGATION` slots.  Unset, the page says only what the portal does (it goes to the office's page and to no one else) and makes no promise for an office |
 | `INTAKE_BANNER` | A test portal's banner; empty for none |
 | `INTAKE_OFFICE_GROUP` | The office's group at the issuer.  Unset, the office's page is closed to everyone |
 | `INTAKE_GROUPS_CLAIM` | The ID token's claim that lists groups (default `groups`); the page's client needs a group-membership mapper that puts it in the ID token |

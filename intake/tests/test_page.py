@@ -381,3 +381,21 @@ def test_the_tool_points_at_the_way_back_and_never_reads_a_draft_back(svc):
     assert "https://chat.example.edu/intake/," in wrote and "works after it is gone" in wrote
     listed = svc.draft_fields(H(ME), {})
     assert "never returns what a draft holds" in listed and "A secret title" not in listed
+
+def test_the_offices_commitments_are_the_boxs_words_and_absent_when_unset(rig, svc):
+    from svc.page import Page
+    c, page, idp, _ = rig
+    did = draft(svc)
+    sign_in(c, page)
+    bare = html.unescape(c.get(f"/intake/d/{did}").text)
+    # What the portal does is said on every box.  What an office does is said
+    # only in that office's words, so a box that has none says nothing of it.
+    assert "page and to no one else.  The portal tells no chair, dean or sponsor." in bare
+    assert "decides what happens next" not in bare and "replies to you" not in bare
+    said = Page(svc, {**ENV, "INTAKE_OFFICE_AFTER_SEND": "The office reads it and\n  replies to you <soon>.",
+                      "INTAKE_OFFICE_NO_OBLIGATION": "You don't have to send anything."})
+    from svc import drafts, fields
+    with _closing(drafts.connect(svc.db_path)) as k:
+        body = said.review(k, drafts.get(k, did, ME), fields.load(svc.fields_path), {"csrf": "tok"}).body.decode()
+    assert "The office reads it and replies to you &lt;soon&gt;." in body                  # one line, escaped
+    assert body.index("You don&#x27;t have to send anything.") < body.index("become a record at")

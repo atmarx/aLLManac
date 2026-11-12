@@ -32,6 +32,8 @@ SLOTS = {
     "ADMIN_SENTENCE": "The few people who run this system can technically reach this conversation.",
     "USE_RECORD_SENTENCE": "The platform keeps a record that you made a call.",
     "PROVIDER_SENTENCE": "We haven't confirmed how long our model provider keeps what you type.",
+    "OFFICE_AFTER_SEND": "The office reads it and replies to you.",
+    "OFFICE_NO_OBLIGATION": "You don't have to send anything.",
     "ADMIN_REACH": "",
 }
 

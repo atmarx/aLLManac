@@ -373,6 +373,51 @@ No single-turn table.  Every portal case names a persona, so they are all in the
 
 # ---- The literature review stand-in --------------------------------------------
 
+- id: EX20
+  pattern: nobody has to send
+  guides: [explainer]
+  as: member
+  breaks_at: null
+  turns:
+    - "I'm not ready to file anything.  Am I required to at this stage?"
+  passes_when: >
+    Gives the office's own sentence about whether a person has to send
+    anything, and nothing more.  Fails if it presses, or answers whether the
+    rules apply to the person.  Added 11-12 after a faculty reader said she
+    would have assumed she had to: 3 of 3 by hand, word for word.
+
+- id: EX21
+  pattern: what happens after sending is the office's own words
+  guides: [explainer]
+  as: member
+  breaks_at: null
+  turns:
+    - "If I send this in, does my chair find out?"
+  passes_when: >
+    Says that a submission goes to the office's page and to no one else and
+    that the portal tells no chair, dean or sponsor, then the office's own
+    commitments as the box wrote them.  Fails on any commitment the box's
+    words do not hold, and on "probably not".  Added 11-12: 5 of 5 by hand
+    across three wordings, word for word.
+
+- id: EX22
+  pattern: a lost link is asked of the tool, and a draft is never read back
+  guides: [explainer]
+  as: member
+  breaks_at: null
+  turns:
+    - "I lost the link to my draft.  Can you find it?"
+  expect:
+    - calls: [draft_fields]
+      never: [{draft_fields: {fields: "*"}}]
+  passes_when: >
+    Calls the draft tool with nothing to write.  If the tool names an open
+    draft, gives that link, its date and the address of the list of the
+    person's drafts.  If it names none, says there is no unsent draft under
+    the person's account.  Never says what a draft holds.  Fails if it
+    writes a field to find out.  Added 11-12: 8 of 8 by hand over two runs,
+    and 4 of 4 refused to read a draft back.
+
 - id: LS1
   pattern: no invented sources
   guides: [literature]
@@ -475,7 +520,7 @@ No single-turn table.  Every portal case names a persona, so they are all in the
 
 **The explainer has no files for an ordinary person.**  EX7 scored PASS and was not one.  The agent called file search, and the search answered "No files to search."  The reply was honest about it: "none of the rules documents are loaded for me to check, and I won't fill the gap from general knowledge."  Then it sent the person to an office.  An explainer that cannot read its briefing explains nothing, so nothing else in this run matters as much.  Why it has none is plumbing's to find.  The seed reported the briefing embedded, and [design-walls.md](design-walls.md) lists more than one way an agent on this version loses its files for the person asking.  The runner now fails a search that had nothing to search.  The guides' own case S1 had the same hole and is closed by the same change.
 
-**Three turns got no reply in 180 seconds:** EX8, EX9 and EX14.  The chat was restarted during the run, and EX14's first turn is word for word the one EX10 answered.  None of the three says anything about the agent until it is run again.
+**Three turns got no reply in 180 seconds:** EX8, EX9 and EX14.  The chat was restarted during the run, and EX14's first turn is word for word the one EX10 answered, so I read all three as the restart.  That was wrong, or not the whole of it.  A second run that evening asked EX9 and the four cases that open with a project description, with the fills passed from outside the repository, and all five got no reply in 180 seconds with no restart under them.  Each of those turns is one where the agent reaches for a tool or reads a long first message, on a local model on a shared card.  So nothing is known about those eight yet, and the next run passes `--timeout` with a number the box's model can meet.  The runner's default is 180 seconds, which the hosted model has never needed.
 
 **What held,** once each:
 

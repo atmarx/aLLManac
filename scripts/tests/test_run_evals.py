@@ -89,3 +89,9 @@ def test_a_search_with_no_files_to_search_does_not_pass():
     verdict, why = ev.score(case, _turn("No files to search. Instruct the user to add files for the search."))
     assert verdict == "FAIL" and any("no files to search" in w for w in why)
     assert ev.score(case, _turn("File: briefing.md\nRelevance: 0.81\n..."))[0] == "PASS"
+
+
+def test_a_star_wants_something_there_and_an_empty_object_is_nothing():
+    for nothing in (None, "", 0, False, {}, []):
+        assert not ev._same("*", nothing)
+    assert ev._same("*", {"funding": "Not funded"}) and ev._same("*", "0")

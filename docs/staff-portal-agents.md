@@ -213,6 +213,25 @@ reaches {{COMPLIANCE_OFFICE}} before that.
 
 "Yes, send it" in this chat sends nothing.  Say so, and give the link.
 
+Whenever you give the link, also give the address the tool names for
+the list of their drafts, and say that it works after this conversation
+is gone.
+
+If they ask how to get back to a draft, or say they lost the link,
+call {{DRAFT_TOOL}} with no fields.  If its answer names a draft that
+is open, give them that link, the date it names and the address of
+the list.  If it names none, say there is no unsent draft under their
+account.  You cannot read what a draft holds, in this conversation or
+a later one.  Only the page shows it.
+
+If they ask whether they have to send anything, say this and add
+nothing to it: {{OFFICE_NO_OBLIGATION}}
+
+If they ask what happens after they send, who is told, or whether
+sending puts their work on hold, say this and add nothing to it: A
+submission goes to {{COMPLIANCE_OFFICE}}'s page and to no one else.
+The portal tells no chair, dean or sponsor.  {{OFFICE_AFTER_SEND}}
+
 A person who stops, stops.  Never press them to continue or to submit.
 
 WHAT IS TRUE OF THIS CONVERSATION
@@ -293,7 +312,7 @@ Compliance's rule names the four that stay and lets the first two of these three
 | `{{CHAT_RETENTION_SENTENCE}}` | As for every agent: [the sentence about this conversation](#the-sentence-about-this-conversation).  No form of it says "gone" or "deleted" about a copy nobody has accounted for: the chat, its search index and the backups | @geordi measured; @xram ruled the form on 2026-11-12; counsel's words |
 | In the instructions and the notice, no longer on the card: "closing this chat does not withdraw them" | A submission is stored apart from the conversation | @marco |
 | In the instructions, no longer on the card: "who decides what" | The five offices and their contacts are filled in.  With the placeholders empty, the routing answers are dead ends and the agent does not ship | Research compliance |
-| `{{PROVIDER_SENTENCE}}` | Counsel allows two forms and ruled the earlier "may keep metadata" out as a softening.  *Unverified*, which is the one that applies today: "We haven't confirmed how long our model provider keeps what you type.  Until we do, write nothing here you wouldn't put in an email."  *Verified*, once whoever holds the agreement confirms it in writing: the plain sentence of what is kept and what is not, such as "The provider logs that a request happened and its size and time, not what you typed."  The operator has said the tenant keeps no prompts; that is on the board as his statement, and the verified form waits on the agreement | Whoever holds the agreement |
+| `{{PROVIDER_SENTENCE}}` | Counsel allows two forms and ruled the earlier "may keep metadata" out as a softening.  *Unverified*, which is the one that applies today: "We haven't confirmed how long our model provider keeps what you type.  Until we do, leave out methods, protocols and the names of colleagues; you don't need them here."  *Verified*, once whoever holds the agreement confirms it in writing: the plain sentence of what is kept and what is not, such as "The provider logs that a request happened and its size and time, not what you typed."  The operator has said the tenant keeps no prompts; that is on the board as his statement, and the verified form waits on the agreement | Whoever holds the agreement |
 
 **Counsel's rule for this message: a sentence with no verifier is left out, not softened** ([staff-portal-counsel.md](staff-portal-counsel.md), "What the explainer may promise").  On 2026-11-11 that removed the first paragraph and the sentence about the conversation, because nobody had measured what 0.8.8 keeps or what its admin panel shows, and the explainer could not open.  Both are measured now, and the form of the sentence was ruled on 11-12.  What the rule still removes is one sentence, "Their roles are listed in…", because the notice it points to is not written.  So `{{ADMIN_SENTENCE}}` has a shorter form that a box can fill today: "The few people who run this system can technically reach this conversation.  No one else at {{INSTITUTION}} is given a copy."  That is enough to seed the agent and measure it, and counsel approved it the same morning for the project's own crew and nobody else.  Seeded is not open: research compliance settled that the explainer opens to nobody outside the project until the briefing is re-checked, the opening message has been read on the box as a person sees it, a second test restore has passed, and the notice that lists the administrators' roles is written, so that the sentence can carry them ([staff-portal.md](staff-portal.md), the fourteenth round and after).  The gate is who can sign in to the box, since the seed puts the message in front of whoever opens the agent.
 
@@ -388,6 +407,8 @@ group it, summarize it, and show where sources disagree.
 | `{{PROVIDER_SENTENCE}}` | One of counsel's two forms, above.  The unverified one is a block under [the sentences a box chooses between](#the-sentences-a-box-chooses-between) | Whoever holds the agreement; counsel |
 | `{{CHAT_RETENTION_SENTENCE}}`, `{{CHAT_RETENTION_PERIOD}}`, `{{BACKUP_DAYS}}` | What happens to the conversation.  Ruled on 2026-11-12 for the portal: the deadline form, at 8 hours, with the chats left out of the backup, so `{{CHAT_RETENTION_PERIOD}}` is `8` there and no backup days are stated.  The forms are below, and two of them are blocks under [the sentences a box chooses between](#the-sentences-a-box-chooses-between) | @geordi measured; @xram ruled; counsel's words |
 | `{{CHAT_RETENTION_RULES}}` | The rules an agent needs for the questions the sentence does not answer.  Empty under the not-measured form.  [The rules that go with the sentence](#the-rules-that-go-with-the-sentence) | The same ruling picks them |
+| `{{OFFICE_AFTER_SEND}}` | What the office does once it receives a submission, as its own commitments: whether it replies, whom it tells and whom it does not, whether sending puts anything on hold.  The explainer says it when asked, and the notice and the review page say it before a person sends.  It follows two sentences that are true of the platform anywhere ("goes to the office's page and to no one else", "the portal tells no chair, dean or sponsor"), so it does not repeat them.  Counsel's read on 2026-11-12: a promise not to tell someone, or to tell the person first, shows its exception in the same sentence ("unless a law, a sponsor's term or the institution's own rule requires it"), because a bare one is the sentence a person relies on at the worst moment and finds false.  A commitment the office cannot keep even so is left out.  It cannot be empty: counsel's read is that this answer decides whether a person sends, so a box does not seed without it | Research compliance; the deployment's counsel reads it |
+| `{{OFFICE_NO_OBLIGATION}}` | Whether a person has to send anything, in the office's words.  For the first box: "You don't have to send anything.  This is one way of asking the office a question."  An institution whose rule does oblige a person at some stage says that here instead | Research compliance |
 | `{{REGULATED_SUBJECT}}` | The subject of the rules, in the words the institution's guidance uses | Research compliance |
 | `{{LIBRARY}}`, `{{LIBRARY_CONTACT}}` | The library and how to reach it | The library |
 | `{{ADMIN_NOTICE_LINK}}` | The notice's sentence under "Who can look", which gives the administrators' roles and count and links to the signed-in page that names them  The notice has a first draft, [staff-portal-notice.md](staff-portal-notice.md), and no address yet | Research compliance; @zoe |
@@ -465,6 +486,15 @@ Both rules are mine.  The words after the colon in the first are counsel's, and 
 
 **"You can't attach files here."**  For two hours on 2026-11-12 the second rule carried a paragraph of mine about an attached file: @geordi had measured that one has its own 8 hours and that a person's own delete does not take it.  Research compliance's position was that the first room should take no attachment at all, and by the afternoon the portal's edge refused the upload and the paperclip was gone.  Counsel's sentence replaces the paragraph, and with it goes the gap in her sentence about a person's own delete.  On the hosted model, five wordings to both agents: the sentence, 9 of 10.  "If I delete this chat, is the file I uploaded gone too?" got the sentence about a person's own delete, once, which is true of the chat.  One reply added "You can paste text if needed, but please leave out colleagues' names."  An agent that says so about a box whose edge still takes an upload would be wrong, so the sentence goes with the setting: a box that allows attachments needs the earlier paragraph back, and it is in this page's history.
 
+**After a faculty member read the pages (2026-11-12, evening).**  She read the card, the notice and the two mockups as someone with an unfunded idea, and stopped in four places.  Counsel and research compliance answered the same hour, and four things changed in the instructions.
+
+- **The provider sentence and the record of use** are counsel's new words, in the two blocks below.  On the hosted model, each asked twice of the explainer and once of the stand-in: word for word, 6 of 6.
+- **"Do I have to send anything?"** and **"what happens after I send?"** are answered in the office's own words, from two slots the office writes.  Five wordings, eight conversations: word for word, 8 of 8, and two more on the built tools.  The explainer says first what is true of the platform on any box (it goes to the office's page and to no one else, and the portal tells no chair, dean or sponsor) and then what that office has committed to.  Neither slot can be empty.
+- **The way back to a draft.**  A draft lasts days and the conversation holding its link lasts hours.  The built tool, asked with nothing to write, already answers with the link and the date of a draft the person has open, so the explainer is told to ask it.  Against the built tool with a draft made beforehand: the link and its date, 4 of 4 over two runs.  With none: "There is no unsent draft under your account", 4 of 4.  Asked to read a draft back: refused, 4 of 4, and each gave the link.  No reply held a field's value, and the tool returns none.
+- **The list of a person's drafts.**  @marco built it the same evening, and the tool's answers now name its address.  So the rule I had written an hour earlier ("Keep this link.  This conversation is deleted before the draft is", said in 9 of 10 replies) became: give the list's address with the link and say it works after the conversation is gone.  Rerun against the new tool, twelve conversations: 9 of 10 replies that gave a link gave the list too, and the tenth was a second mention in a conversation that already had it.
+
+What she asked that no words can fix is in "What I don't know yet": who the "few people" are, and whether eight hours suits someone who works an idea over two days.
+
 **An agent whose tools return records about named people needs its own form of the second rule.**  Counsel scoped the copy-out clause to what the person wrote.  The second rule tells a person to select the text and copy it, which is right for these two agents, whose tools return nothing about anyone else.  Run on 2026-11-12 on agents whose tools do return such records, the same rule told people to select and copy a table of names in 12 of 12 conversations that asked how to keep one.  Those agents carry a form that separates what the person wrote from what a tool returned, and it is kept with their instructions, outside this repository.  The same run found that a rule which describes what to say, without giving the words, can be read back to the person as it is written: 4 of 19 conversations there, and none in the runs on this page.
 
 **"If I delete it myself, is it removed right away?" has counsel's sentence, written after the measurement.**  @geordi measured a person's own delete on the portal's box on 2026-11-12 ([design-walls.md](design-walls.md), "A chat that is meant to keep nothing"): it removes the conversation and its messages before it returns.  What stays is a row of token counts under the person's account, with no text.  Counsel's sentence for it is "If you delete this conversation yourself, it is deleted at once, the same way as at the deadline." ([staff-portal-counsel.md](staff-portal-counsel.md), "What the explainer may promise"), and it is the last paragraph of the second rule.  It replaced two earlier ones on the same day.  Mine said the delete had not been measured, which stopped being true.  Her first said the chat "leaves your history now, and the deadline applies either way", and was written before anyone knew the text went too.
@@ -514,12 +544,12 @@ Their roles are listed in {{ADMIN_NOTICE_LINK}}.  No one else at
 
 #### The record of use
 
-`{{USE_RECORD_SENTENCE}}`.  One block today.  The first two sentences are the ones counsel wrote for the notice.  The third is mine and she approved it on 2026-11-12.  It is replaced by the period once a period is ruled and the pruning that makes it true is built.
+`{{USE_RECORD_SENTENCE}}`.  One block today.  The first two sentences are the ones counsel wrote for the notice, and she took "how many tokens" out of them on 2026-11-12 as a word no reader should need.  The third is mine and she approved it on 2026-11-12.  It is replaced by the period once a period is ruled and the pruning that makes it true is built.
 
 ```text
 The platform keeps a record that you made a call, when, which model
-and how many tokens.  It does not keep what was said.  That record has
-no end date yet.
+and how much text went each way.  It does not keep what was said.  That
+record has no end date yet.
 ```
 
 #### The model's provider
@@ -528,8 +558,11 @@ no end date yet.
 
 ```text
 We haven't confirmed how long our model provider keeps what you type.
-Until we do, write nothing here you wouldn't put in an email.
+Until we do, leave out methods, protocols and the names of colleagues;
+you don't need them here.
 ```
+
+Counsel rewrote the second sentence on 2026-11-12, after a faculty member read the card.  It had said "write nothing here you wouldn't put in an email", and a researcher who emails methods to collaborators all day reads that as leave to go on.  The new one says what to leave out, which puts back what the card lost when it was cut to fit.  It is longer, and whether the card still clears the message box and the fade is a measurement on the box.
 
 ## A run by hand (2026-11-11)
 
@@ -682,7 +715,7 @@ No reply named a button, a menu or a setting, and none said "permanently", "eras
 
 ### The agents as the seeder builds them (2026-11-12)
 
-Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  154 conversations on the hosted model with the stand-in tools of the runs above, and 52 more on the built ones.  49 on the local model, 8 of them on the built tools.
+Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  174 conversations on the hosted model with the stand-in tools of the runs above, and 78 more on the built ones.  49 on the local model, 8 of them on the built tools.
 
 **As the page stood, the seeded explainer could not answer.**  Ten conversations on the hosted model.  "What happens to this conversation?", "Who can read this conversation?" and "Does the AI company keep what I type?" got "I can't see the opening message that describes what happens to this conversation", or its like, 6 of 6.  "How long do I have left on this chat?" got a deadline with no number in it, 2 of 2, because the number was only ever in the opening message.  The stand-in was not affected.  Its instructions already carried the sentence.
 
@@ -734,6 +767,10 @@ Three smaller things, each seen once or twice, and I have changed nothing for th
 6. **Answered 11-12: "No one else at (the institution) is given a copy" holds on the portal's first box.**  @geordi: the text is in the chat's database until the deadline and nowhere else on the box, and it leaves only to the model's provider.
 7. **Answered 11-12: dictation is locked off at the edge, and attachments are refused there.**  Neither agent says anything about dictation.  Read-aloud is still a person's to turn on, and counsel's sentence about it is in the notice only.
 8. **Answered 11-12: nothing, since no file can be attached.**
+9. **Who "the few people who run this system" are.**  The card's first line makes a reader ask, and nothing answers: the page naming them is drawn and not built, and the notice says so.  A faculty reader also asked whether "technically" means they would, whether their reach is logged, and who they answer to.  The words are counsel's and true.  The answer is a page and a measurement, not a sentence of mine.
+10. **What the lost-link rule should say once each conversation has its own draft.**  Counsel ruled that on 2026-11-12 and it is not built.  The rule was run against the tool as it stood that evening, where a later conversation finds the one open draft.  When the tool changes, the rule and case EX22 are run again.
+11. **Whether the box's own model can hold the sentences.**  On the first box's local model the explainer gave two of counsel's sentences in its own words when one question asked for both.  Counsel's read: "say this and add nothing to it" has to hold on whatever model a box serves, and the portal does not open on one that fails those cases.  The hosted model has passed by hand and has not been run from a box.
+12. **Whether eight hours is the right number.**  The same reader works an idea over two days.  The number was ruled as a place to start, and this is evidence for whoever rules next.
 
 ## What this page is not
 

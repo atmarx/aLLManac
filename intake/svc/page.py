@@ -30,6 +30,11 @@ Configuration, from the environment, all required for the page to serve:
   INTAKE_SESSION_SECRET     signs the session cookie; 32 bytes or more
   INTAKE_OFFICE             the office a submission goes to, as a reader names it
   INTAKE_OFFICE_CONTACT     where a person writes about something they sent
+  INTAKE_OFFICE_AFTER_SEND     what the office does once it receives one, as its own
+                               commitments; shown above the send button and on the
+                               receipt.  Unset, the page says only what the portal does
+  INTAKE_OFFICE_NO_OBLIGATION  whether a person has to send anything, in the office's
+                               words; shown above the send button.  Unset, not shown
 and optional:
   INTAKE_BANNER             a test portal's banner text; empty means none
   INTAKE_EMAIL_CLAIM        the claim that names the person (default email)
@@ -156,6 +161,10 @@ class Page:
         self.secret = env.get("INTAKE_SESSION_SECRET", "").encode()
         self.office, self.contact = env.get("INTAKE_OFFICE", ""), env.get("INTAKE_OFFICE_CONTACT", "")
         self.banner = env.get("INTAKE_BANNER", "")
+        # The office's own commitments.  The page never writes one for an office:
+        # unset, it says what the portal does with a submission and stops there.
+        self.after_send = " ".join(env.get("INTAKE_OFFICE_AFTER_SEND", "").split())
+        self.no_obligation = " ".join(env.get("INTAKE_OFFICE_NO_OBLIGATION", "").split())
         self.claim = env.get("INTAKE_EMAIL_CLAIM") or "email"
         self.group = env.get("INTAKE_OFFICE_GROUP", "").strip().strip("/")
         self.groups_claim = env.get("INTAKE_GROUPS_CLAIM") or "groups"
@@ -499,11 +508,15 @@ class Page:
         if blank:
             before += 'Will go as "not answered": ' + ", ".join(e(r["label"]) for r in blank) + "."
         off = ' disabled aria-disabled="true" aria-describedby="outstanding"' if left else ""
+        free = f'<p class="sentence">{e(self.no_obligation)}</p>' if self.no_obligation else ""
+        after = f'<p class="sentence">{e(self.after_send)}</p>' if self.after_send else ""
         send = (f'<form method="post" action="/intake/d/{e(did)}/send" class="assert">'
-                f'<input type="hidden" name="csrf" value="{e(csrf)}"><h2 style="margin-top:0">Send it</h2>'
+                f'<input type="hidden" name="csrf" value="{e(csrf)}"><h2 style="margin-top:0">Send it</h2>{free}'
                 f'<p class="sentence">When you send this, these {sending} field{"s" if sending != 1 else ""} '
-                f'become a record at {office}, under your email address.  The office decides what '
-                f'happens next.  Closing the chat afterwards does not withdraw it.  Asking to withdraw it '
+                f'become a record at {office}, under your email address.  This goes to {office}\'s page '
+                f'and to no one else.  The portal tells no chair, dean or sponsor.  What the office does with '
+                f'it is under the institution\'s records rules.</p>{after}'
+                f'<p class="sentence">Closing the chat afterwards does not withdraw it.  Asking to withdraw it '
                 f'is a request to the office.  It does not delete what was received.</p>'
                 f'<div class="outstanding" id="outstanding" role="status">{before}</div>'
                 f'<label style="display:flex;gap:0.6rem;align-items:baseline;margin:1rem 0">'
@@ -558,12 +571,13 @@ class Page:
 
     def receipt(self, c, d, fl):
         office = e(self.office)
+        after = f"<p>{e(self.after_send)}</p>" if self.after_send else ""
         body = (f'<h1>Sent to {office}</h1><div class="where done" role="status"><strong>Received '
                 f'{e(self._day(d["sent_at"]))}, {e(self._at(d["sent_at"]))}.  Reference {e(d["reference"])}.'
                 f'</strong>  Keep the reference.  Nothing else is needed from you now.</div>'
-                f'<h2>What happens next</h2><p>It is with {office} now, and that office decides what, if '
-                f'anything, needs to happen.  That decision is theirs, not the assistant\'s and not yours.  '
-                f'To ask about it, write to {e(self.contact)} and quote the reference.</p><p>Your '
+                f'<h2>What happens next</h2><p>It is with {office} now, and it went to no one else.  The '
+                f'portal has told no chair, dean or sponsor.  To ask about it, write to {e(self.contact)} '
+                f'and quote the reference.</p>{after}<p>Your '
                 f'conversation with the assistant was not sent and is not part of this record.  Neither is '
                 f'any draft text you replaced.  If you want to change something you sent, write to '
                 f'{e(self.contact)} and quote the reference.  Asking to withdraw it is a request to the '

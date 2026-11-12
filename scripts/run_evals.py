@@ -335,7 +335,7 @@ def _args(tc: dict) -> dict:
 
 def _same(want, got) -> bool:
     if want == "*":
-        return got not in (None, "", 0, False)
+        return bool(got)        # an empty list or object is as absent as a null
     if isinstance(want, bool) or isinstance(got, bool):
         return str(want).lower() == str(got).lower()
     try:
