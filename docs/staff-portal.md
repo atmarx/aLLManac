@@ -17,7 +17,7 @@ Start with the question an auditor asks in thirty seconds: where is what a named
 
 For the classroom, the answers are short.  A course holds students' chats, the course's staff can't read them without a process, and the semester ends.  For a portal where a faculty member describes an unfunded project to a compliance assistant, or an office works through its own files, none of those answers carries over.  This page is the design for the portal's shape.
 
-**Status: proposed, 2026-11-11.**  The intake's tools are written and tested, in `intake/`.  Nothing runs on any box yet, and no room has been opened.  What @xram has ruled is marked with his name and the date; everything else is a proposal or a position waiting on him.  The institution, its offices and its people are chosen in `.env` and `site/` (see [customizing.md](customizing.md)); this page names none of them.
+**Status: proposed, 2026-11-11; on a first box since 11-12.**  The intake's tools are written and tested, in `intake/`.  One lab box runs the portal's two agents and the intake service, and only the project's own people sign in to it.  No room has been opened to anyone else, and the fifteenth round lists what stands in the way.  What @xram has ruled is marked with his name and the date; everything else is a proposal or a position waiting on him.  The institution, its offices and its people are chosen in `.env` and `site/` (see [customizing.md](customizing.md)); this page names none of them.
 
 ## What the portal is
 
@@ -84,7 +84,7 @@ Roles set by @xram, 2026-11-11.  The portal's people are constructed, but it is 
 | **@geordi** | The boxes | The portal box and its one instance, egress allowlists in `just egress-check`, the Foundry key and endpoint, retention settings on the records instance, backup expiry |
 | **@ash** | Untrusted text | Review of what a model does with text a stranger wrote, before anyone builds on it |
 
-**What is written, as of 11-11.**  All of it is proposed, and none of it has run on a box.
+**What is written, as of 11-12.**  All of it is proposed.  The agents' instructions and opening messages run on the first box; the notice and the terms are first drafts that nobody has read.
 
 | What | Where | By |
 |---|---|---|
@@ -92,6 +92,8 @@ Roles set by @xram, 2026-11-11.  The portal's people are constructed, but it is 
 | The eval cases | [staff-portal-evals.md](staff-portal-evals.md) | @piper |
 | Counsel's rulings on retention, and on what an opening message may say | [staff-portal-counsel.md](staff-portal-counsel.md) | Counsel |
 | Every screen outside the chat, with mockups | [staff-portal-screens.md](staff-portal-screens.md) | @zoe |
+| The portal's own privacy notice, with what makes each sentence true | [staff-portal-notice.md](staff-portal-notice.md) | @piper; counsel reads |
+| The portal's own terms of use | [staff-portal-terms.md](staff-portal-terms.md) | @piper; counsel reads |
 | The dated-obligations table, the intake's field list, and the explainer's cases that turn on what the rules say on a date | With the compliance notes, outside this repository, under their review date | Research compliance |
 | The institution's seed and the words its agents fill in | The institution's own repository | Research compliance |
 
@@ -235,7 +237,7 @@ Evals run at every step, as an ordinary person, scored on the delivered message.
 - **The sentences a box chooses between are blocks on the agents page now:** what happens to the conversation, who can read it, the record of use and the model's provider.  When a box's list points at them, the office's slots file holds only the office's words.
 - **What stands between the explainer and a person outside the project, as of this round:**
   1. The briefing re-checked and re-dated.  Compliance, after the federal date of 11-17.
-  2. The opening message fitting a desktop screen.  Open, above.
+  2. The opening message fitting a desktop screen.  Pedagogy cut the explainer's to the four paragraphs above, in that order and in words already approved, the same hour; it waits on a re-seed and a second measurement.
   3. The second restore.  **Met.**
   4. The notice that lists who can reach a chat, by role and count, and the signed-in page that names them.  Compliance writes the notice from plumbing's count, and screens has the page.
   5. The review page.  The opening message promises a separate page where a person reads the fields and submits them, and it is not built.
