@@ -102,6 +102,7 @@ Keycloak groups organize identity (`/engr301-faculty`, `/engr301-team-gust`) and
 
 - **Secret rotation:** Clients → `librechat` → Credentials → Regenerate → paste into `.env` as `OPENID_CLIENT_SECRET` → `just up`.  Same dance as first boot.
 - **Redirect URIs:** login bouncing with a redirect-URI error means the callback (`https://<chat-host>/oauth/openid/callback`) isn't in the client's Valid redirect URIs list.  Add it; no restart needed.
+- **`just smoke` checks both** on every deploy: it asks Keycloak's auth endpoint for the chat's own callback and spends a bogus code at the token endpoint with the chat's secret, and FAILs if either would refuse a real sign-in.  Before 2026-11-12 neither was checked, and a fresh box could deploy green with the template's `paste-from-keycloak` line still in `.env`.
 
 ### The Globus flip (production identity)
 

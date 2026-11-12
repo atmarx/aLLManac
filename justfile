@@ -586,6 +586,29 @@ smoke:
         echo "  warn  openbao is SEALED — no key can be minted or fetched until: just bao-unseal"
     fi
     check "keycloak (realm)"   "http://localhost:${AUTH_PORT:-8080}/realms/${KC_REALM:-classroom}/.well-known/openid-configuration"
+    # A live realm is not a working sign-in.  The portal's first box served a
+    # green smoke and a green deploy for half a day while nobody could sign
+    # in (2026-11-12): its client had no https callback registered, and
+    # OPENID_CLIENT_SECRET still read the template's paste-from-keycloak line.
+    # Both are hand steps on a fresh box (docs/admin-guide.md), so ask
+    # Keycloak the two questions the chat's sign-in asks it.  The auth
+    # endpoint answers 400 for an unregistered redirect; the token endpoint,
+    # handed a bogus code, says invalid_grant when the secret is right and
+    # unauthorized_client when it isn't (each run logs one CODE_TO_TOKEN_ERROR
+    # event — that's this).  The secret goes in on stdin, never on argv.
+    oidc="http://localhost:${AUTH_PORT:-8080}/realms/${KC_REALM:-classroom}/protocol/openid-connect"
+    cb="${DOMAIN_SERVER:-http://localhost:3080}${OPENID_CALLBACK_URL:-/oauth/openid/callback}"
+    cbq=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$cb")
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 \
+        "$oidc/auth?client_id=${OPENID_CLIENT_ID:-librechat}&response_type=code&scope=openid&redirect_uri=$cbq" || true)
+    if [ "$code" = 200 ]; then echo "  ok    sign-in callback registered ($cb)"
+    else echo "  FAIL  sign-in callback NOT registered in Keycloak's ${OPENID_CLIENT_ID:-librechat} client (HTTP ${code:-none}): add $cb to its Valid redirect URIs"; fail=1; fi
+    tok=$(printf 'user = "%s:%s"\n' "${OPENID_CLIENT_ID:-librechat}" "${OPENID_CLIENT_SECRET:-}" | curl -s -K - --max-time 10 \
+        -d grant_type=authorization_code -d code=smoke-not-a-code --data-urlencode "redirect_uri=$cb" "$oidc/token" || true)
+    case "$tok" in
+        *invalid_grant*) echo "  ok    sign-in client secret matches Keycloak" ;;
+        *) echo "  FAIL  OPENID_CLIENT_SECRET does not match Keycloak's ${OPENID_CLIENT_ID:-librechat} client: copy it from Clients -> ${OPENID_CLIENT_ID:-librechat} -> Credentials into .env, then just up"; fail=1 ;;
+    esac
     exit $fail
 
 # Prove every rendered course instance answers through the edge (TLS + vhost)
