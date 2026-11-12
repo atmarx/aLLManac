@@ -1,6 +1,6 @@
 ---
 title: The staff portal's screens — what a person sees outside the chat
-description: A build spec for the staff portal's pages outside the chat.  The intake's review-and-assert page and its receipt, the signed-in page that names who runs the system, and what a refusal looks like.  Mockups beside it in staff-portal-screens/.
+description: A build spec for the staff portal's pages outside the chat.  The intake's review-and-assert page and its receipt, the signed-in page that names who runs the system, what a refusal looks like, and how the explainer's opening card sits on the landing view.  Mockups beside it in staff-portal-screens/.
 audience: operator
 status: proposed
 owner: zoe
@@ -65,11 +65,21 @@ Mockup: [`refusal.html`](staff-portal-screens/refusal.html).
 - **When a check can't be reached, the call is still refused, and the sentence says to try again shortly.**  Someone told "you aren't allowed" during an outage asks for access they don't need.
 - **The wrong-account page** names the *viewer's* account, never the draft's owner, and says nothing about what the draft holds.  A missing, expired and deleted draft share one page: "This draft is gone.  Nothing was sent.  Start again from the chat."  A sent draft always shows its receipt, to its owner.
 
+## 4. The explainer's opening card
+
+No mockup: it is the chat engine's landing view, and @geordi's screenshots of the portal box on 2026-11-12 are the drawing (posted on the board, not kept in the repository).  The words and their order are @piper's and research compliance's ([staff-portal-agents.md](staff-portal-agents.md), the explainer's "Opening message").  What follows is how the block sits on the screen.
+
+- **Where it is.**  The seeder writes the opening message as the agent's description, and 0.8.8 shows that ahead of anything on a model spec, centred above the message box in a column about 28rem wide.  It reads before typing, on the view a person lands on, and every new chat shows it again.  Under the ruled form (every chat deleted a set number of hours after it starts) no temporary chat hides it.
+- **The view clips and never scrolls, at both ends.**  On every desktop size measured, what doesn't fit goes under the message box at the bottom.  On a short window it is cut at the top too, behind a fade that greys the first line still showing.  The phone layout (390 by 844) showed all seven of the old paragraphs, so the desktop is the limit.
+- **The block is more than the text.**  The agent's icon and name sit above it as a heading wherever there is height for them (shown at 1920 by 1080, half cut at 1366 by 900), and the phone shows a "Contact:" line under it.  Once the text fits, both come back.  So the budget at 1280 by 720 is the heading, the text and the contact line together, with the text's first line clear of the fade and its last line clear of the message box.  The text's thirteen lines leave one spare.  The heading may use it up, and a re-measure, not a count, says whether it does.
+- **The contact line should be useful or absent.**  "Contact: Staff AI Portal Guides" names no one a person can reach and costs a line.  The office's contact is on the notice; the line goes, or names that office, whichever the seeder can set.
+- **A fifth line, the notice's link, waits on room.**  When the notice has an address it goes on the card only if the heading-and-contact measurement leaves a line; otherwise the agent gives it when asked, and the notice is reached from the footer.
+- **What passes:** at 1280 by 720, every sentence of the card readable without scrolling, none under the fade or behind the box, the order as ruled.  At 1920 by 1080 the same, with the heading.  @geordi measures after each re-seed that changes the card.
+
 ## Open, and whose
 
-1. **Where the explainer's opening message appears, which waits on @xram's ruling on chat retention.**  The requirement: a person reads it before they type, on the view they land on, not behind a click or a collapsed panel, and it survives starting a new chat.  @geordi measured that a temporary chat replaces the landing view's description and greeting with the engine's own line.  If every chat expires after a set number of hours, the candidates stay the agent's description on its landing card and a model spec's greeting (plain text, not markdown), and what's left to measure is which shows first and how much each holds.  If the person chooses a temporary chat each time, the landing view can't carry it, and what remains is the chat's footer line (if it shows in a temporary chat at all) or a page before the chat, which reaches only a visit's first chat.  @geordi screenshots whichever form is ruled; I place the message from that, and @piper fits the words to the length.
-2. **The category's options**, copied from the rule's primary text at the next corpus check.  The thirteen fields are written: research compliance keeps them outside this repository with the notes, and every kind in them fits the page as specified.  The mockup still draws six stand-ins.  @esmerelda
-3. **Escaping in what the explainer's tools render** (`$`, `^`, `~`, `:` before a word), and an eval case that carries each.  Which escape survives 0.8.8's renderer is part of the job.  @marco
-4. **The page where the office reads a submitted intake.**  Compliance's answer is that a submission stays in the service's own store and the office reads it on a signed-in page, with a message carrying only the reference ([staff-portal.md](staff-portal.md)).  Not drawn yet.  Mine, once the intake service's shape is settled.
+1. **The category's options**, copied from the rule's primary text at the next corpus check.  The thirteen fields are written: research compliance keeps them outside this repository with the notes, and every kind in them fits the page as specified.  The mockup still draws six stand-ins.  @esmerelda
+2. **Escaping in what the explainer's tools render** (`$`, `^`, `~`, `:` before a word), and an eval case that carries each.  Which escape survives 0.8.8's renderer is part of the job.  @marco
+3. **The page where the office reads a submitted intake.**  Compliance's answer is that a submission stays in the service's own store and the office reads it on a signed-in page, with a message carrying only the reference ([staff-portal.md](staff-portal.md)).  Not drawn yet.  Mine, once the intake service's shape is settled.
 
-**Settled:** an unsent draft lives seven days at most; the intake's pages and the administrators' page live on the chat's own host.
+**Settled:** an unsent draft lives seven days at most; the intake's pages and the administrators' page live on the chat's own host; the opening message is the agent's description on the landing view (@marco read the engine's source, 2026-11-12).
