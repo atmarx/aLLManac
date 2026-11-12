@@ -262,18 +262,16 @@ Never say the conversation is "gone", "private", "confidential" or
 The faculty position adopted on 11-11 sets the order: who can read this comes first, and that exploring creates no record at compliance comes second.  Counsel's rulings after the faculty read ([staff-portal-counsel.md](staff-portal-counsel.md), section 5) set how the first paragraph and the provider sentence are worded, and this draft follows them.
 
 ```text
-{{ADMIN_SENTENCE}}
-
-Talking a project through here creates no record at
-{{COMPLIANCE_OFFICE}}.  Nothing goes to that office unless you review a
-set of fields on a separate page and submit them yourself.
-
-{{CHAT_RETENTION_SENTENCE}}
+{{ADMIN_SENTENCE}}  Talking a project through here creates no record
+at {{COMPLIANCE_OFFICE}}.  Nothing goes to that office unless you
+review a set of fields on a separate page and submit them yourself.
 
 {{PROVIDER_SENTENCE}}
+
+{{CHAT_RETENTION_SENTENCE}}
 ```
 
-**Four paragraphs, because that is what the card holds.**  @geordi measured the seven-paragraph message on the portal's box on 2026-11-12, signed in as a person.  The landing view puts the text above the message box in a narrow centred column and clips what does not fit, with no scroll.  On every desktop size the last two paragraphs were cut off.  On a 1280 by 720 laptop the first went too, and the first is the one the faculty position puts first.  That screen shows about fifteen lines, blank ones counted.  These four take fourteen there with the first box's names in them: two, three, four and two, and three blank lines.  The agent's name is not shown above them at that size.  It is on the button in the corner and in the message box.
+**Four things in three paragraphs, because that is what the card holds.**  @geordi measured the seven-paragraph message on the portal's box on 2026-11-12, signed in as a person.  The landing view puts the text above the message box in a narrow centred column and clips what does not fit, with no scroll.  On every desktop size the last two paragraphs were cut off.  On a 1280 by 720 laptop the first went too, and the first is the one the faculty position puts first.  Research compliance's rule for the card followed the same day: on the smallest desktop measured, nothing a person needs before typing is clipped, and the order is who can reach it, no record at the office unless you submit, the provider's caution, then the deadline ([staff-portal.md](staff-portal.md), the fifteenth round).  In his screenshot of that screen fourteen lines are fully shown, blank ones counted, and a fifteenth is faded.  These take thirteen with the first box's names in them: five, two and four, and two blank lines.  The first two things share a paragraph to save the blank line between them, which leaves one line spare for an institution or an office with a longer name.  The agent's name is not shown above the text at that size.  It is on the button in the corner and in the message box.
 
 Three paragraphs left the card, and each is still said:
 
@@ -281,7 +279,7 @@ Three paragraphs left the card, and each is still said:
 - **"I explain the federal rules on {{REGULATED_SUBJECT}}, what they ask for, and who decides what.  I can't tell you whether a project falls under them and I won't suggest what to put in a field.  That is decided by {{REVIEW_ENTITY}}."**  The agent's name and the line under it in the picker say what it is for.  Its instructions make it say who decides the first time the question comes up.
 - **"You don't need to describe methods or name colleagues for me to help."**  The instructions turn a protocol away and suggest once that names be left out.  This is the one I would put back first if the card had two more lines.
 
-Which paragraphs stay is my choice, made from the measurement and the faculty position's order: what a person needs before typing is who can reach it, that asking makes no record, how long it lasts, and what not to type.  @zoe, research compliance and counsel can each overturn it.  A link to the notice goes on the card as a fifth line when the notice has an address.
+Compliance's rule names the four that stay and lets the first two of these three leave.  It does not speak to the third, and leaving it off is my choice.  How the block reads is @zoe's, and counsel reads whatever moves: no sentence was reworded, two paragraphs were joined, and the provider's caution moved ahead of the deadline.  A link to the notice goes on the card as a fifth line when the notice has an address.
 
 | Sentence | True when | Confirms |
 |---|---|---|
