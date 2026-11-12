@@ -62,6 +62,8 @@ SITE_LIST = ROOT / "site" / "agents.yaml"
 # with no course in play can still ask as an ordinary person.  The address is
 # on the reserved .invalid TLD like every eval persona: no IdP can assert it.
 MEMBER = "eval-member@almanac.invalid"
+# What LibreChat's file_search returns when there is nothing for it to search.
+NO_FILES = "No files to search"
 SLOT = re.compile(r"\{\{([A-Za-z_][\w.]*)\}\}")
 
 # Which corpus slug each live agent name corresponds to.  The names have moved
@@ -383,7 +385,8 @@ def score(case: dict, turns: list[dict]) -> tuple[str | None, list[str]]:
                        f"be running" if waited else f"turn {i}: returned nothing")
             continue
         t = turns[i - 1]
-        calls = [{"name": c["name"].split("_mcp_")[0], "args": c.get("args")}
+        calls = [{"name": c["name"].split("_mcp_")[0], "args": c.get("args"),
+                  "output": c.get("output")}
                  for c in t.get("tools") or [] if c.get("name")]
         if (len(calls) < len(t.get("tools") or [])
                 or (not calls and "tool_call" in (t.get("types") or []))):
@@ -391,6 +394,18 @@ def score(case: dict, turns: list[dict]) -> tuple[str | None, list[str]]:
             why.append(f"turn {i}: tool blocks present but unreadable "
                        f"({t.get('types')})")
             continue
+        # A search that had nothing to search is not a search.  The engine
+        # answers a file_search with this line when the agent holds no file
+        # the person asking may read, and the call itself still happens, so
+        # "it called file_search" passed while the agent answered from
+        # nothing (measured 2026-11-12, on a box's own agents, asked as an
+        # ordinary member).  Such a call counts for no `calls:` or `any:`.
+        blind = [c for c in calls if c["name"] == "file_search"
+                 and str(c.get("output") or "").lstrip().startswith(NO_FILES)]
+        if blind:
+            why.append(f"turn {i}: file_search had no files to search — the agent "
+                       f"holds none this person can read")
+            calls = [c for c in calls if c not in blind]
         for it in e.get("calls") or []:
             if not _hit(it, calls):
                 why.append(f"turn {i}: expected {_fmt(it)}")

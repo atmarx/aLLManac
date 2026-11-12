@@ -77,3 +77,15 @@ def test_a_boxs_own_list_names_its_agents():
 
 def test_the_member_persona_cannot_be_a_real_address():
     assert ev.MEMBER.endswith(".invalid")
+
+
+def _turn(output):
+    return [{"ask": "q", "reply": "an answer", "types": ["tool_call", "text"],
+             "tools": [{"name": "file_search", "args": {"query": "x"}, "output": output}]}]
+
+
+def test_a_search_with_no_files_to_search_does_not_pass():
+    case = {"expect": [{"calls": ["file_search"]}]}
+    verdict, why = ev.score(case, _turn("No files to search. Instruct the user to add files for the search."))
+    assert verdict == "FAIL" and any("no files to search" in w for w in why)
+    assert ev.score(case, _turn("File: briefing.md\nRelevance: 0.81\n..."))[0] == "PASS"
