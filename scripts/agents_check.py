@@ -165,6 +165,68 @@ def visibility() -> dict:
     return out
 
 
+def reach(file_ids: list[str]) -> dict:
+    """file_id -> what stands between an ordinary person and that file.
+
+    An agent's `file_ids` are only pointers.  What a person's search reads is
+    the file's own record, and LibreChat 0.8.8 (primeFiles, then
+    filterFilesByAgentAccess) drops a pointer whose record is gone or has no
+    owner, silently: the search then answers "No files to search" and the
+    agent says it has nothing loaded.  Every check above counted pointers, so
+    the portal's explainer read "content matches" while no member could
+    search its briefing (the box's eval run, 2026-11-12).  So: the record,
+    its owner, any expiry on it (the deadline's sweep removes it), whether it
+    was embedded, and whether the vector store still holds its chunks.
+    Empty dict entry means nothing is wrong with that file.  A reason that
+    starts with "?" is the vector store's, and only warns: it is read here for
+    the first time (2026-11-12), and a deploy should show what boxes hold
+    before it can turn one red.
+    """
+    ids = [i for i in file_ids if all(ch.isalnum() or ch in "-_" for ch in i)]
+    if not ids:
+        return {}
+    q = ('db.files.find({file_id: {$in: %s}}, {file_id:1, user:1, expiresAt:1, embedded:1, _id:0})'
+         '.toArray().forEach(f => print(JSON.stringify({id: f.file_id, user: !!f.user, '
+         'expires: f.expiresAt ? String(f.expiresAt) : null, embedded: !!f.embedded})))') % json.dumps(ids)
+    docs = {}
+    for line in dc("mongodb", "mongosh", "--quiet", "LibreChat", "--eval", q).splitlines():
+        if line.strip().startswith("{"):
+            d = json.loads(line)
+            docs[d["id"]] = d
+    sql = ("SELECT custom_id, count(*) FROM langchain_pg_embedding WHERE custom_id IN ("
+           + ",".join(f"'{i}'" for i in ids) + ") GROUP BY custom_id")
+    # The vector store is read with its own exit code: a query that fails must
+    # say "couldn't read", never "no chunks", or every guide goes red at once.
+    r = subprocess.run(["docker", "compose", "exec", "-T", "vectordb", "psql", "-U", "rag", "-d", "vectordb",
+                        "-tAF", "|", "-v", "ON_ERROR_STOP=1", "-c", sql], cwd=ROOT, capture_output=True,
+                       text=True, stdin=subprocess.DEVNULL)
+    chunks = None
+    if r.returncode == 0:
+        chunks = {}
+        for line in r.stdout.splitlines():
+            if "|" in line:
+                k, n = line.split("|", 1)
+                chunks[k.strip()] = int(n)
+    out = {}
+    for i in ids:
+        d, why = docs.get(i), []
+        if d is None:
+            why.append("no file record")
+        else:
+            if not d["user"]:
+                why.append("no owner on the record")
+            if d["expires"]:
+                why.append(f"set to expire ({d['expires']})")
+            if not d["embedded"]:
+                why.append("never embedded")
+        if chunks is None:
+            why.append("?vector store unreadable")
+        elif not chunks.get(i):
+            why.append("?no chunks in the vector store")
+        out[i] = why
+    return out
+
+
 def pacing() -> str | None:
     """The pid of a paced refresh still landing knowledge, if one is.
 
@@ -334,6 +396,21 @@ def main() -> int:
                   f"{'no knowledge by design' if own else 'no corpus by design (routes, does not answer)'}{extra}")
             if n:
                 bad += 1
+            continue
+        found = reach(a["files"]) if n else {}
+        broken = {i: w for i, w in found.items() if any(not x.startswith("?") for x in w)}
+        doubt = {i: [x[1:] for x in w] for i, w in found.items() if w and i not in broken}
+        if doubt:
+            shown = "; ".join(f"{i[:8]}…: {', '.join(w)}" for i, w in list(doubt.items())[:3])
+            print(f"{MEH}{label:20} {aid}  {len(doubt)} of {n} files: {shown}.  A search may come back "
+                  f"empty; `just agents-seed` re-embeds a changed file, not an unchanged one")
+        if broken:
+            # Before drift: a file nobody can search makes "content matches" a lie.
+            shown = "; ".join(f"{i[:8]}…: {', '.join(w)}" for i, w in list(broken.items())[:3])
+            print(f"{BAD}{label:20} {aid}  {len(broken)} of {n} files can't be searched by an ordinary "
+                  f"person ({shown}).  Run `just agents-seed`; if a record is set to expire, check "
+                  f"interface.retainAgentFiles first")
+            bad += 1
             continue
         if "file_search" not in a["tools"]:
             print(f"{BAD}{label:20} {aid}  no file_search tool — "
