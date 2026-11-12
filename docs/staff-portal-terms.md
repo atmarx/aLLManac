@@ -14,7 +14,7 @@ tethered_to:
 
 # The staff portal's terms of use: a draft
 
-**Status: proposed, 2026-11-12.  A first draft, and nobody has read it.**  It is the companion of [staff-portal-notice.md](staff-portal-notice.md), which says why the portal has a pair of its own and what had to be true before it was written.
+**Status: proposed, 2026-11-12.  A first draft.  Counsel read it once the same day and asked for one change, which is in.**  It is the companion of [staff-portal-notice.md](staff-portal-notice.md), which says why the portal has a pair of its own and what had to be true before it was written.
 
 This page is generic.  It describes how the platform behaves when it is set up as a portal the way [staff-portal.md](staff-portal.md) describes, and it names no institution.  A deployment's own counsel reads its copy before anyone is shown it.
 
@@ -28,7 +28,7 @@ This page is generic.  It describes how the platform behaves when it is set up a
 
 **Owed before anyone outside the project reads it:**
 
-1. **Counsel reads it.**  @nora first, then the deployment's own counsel.  It has no warranty, liability or governing-law clause.  Those are counsel's to add.
+1. **The deployment's own counsel reads it.**  @nora read the first draft on 2026-11-12.  She kept "the portal cannot open it again afterwards", agreed that "What not to type" adds no rule, and asked for the number of days on an unsent draft.  It has no warranty, liability or governing-law clause.  Those are the institution's counsel's to add, and so is whether using the portal counts as agreeing.
 2. **Research compliance reads "What an answer is worth" and "Sending something to an office".**  Both speak for what that office does with a submission and for who decides, and the words here are mine.
 3. **Name the rules it leans on.**  "{{INSTITUTION}}'s rules on acceptable use" and on handling restricted information should name and link the real ones.
 4. **The model provider's terms, read by someone.**  "What not to type" changes when they are.
@@ -68,7 +68,7 @@ Check what matters with the office that decides it before you rely on it.
 
 ### What not to type
 
-What you type is sent to the model that answers.  {{PROVIDER_SENTENCE}}
+What you type is sent to the model that answers, and so is the text of a file you attach.  {{PROVIDER_SENTENCE}}
 
 - **Leave out what you are not allowed to send to an outside service.**  That includes information {{INSTITUTION}} restricts, anything under a confidentiality or nondisclosure agreement, and technical detail that export rules control.  If you are not sure, ask the office that would know before you paste.
 - **Leave out methods and protocols.**  The explainer does not need them to tell you what the rules ask, and it will say so if you offer them.
@@ -80,7 +80,7 @@ Nothing is sent from a conversation.  Typing "yes, send it" sends nothing.
 
 If you ask the explainer to prepare a submission, it saves a draft and gives you a link.  On that page you see every field as it would be sent, change any of them, confirm each one, and send it yourself.  What you send is your statement to {{COMPLIANCE_OFFICE}}, and once sent it is a record of {{INSTITUTION}}.  Deleting the conversation does not take it back.
 
-You can stop at any point.  A draft you do not send is deleted on its own.
+You can stop at any point.  A draft you do not send is deleted on its own, {{INTAKE_DRAFT_DAYS}} days after it was started.
 
 ### What you agree not to do
 

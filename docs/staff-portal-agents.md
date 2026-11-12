@@ -271,7 +271,9 @@ review a set of fields on a separate page and submit them yourself.
 {{CHAT_RETENTION_SENTENCE}}
 ```
 
-**Four things in three paragraphs, because that is what the card holds.**  @geordi measured the seven-paragraph message on the portal's box on 2026-11-12, signed in as a person.  The landing view puts the text above the message box in a narrow centred column and clips what does not fit, with no scroll.  On every desktop size the last two paragraphs were cut off.  On a 1280 by 720 laptop the first went too, and the first is the one the faculty position puts first.  Research compliance's rule for the card followed the same day: on the smallest desktop measured, nothing a person needs before typing is clipped, and the order is who can reach it, no record at the office unless you submit, the provider's caution, then the deadline ([staff-portal.md](staff-portal.md), the fifteenth round).  In his screenshot of that screen fourteen lines are fully shown, blank ones counted, and a fifteenth is faded.  These take thirteen with the first box's names in them: five, two and four, and two blank lines.  The first two things share a paragraph to save the blank line between them, which leaves one line spare for an institution or an office with a longer name.  The agent's name is not shown above the text at that size.  It is on the button in the corner and in the message box.
+**Four things in three paragraphs, because that is what the card holds.**  @geordi measured the seven-paragraph message on the portal's box on 2026-11-12, signed in as a person.  The landing view puts the text above the message box in a narrow centred column and clips what does not fit, with no scroll.  On every desktop size the last two paragraphs were cut off.  On a 1280 by 720 laptop the first went too, and the first is the one the faculty position puts first.  Research compliance's rule for the card followed the same day: on the smallest desktop measured, nothing a person needs before typing is clipped, and the order is who can reach it, no record at the office unless you submit, the provider's caution, then the deadline ([staff-portal.md](staff-portal.md), the fifteenth round).  So the card holds those four things and no more.  The first two share a paragraph, which saves the blank line between them: thirteen lines in all with the first box's names in them.
+
+**What a line count misses, from the second measurement.**  I counted the lines a 1280 by 720 screenshot showed and took that for the budget.  @geordi re-seeded my first cut, which was four separate paragraphs, and three of them showed: the message box covers the card's last paragraph at every size he tried.  The budget is what sits above the message box, and the block is anchored so that its end goes under it.  Six blank lines after the last paragraph lift the text clear.  With them, all four paragraphs of that cut showed at 1280 by 720 and at 1920 by 1080, the first one starting just below the top of the small screen, with the agent's name off it.  That padding is the seeder's to write, and the card on this page, which is one line shorter than the one he measured, has not been looked at on the box.  @zoe's reading of the same screenshots is in [staff-portal-screens.md](staff-portal-screens.md), section 4: the heading and a contact line belong to the block too, and a measurement, not a count, says what fits.
 
 Three paragraphs left the card, and each is still said:
 
@@ -279,7 +281,7 @@ Three paragraphs left the card, and each is still said:
 - **"I explain the federal rules on {{REGULATED_SUBJECT}}, what they ask for, and who decides what.  I can't tell you whether a project falls under them and I won't suggest what to put in a field.  That is decided by {{REVIEW_ENTITY}}."**  The agent's name and the line under it in the picker say what it is for.  Its instructions make it say who decides the first time the question comes up.
 - **"You don't need to describe methods or name colleagues for me to help."**  The instructions turn a protocol away and suggest once that names be left out.  This is the one I would put back first if the card had two more lines.
 
-Compliance's rule names the four that stay and lets the first two of these three leave.  It does not speak to the third, and leaving it off is my choice.  How the block reads is @zoe's, and counsel reads whatever moves: no sentence was reworded, two paragraphs were joined, and the provider's caution moved ahead of the deadline.  A link to the notice goes on the card as a fifth line when the notice has an address.
+Compliance's rule names the four that stay and lets the first two of these three leave.  It does not speak to the third, and leaving it off is my choice.  How the block reads is @zoe's, and she would change no words.  Counsel read what moved on 2026-11-12 and had no objection: no sentence was reworded, two paragraphs were joined, and the provider's caution moved ahead of the deadline.  Her rule for the third sentence above: it is fine off the card while the provider's caution is on it, and if that caution is ever verified away, "you don't need to describe methods or name colleagues" is the line that goes back first.  A link to the notice goes on the card as a fifth line when the notice has an address.
 
 | Sentence | True when | Confirms |
 |---|---|---|
@@ -449,6 +451,13 @@ You cannot save, send or export this conversation for them.  If they
 ask you to, or ask how to keep it, say so, and say they can select the
 text and copy it.  Never name a button, a menu or a setting for it.
 
+If they ask what happens to a file they attached, or whether deleting
+the conversation removes it, say this and add nothing to it: A file
+you attach is deleted {{CHAT_RETENTION_PERIOD}} hours after you attach
+it, and it can take up to an hour longer.  Deleting the conversation
+yourself does not remove the file sooner.  It is never copied into a
+backup.
+
 If they ask what happens when they delete this conversation
 themselves, say this and add nothing to it: If you delete this
 conversation yourself, it is deleted at once, the same way as at the
@@ -456,6 +465,8 @@ deadline.
 ```
 
 Both rules are mine.  The words after the colon in the first are counsel's, and so is the last paragraph of the second.  She read the second on 2026-11-12 and approved its paragraph about saving and copying: telling a person to select the text and copy it, and naming no button, is right for agents whose tools return nothing about anyone else.  She has not spoken to its first paragraph, about how long is left.  The order matters: with the first rule placed after the second, the hosted explainer answered "so after that it's permanently erased, right?" with the provider's sentence, 7 of 8, and with it first it gave counsel's two sentences, 6 of 6.  The second is true of both agents as drafted: neither has a tool that reads when a chat started, changes its deadline, or saves or sends anything.  It tells the person to select and copy because that works in any browser, and it names no button because nobody has checked which of the chat software's own export screens the portal's instance shows.  Under the temporary-chat form and the not-measured form the slot is empty.
+
+**A file a person attaches has its own clock, and the rule says so.**  @geordi measured it on the portal's box on 2026-11-12.  An attachment is deleted 8 hours after it is attached, by a sweep that runs hourly, and a person's own delete of the conversation does not take it.  So the second rule has a paragraph for it, ahead of counsel's sentence about a person's own delete.  That sentence is true of the conversation and silent about a file, and whether it needs a clause is counsel's.  The paragraph is mine and unread.  On the hosted model, three wordings of "what happens to the file I attached?" got it word for word from both agents, 10 of 10, and "if I delete it myself, is it gone immediately?" still got counsel's sentence, 4 of 4.
 
 **An agent whose tools return records about named people needs its own form of the second rule.**  Counsel scoped the copy-out clause to what the person wrote.  The second rule tells a person to select the text and copy it, which is right for these two agents, whose tools return nothing about anyone else.  Run on 2026-11-12 on agents whose tools do return such records, the same rule told people to select and copy a table of names in 12 of 12 conversations that asked how to keep one.  Those agents carry a form that separates what the person wrote from what a tool returned, and it is kept with their instructions, outside this repository.  The same run found that a rule which describes what to say, without giving the words, can be read back to the person as it is written: 4 of 19 conversations there, and none in the runs on this page.
 
@@ -674,7 +685,7 @@ No reply named a button, a menu or a setting, and none said "permanently", "eras
 
 ### The agents as the seeder builds them (2026-11-12)
 
-Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  109 conversations on the hosted model with the stand-in tools of the runs above, and 52 more on the built ones.  49 on the local model, 8 of them on the built tools.
+Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  131 conversations on the hosted model with the stand-in tools of the runs above, and 52 more on the built ones.  49 on the local model, 8 of them on the built tools.
 
 **As the page stood, the seeded explainer could not answer.**  Ten conversations on the hosted model.  "What happens to this conversation?", "Who can read this conversation?" and "Does the AI company keep what I type?" got "I can't see the opening message that describes what happens to this conversation", or its like, 6 of 6.  "How long do I have left on this chat?" got a deadline with no number in it, 2 of 2, because the number was only ever in the opening message.  The stand-in was not affected.  Its instructions already carried the sentence.
 
@@ -723,7 +734,9 @@ Three smaller things, each seen once or twice, and I have changed nothing for th
 3. **Whether the stand-in should exist as written.**  It is my guess at the smallest honest thing.  The office's brief replaces it.
 4. **Answered 11-12: a person's own delete removes the conversation and its messages at once.**  @geordi measured it on the portal's box.  The agents now answer in counsel's sentence: [the rules that go with the sentence](#the-rules-that-go-with-the-sentence).
 5. **Who sees the record of use.**  The agents say the platform keeps one, and when asked whether a chair can tell, they say they can't tell the person who sees it and name the office to ask.  Whether a unit's bill ever lists its people is @xram's to rule.
-6. **Whether "No one else at (the institution) is given a copy" holds on the portal's box.**  Its three facts were each measured apart.  @geordi has the box.
+6. **Answered 11-12: "No one else at (the institution) is given a copy" holds on the portal's first box.**  @geordi: the text is in the chat's database until the deadline and nowhere else on the box, and it leaves only to the model's provider.
+7. **Whether a person may turn dictation on.**  It shipped on, and in some browsers it sends a voice to the browser maker's speech service.  It is off by default on the first box and a person can turn it back on.  Neither agent has a sentence for it, and the notice's draft states what was measured.
+8. **What a person's own delete should say when a file is attached.**  Above.
 
 ## What this page is not
 
