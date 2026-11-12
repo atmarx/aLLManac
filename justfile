@@ -1604,14 +1604,42 @@ _backup mode:
         docker exec alm-openbao rm -f /tmp/almanac-backup.snap
     }
 
+    # BACKUP_CHATS=skip (site/backup.env) leaves out everything a chat's text
+    # can land in: the collections below, in every database, plus the uploads
+    # and images volumes and the document index.  A restore then brings back
+    # accounts, agents, roles and configuration, and no chats.  The staff
+    # portal runs this way; a classroom box keeps the default.  This dump tool
+    # has no --nsExclude (that's mongorestore), so it's one archive per
+    # database with --excludeCollection.  docs/admin-guide.md#backups.
+    chats=${BACKUP_CHATS:-keep}
+    case "$chats" in keep|skip) ;; *) echo "BACKUP_CHATS is '$chats' — it takes keep or skip"; false ;; esac
+    chat_collections=(conversations messages toolcalls sharedlinks conversationtags files
+                      agentqueuedturns memoryentries scheduleruns agenttriggerdeliveries)
+    mongo_without_chats() {
+        local dbs db ex=()
+        for c in "${chat_collections[@]}"; do ex+=(--excludeCollection "$c"); done
+        dbs=$(docker exec alm-mongo mongosh --quiet --eval \
+            'db.adminCommand({listDatabases:1}).databases.map(d=>d.name).filter(n=>!["admin","config","local"].includes(n)).join("\n")') || return 1
+        for db in $dbs; do
+            docker exec alm-mongo mongodump --db "$db" "${ex[@]}" --excludeCollectionsWithPrefix checkpoint \
+                --archive --quiet > "$stage/data/dumps/mongo-$db.archive" || return 1
+        done
+    }
+
     step="dumping the databases"
-    soft "mongo (every instance's chats and agents)" bash -c "docker exec alm-mongo mongodump --archive --quiet > '$stage/data/dumps/mongo.archive'"
+    if [ "$chats" = skip ]; then
+        soft "mongo (accounts, agents and config — no chats)" mongo_without_chats
+    else
+        soft "mongo (every instance's chats and agents)" bash -c "docker exec alm-mongo mongodump --archive --quiet > '$stage/data/dumps/mongo.archive'"
+    fi
     soft "litellm (keys, budgets, the ledger)"       pgdump alm-litellm-db  litellm  litellm
     soft "keycloak (identity)"                       pgdump alm-keycloak-db keycloak keycloak
-    soft "vectordb (the flagship's embeddings)"      pgdump alm-vectordb    rag      vectordb
-    for c in $(docker ps --format '{{{{.Names}}' | { grep -E '^alm-vectordb-.+' || true; } | sort); do
-        soft "${c#alm-} (embeddings)" pgdump "$c" rag vectordb
-    done
+    if [ "$chats" = keep ]; then
+        soft "vectordb (the flagship's embeddings)"      pgdump alm-vectordb    rag      vectordb
+        for c in $(docker ps --format '{{{{.Names}}' | { grep -E '^alm-vectordb-.+' || true; } | sort); do
+            soft "${c#alm-} (embeddings)" pgdump "$c" rag vectordb
+        done
+    fi
     soft "openbao (the escrow, raft snapshot)" baosnap
 
     step="copying the operator's files"
@@ -1626,6 +1654,8 @@ _backup mode:
     install -m 600 .env "$stage/secrets/.env"
     mkdir -p "$stage/secrets/fleet"; for f in fleet/*.env; do if [ -f "$f" ]; then install -m 600 "$f" "$stage/secrets/$f"; fi; done
     cp -a site "$stage/secrets/site"
+    # The eval harness writes its transcripts under site/evals — chats, too.
+    [ "$chats" = keep ] || rm -rf "${stage:?}/secrets/site/evals"
     for f in "${BACKUP_DATA_PASSWORD_FILE:-}" "${BACKUP_SECRETS_PASSWORD_FILE:-}"; do
         [ -n "$f" ] || continue
         rel=$(realpath -m --relative-to="$PWD/site" "$f")
@@ -1635,14 +1665,19 @@ _backup mode:
     # Volumes that are plain files go in as they are — dedup does the rest.
     project=$(docker inspect alm-mongo --format '{{{{index .Config.Labels "com.docker.compose.project"}}')
     vols=()
-    for v in caddy-data librechat-uploads librechat-images bao-logs; do
+    keepvols=(caddy-data bao-logs)
+    [ "$chats" = skip ] || keepvols+=(librechat-uploads librechat-images)
+    for v in "${keepvols[@]}"; do
         docker volume inspect "${project}_$v" >/dev/null 2>&1 && vols+=(-v "${project}_$v:/backup/volumes/$v:ro")
     done
-    for v in $(docker volume ls --format '{{{{.Name}}' | { grep -E "^${project}_chat-.+-(uploads|images)$" || true; }); do
-        vols+=(-v "$v:/backup/volumes/${v#${project}_}:ro")
-    done
+    if [ "$chats" = keep ]; then
+        for v in $(docker volume ls --format '{{{{.Name}}' | { grep -E "^${project}_chat-.+-(uploads|images)$" || true; }); do
+            vols+=(-v "$v:/backup/volumes/${v#${project}_}:ro")
+        done
+    fi
 
     tags=(--tag almanac --tag "${ALMANAC_DOMAIN:-unset}")
+    [ "$chats" = keep ] || tags+=(--tag no-chats)
     [ ${#missing[@]} -eq 0 ] || tags+=(--tag partial)
 
     step="writing the data bundle"
@@ -1668,7 +1703,7 @@ _backup mode:
     for r in "$BACKUP_DATA_REPO:$DATA_PW" "$BACKUP_SECRETS_REPO:$SECRETS_PW"; do
         rs "${r%%:*}" "${r#*:}" -- forget --host "$host" --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune --quiet
     done
-    echo "backup — both bundles written, pruned to 7d/4w/6m"
+    echo "backup — both bundles written$([ "$chats" = keep ] || echo ', no chats in either'), pruned to 7d/4w/6m"
 
 # The nightly run: a lingering user timer, the fleet-watch-install pattern.
 # 04:30 UTC stays clear of the 07:00 UTC guide evals; Persistent catches a

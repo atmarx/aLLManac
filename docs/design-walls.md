@@ -882,7 +882,16 @@ The staff portal asked whether a chat can keep nothing.  Read in the pinned imag
 - **ADMIN can always reopen agent and MCP creation.**  The boot rewrite closes `AGENTS.CREATE` and `MCP_SERVERS.CREATE` to USER, but `PUT /api/roles/:role/agents` needs only `manageRoles`, which is how the seeder opens its own window.  "Only the seeder" means nobody holds `OPENID_ADMIN_ROLE` day to day.
 - **Rendering.**  react-markdown with remark-gfm, directive, supersub and math, and no rehype-raw.  Tables and fences survive; raw HTML shows as literal text; `$…$`, `^x^`, `~x~` and `:word` are rewritten.  The only verbatim path for a server's block is an MCP UI resource with inline HTML, shown in a sandboxed iframe.  Landing descriptions are plain text, or sanitized HTML, never markdown.
 
-Check `retentionMode`, `indexSync` and `Landing.tsx` on each pin bump: any of them changing moves the portal's opening message.
+Measured again on the portal's first box (2026-11-12, `retentionMode: all`, 8 hours, a person with a minted JWT):
+
+- **Under `all`, an agent's knowledge files take the deadline too.**  `processFileUpload` stamps retention on persistent agent context files unless `interface.retainAgentFiles: true`, and the hourly sweep then removes them: a guide would lose its files 8 hours after it was seeded.  The portal sets it.
+- **The deadline is the start plus the hours, set once.**  Created 11:43:54, both messages and the conversation expire 19:43:56.  `isTemporary` stays false, the chat is titled and listed.
+- **A person's own delete is immediate and takes the text.**  `DELETE /api/convos` with the conversation id removes the conversation and its messages before it returns (then tool calls and shared links by id).  Afterwards no collection held the chat's marker.  Left behind: LibreChat's `transactions` rows (the person's id, the conversation id, model, token counts, no text, no TTL — kept forever) and an `agentqueuedturnsequences` stub with no text that expires in a day.  On disk it is the same as the deadline: freed, not overwritten.
+- **The gateway's row names the person.**  The flagship config sends `x-litellm-end-user-id: {{LIBRECHAT_USER_EMAIL}}`, so `LiteLLM_SpendLogs.end_user` is their email and `LiteLLM_EndUserTable` keeps a running total under it.  The key is the box's, `user` is `default_user_id`, and `messages`, `response` and `proxy_server_request` are `{}`.  Dropping the header unnames the row and loses per-person metering; that is a ruling, not a setting.
+- **No message text in any container log** (chat, gateway, Mongo, edge, RAG, Meili, and LibreChat's own log files) at the box's default log levels.
+- **The backup can leave chats out**: `BACKUP_CHATS=skip`, in [admin-guide.md](admin-guide.md#backups), proven by a test restore.
+
+Check `retentionMode`, `indexSync`, `retainAgentFiles` and `Landing.tsx` on each pin bump: any of them changing moves the portal's opening message.
 
 ---
 
