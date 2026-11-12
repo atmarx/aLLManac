@@ -1664,6 +1664,31 @@ _backup mode:
         done
     fi
     soft "openbao (the escrow, raft snapshot)" baosnap
+    # The staff portal's intake (a box that layers intake/ from site/): a SENT
+    # submission is the office's record and is backed up; an unsent draft is
+    # the conversation in another shape and stays out, as a chat does.  And of
+    # a sent one, only what the office receives (drafts.submission): the
+    # person's value where they confirmed it, when, and the changed mark —
+    # never the agent's draft text.  docs/staff-portal.md.
+    intake_sent() {
+        docker exec -i alm-intake python - <<'PY' || return 1
+    import sqlite3
+    src = sqlite3.connect("file:/data/intake.sqlite?mode=ro", uri=True)
+    dst = sqlite3.connect("/tmp/intake-sent.sqlite")
+    dst.executescript("""DROP TABLE IF EXISTS draft; DROP TABLE IF EXISTS field;
+    CREATE TABLE draft (id TEXT PRIMARY KEY, owner TEXT, created_at TEXT, sent_at TEXT, reference TEXT);
+    CREATE TABLE field (draft_id TEXT, field_id TEXT, value TEXT, confirmed_at TEXT, changed INTEGER, PRIMARY KEY (draft_id, field_id));""")
+    dst.executemany("INSERT INTO draft VALUES (?,?,?,?,?)", src.execute(
+        "SELECT id, owner, created_at, sent_at, reference FROM draft WHERE sent_at IS NOT NULL"))
+    dst.executemany("INSERT INTO field VALUES (?,?,?,?,?)", src.execute(
+        "SELECT f.draft_id, f.field_id, CASE WHEN f.confirmed_at IS NOT NULL THEN f.value END, f.confirmed_at, f.changed"
+        " FROM field f JOIN draft d ON d.id = f.draft_id WHERE d.sent_at IS NOT NULL"))
+    dst.commit(); dst.close()
+    PY
+        docker cp alm-intake:/tmp/intake-sent.sqlite "$stage/data/dumps/intake-sent.sqlite" >/dev/null || return 1
+        docker exec alm-intake rm -f /tmp/intake-sent.sqlite
+    }
+    if running alm-intake; then soft "intake (sent submissions only, no drafts)" intake_sent; fi
 
     step="copying the operator's files"
     # The registrar's source and queues, and the guides' id map — not in any
