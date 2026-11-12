@@ -1411,6 +1411,33 @@ realm-lock:
               | kc update "realms/$r/identity-provider/instances/$idp" -f - >/dev/null
             echo "  fixed  $r — $idp posted its secret in the body; Globus takes basic auth only"
         done
+        # The realm file's demo people sign in with a password this public
+        # repository publishes, and prof.* hold `faculty`, which is the chat's
+        # ADMIN role.  On the portal's first box two of them were chat admins
+        # (2026-11-12).  A box says what it is: DEMO_ACCOUNTS=off disables
+        # them here on every deploy and goes red if one is still enabled;
+        # =allowed is a lab or demo box; unset warns by name.
+        demo=$(python3 -c 'import json; print(" ".join(u["username"] for u in json.load(open("keycloak/realm-classroom.json")).get("users", []) if any(c.get("type") == "password" for c in u.get("credentials", []))))')
+        live=""
+        for u in $demo; do
+            row=$(kc get users -r "$r" -q "username=$u" -q exact=true --fields id,enabled </dev/null \
+                | python3 -c 'import json, sys; d = json.load(sys.stdin); print(d[0]["id"], str(d[0].get("enabled")).lower() if d else "") if d else None' || true)
+            [ -n "$row" ] && [ "${row#* }" = true ] || continue
+            if [ "${DEMO_ACCOUNTS:-}" = off ]; then
+                kc update "users/${row%% *}" -r "$r" -s enabled=false </dev/null >/dev/null && echo "  fixed  $r — demo account $u disabled (DEMO_ACCOUNTS=off)"
+                still=$(kc get "users/${row%% *}" -r "$r" --fields enabled </dev/null | python3 -c 'import json, sys; print(str(json.load(sys.stdin).get("enabled")).lower())')
+                [ "$still" = true ] && live="$live $u"
+            else
+                live="$live $u"
+            fi
+        done
+        if [ -n "$live" ]; then
+            case "${DEMO_ACCOUNTS:-}" in
+                off)     echo "  FAIL   $r — demo account(s) still enabled:$live"; bad=1 ;;
+                allowed) echo "  ok     $r — demo accounts allowed on this box:$live" ;;
+                *)       echo "  warn   $r — demo account(s) enabled, with the password keycloak/realm-classroom.json publishes:$live.  Set DEMO_ACCOUNTS=off in .env (the next deploy disables them) or =allowed on a lab box" ;;
+            esac
+        fi
     done
     exit $bad
 
