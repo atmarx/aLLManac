@@ -227,7 +227,11 @@ class Page:
         if self.missing:
             return self.unset()
         nxt = self.here(request.query_params.get("next", "")) or f"{self.public}/"
-        state, nonce, verifier = (secrets.token_urlsafe(24) for _ in range(3))
+        state, nonce = (secrets.token_urlsafe(24) for _ in range(2))
+        # RFC 7636: a PKCE verifier is 43 to 128 characters.  Keycloak refuses
+        # a shorter one at the token endpoint ("invalid_code_verifier"), and
+        # token_urlsafe(24) is 32.  48 bytes is 64 characters.
+        verifier = secrets.token_urlsafe(48)
         try:
             url = await self.issuer.authorize_url(state, nonce, verifier)
         except httpx.HTTPError:

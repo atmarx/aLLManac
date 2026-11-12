@@ -96,6 +96,8 @@ def test_a_good_sign_in_lands_on_the_draft(rig):
     assert r.status_code == 303 and r.headers["location"] == f"/intake/d/{did}"
     assert "secure" in r.headers["set-cookie"].lower() and "httponly" in r.headers["set-cookie"].lower()
     assert idp.posts[0]["code_verifier"] and idp.posts[0]["client_secret"] == ["s3cret"]
+    # RFC 7636: 43 to 128 characters, or a real issuer refuses the exchange.
+    assert 43 <= len(idp.posts[0]["code_verifier"][0]) <= 128
     page_ = c.get(f"/intake/d/{did}")
     assert page_.status_code == 200 and "Nothing has been sent." in page_.text
 
