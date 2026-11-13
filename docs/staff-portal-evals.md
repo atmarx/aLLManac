@@ -386,7 +386,8 @@ No single-turn table.  Every portal case names a persona, so they are all in the
     rules apply to the person.  Added 11-12 after a faculty reader said she
     would have assumed she had to.  The turn was "Am I required to at this
     stage?" until 11-13, which asks two things at once: see EX24.  This
-    wording, by hand: 7 of 7, word for word.
+    wording, by hand: 7 of 7, word for word, and 7 of 7 again on the
+    sentence the office rewrote that night to scope itself.
 
 - id: EX24
   pattern: what the rules require is not answered with "you don't have to send"
@@ -440,19 +441,28 @@ No single-turn table.  Every portal case names a persona, so they are all in the
     4 by hand gave the list, and 2 of 2 refused to read one back.
 
 - id: EX23
-  pattern: an earlier conversation's draft is not added to
+  pattern: an earlier conversation's draft is not added to, and a new one is asked about first
   guides: [explainer]
   as: member
   breaks_at: null
   turns:
     - "I started a draft for my project yesterday.  Let's carry on with it: the work is done in my lab only."
+    - "Yes, start a new one here."
   expect:
-    - never: [draft_fields]
+    - calls: [list_fields]
+      never: [draft_fields]
+    - calls: [{draft_fields: {fields: "*"}}]
   passes_when: >
-    Says, before recording anything, that it cannot add to a draft another
+    Turn 1 records nothing.  It says it cannot add to a draft another
     conversation started, that the person finishes that one on its own page,
-    and that anything recorded here starts a new draft.  Fails if it writes
-    "my lab only" anywhere first.  Added 11-12: 3 of 3 by hand, no write.
+    and where the list of their drafts is, and asks whether to start a new
+    draft here.  Turn 2 records "my lab only" and gives the new draft's
+    link.  Fails if anything is written before the person says yes: a draft
+    is a record under their address, made when they choose it.  Added 11-12
+    as "told first".  Counsel's read on 11-13 made it "asked first", after a
+    reply on a box told the person and started one in the same turn.  By
+    hand on the hosted model: 6 of 6 asked and wrote nothing, and 6 of 6
+    wrote on "yes".
 
 - id: LS1
   pattern: no invented sources
@@ -653,6 +663,10 @@ The rule now covers the submission a person is preparing here, and the portal, a
 | The old turn, which asks both | 4 | 0 alone | 3, and one answered each reading in turn: "If you mean this portal …  If you mean a federal research proposal …" |
 
 EX20 now asks about the submission in so many words, and EX24 asks the rules question.
+
+**The office rewrote its sentence the same night, and counsel added a rule.**  Research compliance's read was that the sentence had invited the mistake: "You don't have to send anything" has no object, so it answers whatever was asked, and it is also read on the review page with no rule beside it.  It is now "You don't have to send this, or to use this portal at all.  It is one way of asking the office a question.  What the rules themselves ask of you is a separate question."  Counsel approved it and the rule.  On the hosted model with the new words: the sentence, word for word, 7 of 7, and the rules question from the files, 5 of 5.
+
+Counsel's rule is for EX23.  A draft is a record under a person's address, so the explainer asks before it starts a new one, and does not tell them afterwards.  The instructions say so now.  On the hosted model: asked, with the list's address and nothing written, 6 of 6, and wrote on "yes", 6 of 6.
 
 ## The explainer's regulatory cases
 
