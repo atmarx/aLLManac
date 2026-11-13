@@ -877,18 +877,24 @@ def main() -> int:
         rows = json.loads(seeded)
     except (json.JSONDecodeError, TypeError):
         rows = []
-    if rows and not skip_files:
+    if rows:
         # `prompt` is the sha of the SYSTEM-PROMPT this run actually pushed.
         # Without it a prompt-only change is invisible to every guard we
         # have: agents-check q5 compares knowledge file COUNTS, and editing
         # docs/agent-contract.md moves no count at all.  So a contract fix
         # can sit inert on a box behind a fully green check — which is the
         # inert-change family's eighth door (docs/design-walls.md).
+        #
+        # A --skip-files run pushes the instructions too, so it records their
+        # hash as well; it touched no file, so the files keep the record the
+        # last full run made.  It used to record nothing, and agents-check
+        # then read a freshly pushed prompt as stale (@geordi, 2026-11-13).
         prompts = {s["slug"]: pushed_sha(s) for s in specs}
         for row in rows:
+            before = state.get(row["slug"]) or {}
             state[row["slug"]] = {
                 "id": row["id"],
-                "files": row.get("files") or {},
+                "files": (before.get("files") or {}) if skip_files else (row.get("files") or {}),
                 "prompt": prompts.get(row["slug"], _sha_text("")),
             }
         try:
