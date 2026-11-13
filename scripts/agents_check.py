@@ -64,6 +64,7 @@ Read-only.  Nothing here writes, mints, or restarts.
 import hashlib
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -360,6 +361,41 @@ def main() -> int:
             print(f"{BAD}retentionMode: all without interface.retainAgentFiles: true — every agent's "
                   f"knowledge files expire with the chats' deadline after each seed")
             bad += 1
+
+    # The provider endpoint's file config screens an agent's OWN knowledge at
+    # run time, not just a person's uploads (0.8.8, filterFilesByEndpointRuntime
+    # Config): `disabled: true` drops every file, and a size or type limit drops
+    # the files it doesn't admit.  The portal hid its paperclip with `disabled`
+    # and every member's search came back empty while the record, owner,
+    # vectors and ACL were all intact (@geordi, 2026-11-12, design-walls.md).
+    eps = ((cfg.get("fileConfig") or {}).get("endpoints") or {})
+    ec = eps.get(AGENT_PROVIDER) or eps.get("default") or {}
+    knowing = [m for m in meant.values() if m["knowledge"]]
+    if knowing and ec:
+        why = []
+        if ec.get("disabled") is True:
+            why.append("files are disabled there, which screens out the agents' own knowledge too")
+        limit = ec.get("fileSizeLimit")
+        if isinstance(limit, (int, float)) and limit > 0:
+            big = [f.name for m in knowing for f in m["knowledge"] if f.stat().st_size > limit * 1024 * 1024]
+            if big:
+                why.append(f"fileSizeLimit {limit} MB screens out {', '.join(big[:3])}")
+        types = ec.get("supportedMimeTypes") or []
+        def admits(t) -> bool:
+            # JavaScript regexes in the config; one Python can't read is
+            # taken as admitting, so a check never crashes a deploy on it.
+            try:
+                return bool(re.search(t, "text/markdown"))
+            except (re.error, TypeError):
+                return True
+        if types and not any(admits(t) for t in types):
+            why.append("supportedMimeTypes admits no text/markdown, the type knowledge is uploaded as")
+        if why:
+            print(f"{BAD}fileConfig.endpoints for {AGENT_PROVIDER!r}: {'; '.join(why)}.  Every search by an "
+                  f"ordinary person comes back empty.  Lock uploads at the edge instead (design-walls.md)")
+            bad += 1
+        else:
+            print(f"{OK}the {AGENT_PROVIDER!r} endpoint's file config admits the agents' knowledge")
 
     print("\nthe guides")
     claimed = set()
