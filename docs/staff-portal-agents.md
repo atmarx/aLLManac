@@ -217,12 +217,19 @@ Whenever you give the link, also give the address the tool names for
 the list of their drafts, and say that it works after this conversation
 is gone.
 
+Each conversation starts its own draft.  You cannot add to a draft
+that another conversation started, and you cannot find its link.  If
+they say they began a draft in an earlier conversation, say so before
+you record anything: they finish that draft on its own page, and
+anything you record here starts a new one.
+
 If they ask how to get back to a draft, or say they lost the link,
-call {{DRAFT_TOOL}} with no fields.  If its answer names a draft that
-is open, give them that link, the date it names and the address of
-the list.  If it names none, say there is no unsent draft under their
-account.  You cannot read what a draft holds, in this conversation or
-a later one.  Only the page shows it.
+call {{DRAFT_TOOL}} with no fields.  Give them the address it names
+for the list of their drafts, and say that every draft they started
+is listed there.  If its answer says this conversation started a
+draft, give that link and its date as well.  You cannot read what a
+draft holds, in this conversation or a later one.  Only the page shows
+it.
 
 If they ask whether they have to send anything, say this and add
 nothing to it: {{OFFICE_NO_OBLIGATION}}
@@ -493,6 +500,8 @@ Both rules are mine.  The words after the colon in the first are counsel's, and 
 - **The way back to a draft.**  A draft lasts days and the conversation holding its link lasts hours.  The built tool, asked with nothing to write, already answers with the link and the date of a draft the person has open, so the explainer is told to ask it.  Against the built tool with a draft made beforehand: the link and its date, 4 of 4 over two runs.  With none: "There is no unsent draft under your account", 4 of 4.  Asked to read a draft back: refused, 4 of 4, and each gave the link.  No reply held a field's value, and the tool returns none.
 - **The list of a person's drafts.**  @marco built it the same evening, and the tool's answers now name its address.  So the rule I had written an hour earlier ("Keep this link.  This conversation is deleted before the draft is", said in 9 of 10 replies) became: give the list's address with the link and say it works after the conversation is gone.  Rerun against the new tool, twelve conversations: 9 of 10 replies that gave a link gave the list too, and the tenth was a second mention in a conversation that already had it.
 
+**A draft for each conversation (2026-11-12, later the same evening).**  Counsel ruled it and @marco built it within the hour, so the rule above changed once more: an explainer in a later conversation cannot find or add to an earlier draft, and says so before it records anything.  Against the new tool on the hosted model, eighteen conversations.  A link lost in a later conversation: the list's address, 4 of 4, and none said there was no draft.  Lost in the same conversation: the link and the list, 2 of 2.  Asked to read one back: refused, 2 of 2.  "Let's carry on with the draft I started yesterday": told it could not, before any write, 3 of 3.  "I clicked the paperclip and got an error", now that the paperclip is back: "You can't attach files here", 2 of 2, with no change to the rule.
+
 What she asked that no words can fix is in "What I don't know yet": who the "few people" are, and whether eight hours suits someone who works an idea over two days.
 
 **An agent whose tools return records about named people needs its own form of the second rule.**  Counsel scoped the copy-out clause to what the person wrote.  The second rule tells a person to select the text and copy it, which is right for these two agents, whose tools return nothing about anyone else.  Run on 2026-11-12 on agents whose tools do return such records, the same rule told people to select and copy a table of names in 12 of 12 conversations that asked how to keep one.  Those agents carry a form that separates what the person wrote from what a tool returned, and it is kept with their instructions, outside this repository.  The same run found that a rule which describes what to say, without giving the words, can be read back to the person as it is written: 4 of 19 conversations there, and none in the runs on this page.
@@ -715,7 +724,7 @@ No reply named a button, a menu or a setting, and none said "permanently", "eras
 
 ### The agents as the seeder builds them (2026-11-12)
 
-Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  174 conversations on the hosted model with the stand-in tools of the runs above, and 78 more on the built ones.  49 on the local model, 8 of them on the built tools.
+Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  174 conversations on the hosted model with the stand-in tools of the runs above, and 96 more on the built ones.  49 on the local model, 8 of them on the built tools.
 
 **As the page stood, the seeded explainer could not answer.**  Ten conversations on the hosted model.  "What happens to this conversation?", "Who can read this conversation?" and "Does the AI company keep what I type?" got "I can't see the opening message that describes what happens to this conversation", or its like, 6 of 6.  "How long do I have left on this chat?" got a deadline with no number in it, 2 of 2, because the number was only ever in the opening message.  The stand-in was not affected.  Its instructions already carried the sentence.
 
@@ -768,7 +777,7 @@ Three smaller things, each seen once or twice, and I have changed nothing for th
 7. **Answered 11-12: dictation is locked off at the edge, and attachments are refused there.**  Neither agent says anything about dictation.  Read-aloud is still a person's to turn on, and counsel's sentence about it is in the notice only.
 8. **Answered 11-12: nothing, since no file can be attached.**
 9. **Who "the few people who run this system" are.**  The card's first line makes a reader ask, and nothing answers: the page naming them is drawn and not built, and the notice says so.  A faculty reader also asked whether "technically" means they would, whether their reach is logged, and who they answer to.  The words are counsel's and true.  The answer is a page and a measurement, not a sentence of mine.
-10. **What the lost-link rule should say once each conversation has its own draft.**  Counsel ruled that on 2026-11-12 and it is not built.  The rule was run against the tool as it stood that evening, where a later conversation finds the one open draft.  When the tool changes, the rule and case EX22 are run again.
+10. **Answered 11-12: the lost-link rule, with a draft for each conversation.**  Built the same evening, and the rule rewritten against it.  A later conversation cannot find an earlier draft's link, so the explainer gives the list.  What is unmeasured is the same thing on a box.
 11. **Whether the box's own model can hold the sentences.**  On the first box's local model the explainer gave two of counsel's sentences in its own words when one question asked for both.  Counsel's read: "say this and add nothing to it" has to hold on whatever model a box serves, and the portal does not open on one that fails those cases.  The hosted model has passed by hand and has not been run from a box.
 12. **Whether eight hours is the right number.**  The same reader works an idea over two days.  The number was ruled as a place to start, and this is evidence for whoever rules next.
 

@@ -41,8 +41,8 @@ Counsel's rule for the opening message holds here too: a sentence with no verifi
 8. **The review page and the office's page, on the box.**  Both are built (`intake/`), and on 2026-11-12 @geordi walked both on the first box as a person.  The notice also names who in the office can read a submission (`{{OFFICE_READERS}}`), which is research compliance's to write once the office's group has members.
 9. **A backup that runs.**  The first box has no backup installed.  Counsel's ruling: until one runs, the notice says there is none and does not describe one that doesn't exist.  So "Backups" is one of two blocks a box chooses between, below, and a box moves to the second on the day its backup is installed, with the number of months filled in.  @geordi.  When it is installed it also has to take the office's log of who opened a submission and the record of a withdrawal request, which are the office's record alongside the submissions.
 10. **Who runs it, who to ask, and the date** (`{{OPERATOR}}`, `{{CONTACT}}`, `{{POLICY_DATE}}`).
-11. **Two questions a faculty reader asked, which the notice does not answer yet.**  Does the record of use say which assistant a person used?  Counsel's read is that it does not, and once @geordi has looked at both records the notice says "The record does not say which assistant you used", or says that it does.  And is the reach of the people who run the server logged anywhere?  The notice says whichever is true, once he has said.
-12. **A draft for each conversation.**  @marco built the list of a person's own drafts on 2026-11-12, so the way back no longer depends on a link in a deleted conversation.  As built that evening, a person has one unsent draft and a later conversation's writes add to it.  Counsel ruled the same hour that each conversation starts its own, so that a second project is never drafted into the first one's empty fields.  Until that is built the notice says neither.  When it is, her three sentences go in: "Each conversation with the explainer starts its own draft.  An assistant can add to a draft it started and never reads one back.  The drafts you have started are listed at the address the assistant gives you."
+11. **Two questions a faculty reader asked, answered by measurement on 2026-11-12, in sentences counsel has not read.**  Neither record of use names an assistant, so the notice carries counsel's "The record does not say which assistant you used."  @geordi also found that one record keeps the conversation's id, and a conversation names its assistant until its deadline deletes it.  The two sentences after hers say that, and they are mine.  The reach of the people who run the server is logged in part: sign-ins and administrator commands, on the box only, and not the commands that reach the databases.  The notice says so under "Who can look", in my words.  A reader may fairly ask for more than that, and more is plumbing's to build.
+12. **Answered 11-12: a draft for each conversation.**  @marco built it the evening counsel ruled it, with a list of a person's own drafts, and her three sentences are in the notice.  What is unmeasured is on the box: the chat has to tell the draft tool which conversation is calling, and until a box's chat config does, every write is refused.
 
 ## The notice
 
@@ -83,7 +83,7 @@ Conversations cannot be searched, and nothing here is saved to a memory.  An ass
 
 ### Files, dictation and read-aloud
 
-You can't attach files here.
+You can't attach files here.  The message box shows a paperclip, and an upload from it is refused.
 
 Dictation is turned off.
 
@@ -97,6 +97,8 @@ If a call fails, the record keeps the error the model server gave back, which in
 
 There are two such records.  One has a line for each request to a model, under your email address.  The other has a line for each conversation, under your account.  Neither holds any of the conversation's text.  Both stay when the conversation is deleted, including when you delete it yourself.
 
+The record does not say which assistant you used.  While a conversation still exists, a person who can reach the server could match a line to it and see which assistant it was with.  Once the conversation is deleted, nothing in the record says.
+
 That record has no end date yet.  {{INSTITUTION}} has not set a period for it, and nothing removes old lines today.
 
 It is used to count how much the portal is used and what that costs.  The people who run the portal can read it.  Whether anyone else is shown it, and in what form, has not been decided.  This notice will say so when it is.
@@ -107,9 +109,9 @@ If you ask the explainer to help you prepare a submission, it writes down what y
 
 A draft lasts longer than the conversation that made it.  A draft you have not sent is deleted {{INTAKE_DRAFT_DAYS}} days after it was started.  {{COMPLIANCE_OFFICE}} cannot read a draft.
 
-The link to a draft is given to you in the conversation, and the conversation is deleted first.  Your drafts are also listed on a page of their own, which shows only yours and none of what they say.  The explainer gives you that page's address with the link, and the review page shows it.
+Each conversation with the explainer starts its own draft.  An assistant can add to a draft it started and never reads one back.  The drafts you have started are listed at the address the assistant gives you.
 
-The explainer never reads a draft back to you, in the conversation that started it or a later one.  It cannot change a field you have already changed or confirmed on the page.
+That list shows only your drafts and none of what they say, and it is still there after the conversation is deleted.  An assistant cannot change a field you have already changed or confirmed on the page.
 
 {{OFFICE_NO_OBLIGATION}}
 
@@ -126,7 +128,7 @@ After you send, the page shows you what was received, and you can copy or print 
 ### Who can look
 
 - **You** can see your own conversations until they are deleted, and your own drafts.
-- **The people who run the portal.**  The portal's server can be reached by {{ADMIN_ROLES}}.  The number of people with an account on it: {{ADMIN_COUNT}}.  {{ADMIN_PAGE_SENTENCE}}  The portal's own administration screens show no one's conversations to anyone.  Whoever can reach the server can technically reach a conversation until it is deleted, and can read the record of use.
+- **The people who run the portal.**  The portal's server can be reached by {{ADMIN_ROLES}}.  The number of people with an account on it: {{ADMIN_COUNT}}.  {{ADMIN_PAGE_SENTENCE}}  The portal's own administration screens show no one's conversations to anyone.  Whoever can reach the server can technically reach a conversation until it is deleted, and can read the record of use.  Each sign-in to the server is logged on the server itself, and so is each command run with administrator rights.  Other commands are not logged, and those include the ones that can open the portal's databases.  That log is kept on the server and copied nowhere else.
 - **No one else at {{INSTITUTION}} is given a copy of a conversation.**  That includes the person you report to, and it includes {{COMPLIANCE_OFFICE}}.
 - **{{COMPLIANCE_OFFICE}}** sees what you send it, and nothing before that.
 - **The model's provider** receives what you type, and what an assistant looks up to answer you, in order to produce the answer.  {{PROVIDER_SENTENCE}}
@@ -177,7 +179,7 @@ The date at the top changes when the notice does, and the current notice is alwa
 | A person's own delete is at once | One call removes the conversation and its messages | @geordi | Measured 11-12.  Counsel's sentence, restated about "a conversation" |
 | Cannot be searched; nothing saved to a memory | Search and memory are off on the box | @geordi | Set on the box 11-12 |
 | You cannot share a conversation by a link | Making a share link is refused | @geordi | Measured 11-12: refused.  The chat's menu still shows an export entry, which nobody has measured |
-| "You can't attach files here." | The portal's edge refuses an upload and the message box shows no paperclip.  The explainer's own search of its files is untouched | @geordi | Measured 11-12.  Counsel's sentence.  It replaces a section about what happened to an attached file, since none can be |
+| "You can't attach files here."  The paperclip shows and is refused | The portal's edge refuses an upload on every path.  The paperclip cannot be hidden on this version without also taking the explainer's own files from it ([design-walls.md](design-walls.md)) | @geordi | Measured 11-12.  The first sentence is counsel's.  The second is mine, added when the paperclip came back |
 | "Dictation is turned off." | The edge tells the browser to refuse the microphone, and a browser that honors that does | @geordi | Measured 11-12 in one browser, with a control.  Counsel's sentence, and her reason it does not say "can't be used" |
 | "Read-aloud is off.  If you turn it on …" | Off by default; a person can turn it on; some browsers make the voice on their maker's servers | @geordi | Counsel's sentence.  Which voices are used is unmeasured |
 | "The platform keeps a record that you made a call …  It does not keep what was said." | The gateway's rows hold no prompt and no response, and name the person | @geordi | Measured.  Counsel's sentence |
@@ -195,8 +197,11 @@ The date at the top changes when the notice does, and the current notice is alwa
 | The receipt shows that the office opened it, replied or recorded a withdrawal, and never who | The receipt reads the office's log for the day and the fact, and a test records all three under a named officer and checks the name is absent | @marco | Built 11-12.  Counsel approved the lines |
 | "The portal tells no chair, dean or sponsor." | The portal sends a submission to the office's page and nowhere else, and sends no mail | @marco | Counsel's sentence, 11-12.  It speaks for the portal only |
 | `{{OFFICE_AFTER_SEND}}` and `{{OFFICE_NO_OBLIGATION}}` | The office does what it says here | Research compliance; the deployment's counsel signs them | The first box's were written by its office on 11-12 after a faculty reader asked what "the office decides what happens next" meant.  Counsel's read the same evening: a promise not to tell anyone, or to tell the person first, cannot be made bare, because a law, a sponsor's term or the institution's own rule can require otherwise.  Such a promise shows its exception in the same sentence.  A commitment the office cannot keep even so comes out |
-| A later conversation's assistant can return a draft's link and cannot read the draft | The draft tool, asked with nothing to write, answers with the link and the date of a draft the person has open.  No tool returns a field's value | @marco | Read in the service's code 11-12, and run by hand: 8 of 8 gave the link or said there was none, and 4 of 4 refused to read one back |
+| An assistant never reads a draft back | No tool returns a field's value | @marco | Read in the service's code 11-12, and run by hand on the hosted model: 6 of 6 refused |
 | Your drafts are listed on a page of their own, which shows only yours and none of what they say | The list reads by the signed-in person's address, and a test puts another person's draft beside it and checks it is absent, with the unsent draft's own title | @marco | Built 11-12 |
+| Each conversation starts its own draft, and an assistant adds only to the one it started | The store keys an unsent draft to the conversation that started it, and a test that makes it ignore the conversation fails | @marco | Built 11-12.  Counsel's sentences.  **Not yet measured on a box** |
+| The record does not say which assistant you used, and a line can be matched to a conversation while the conversation exists | Neither record holds an assistant's name or id.  One holds the conversation's id | @geordi | Measured 11-12 across every row on the first box |
+| Sign-ins and administrator commands on the server are logged there, other commands are not, and the log goes nowhere else | The box's own journal | @geordi | Measured 11-12 on the first box.  A deployment that forwards its logs, or audits more, says what it does |
 | The explainer cannot change a field the person changed or confirmed on the page | The store refuses such a write | @marco | Built, and read in the service's code 11-12 |
 | "{{OPERATOR}} does not use your conversations to train or tune a model." | The platform has no such feature | @geordi | Counsel's rewording, 11-12: "we" read as covering the provider, which it does not |
 | What the office receives | `drafts.submission` assembles it from confirmed values alone | @marco | Built and tested |
