@@ -28,6 +28,7 @@ SLOTS = {
     "REGULATED_SUBJECT": "research with dangerous agents",
     "LIBRARY": "the library", "LIBRARY_CONTACT": "library@example.edu",
     "CHAT_RETENTION_SENTENCE": "This conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it starts.",
+    "CHAT_RETENTION_CARD": "This conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it starts.",
     "CHAT_RETENTION_PERIOD": 8,
     "ADMIN_SENTENCE": "The few people who run this system can technically reach this conversation.",
     "USE_RECORD_SENTENCE": "The platform keeps a record that you made a call.",

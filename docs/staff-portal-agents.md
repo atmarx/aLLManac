@@ -294,7 +294,7 @@ review a set of fields on a separate page and submit them yourself.
 
 {{PROVIDER_SENTENCE}}
 
-{{CHAT_RETENTION_SENTENCE}}
+{{CHAT_RETENTION_CARD}}
 ```
 
 **Four things in three paragraphs, because that is what the card holds.**  @geordi measured the seven-paragraph message on the portal's box on 2026-11-12, signed in as a person.  The landing view puts the text above the message box in a narrow centred column and clips what does not fit, with no scroll.  On every desktop size the last two paragraphs were cut off.  On a 1280 by 720 laptop the first went too, and the first is the one the faculty position puts first.  Research compliance's rule for the card followed the same day: on the smallest desktop measured, nothing a person needs before typing is clipped, and the order is who can reach it, no record at the office unless you submit, the provider's caution, then the deadline ([staff-portal.md](staff-portal.md), the fifteenth round).  So the card holds those four things and no more.  The first two share a paragraph, which saves the blank line between them: thirteen lines in all with the first box's names in them.
@@ -390,7 +390,7 @@ I have no search and no library access, so I can't find papers or
 check that one exists.  I can work with text you paste in: sort it,
 group it, summarize it, and show where sources disagree.
 
-{{CHAT_RETENTION_SENTENCE}}
+{{CHAT_RETENTION_CARD}}
 ```
 
 | Sentence | True when | Confirms |
@@ -413,6 +413,7 @@ group it, summarize it, and show where sources disagree.
 | `{{USE_RECORD_SENTENCE}}` | What an agent says when asked whether there is any record that the person was here.  The first two sentences are the ones counsel wrote for the notice.  The third, "That record has no end date yet.", is mine, and she approved it on 2026-11-12.  It is replaced by the period when one is ruled and the pruning is built.  The block is under [the sentences a box chooses between](#the-sentences-a-box-chooses-between) | @geordi for the two records; counsel for the words; @xram for the period |
 | `{{PROVIDER_SENTENCE}}` | One of counsel's two forms, above.  The unverified one is a block under [the sentences a box chooses between](#the-sentences-a-box-chooses-between) | Whoever holds the agreement; counsel |
 | `{{CHAT_RETENTION_SENTENCE}}`, `{{CHAT_RETENTION_PERIOD}}`, `{{BACKUP_DAYS}}` | What happens to the conversation.  Ruled on 2026-11-12 for the portal: the deadline form, at 8 hours, with the chats left out of the backup, so `{{CHAT_RETENTION_PERIOD}}` is `8` there and no backup days are stated.  The forms are below, and two of them are blocks under [the sentences a box chooses between](#the-sentences-a-box-chooses-between) | @geordi measured; @xram ruled; counsel's words |
+| `{{CHAT_RETENTION_CARD}}` | The opening message's paragraph about the conversation: the sentence without "Until then it is listed in your history", which the card has no room for.  Two blocks under [the sentences a box chooses between](#the-sentences-a-box-chooses-between), numbered as the sentence's are | The box's own list; counsel reads the card |
 | `{{CHAT_RETENTION_RULES}}` | The rules an agent needs for the questions the sentence does not answer.  Empty under the not-measured form.  [The rules that go with the sentence](#the-rules-that-go-with-the-sentence) | The same ruling picks them |
 | `{{OFFICE_AFTER_SEND}}` | What the office does once it receives a submission, as its own commitments: whether it replies, whom it tells and whom it does not, whether sending puts anything on hold.  The explainer says it when asked, and the notice and the review page say it before a person sends.  It follows two sentences that are true of the platform anywhere ("goes to the office's page and to no one else", "the portal tells no chair, dean or sponsor"), so it does not repeat them.  Counsel's read on 2026-11-12: a promise not to tell someone, or to tell the person first, shows its exception in the same sentence ("unless a law, a sponsor's term or the institution's own rule requires it"), because a bare one is the sentence a person relies on at the worst moment and finds false.  A commitment the office cannot keep even so is left out.  It cannot be empty: counsel's read is that this answer decides whether a person sends, so a box does not seed without it | Research compliance; the deployment's counsel reads it |
 | `{{OFFICE_NO_OBLIGATION}}` | Whether a person has to send anything, in the office's words.  For the first box: "You don't have to send anything.  This is one way of asking the office a question."  An institution whose rule does oblige a person at some stage says that here instead | Research compliance |
@@ -531,6 +532,28 @@ something you wrote here, copy it out before then.
 We haven't yet measured how long this conversation stays on the
 server.  Until we have, treat it as kept.
 ```
+
+#### What the card says about the conversation
+
+`{{CHAT_RETENTION_CARD}}`.  The opening message's last paragraph.  It is the sentence above with one of its four parts left off, and a box takes the block with the same number as the one it took there.
+
+**Block 1: a deadline on every chat.**
+
+```text
+This conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it
+starts, even if you are still using it, and it is never copied into a
+backup.  If you want to keep something you wrote here, copy it out
+before then.
+```
+
+**Block 2: not measured.**
+
+```text
+We haven't yet measured how long this conversation stays on the
+server.  Until we have, treat it as kept.
+```
+
+What is left off is "Until then it is listed in your history."  On 2026-11-12 counsel's longer provider sentence made the card one line too tall at 1280×720, by @geordi's fourth look, and research compliance picked the line to go: it changes nothing a person types and nothing they lose, and they can see their own history.  The agents still say the whole sentence when asked, and the notice says it.  Counsel's joined sentence is hers, so she reads the card without it.
 
 #### Who can read the conversation
 

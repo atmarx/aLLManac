@@ -36,6 +36,10 @@ page_slots:
     page: docs/staff-portal-agents.md
     section: [The sentences a box chooses between, What happens to the conversation]
     fences: [1]
+  CHAT_RETENTION_CARD:              # the opening message's form of it; the same number as the sentence
+    page: docs/staff-portal-agents.md
+    section: [The sentences a box chooses between, What the card says about the conversation]
+    fences: [1]
   ADMIN_SENTENCE:                   # 1: without the roles, for the crew only; 2 once the notice lists them
     page: docs/staff-portal-agents.md
     section: [The sentences a box chooses between, Who can read the conversation]
