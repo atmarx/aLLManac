@@ -16,11 +16,11 @@ tethered_to:
 
 # Which guide has it?
 
-**Status: proposed, 2026-10-02.**  Pedagogy's spec; the service is registrar-family code, so @marco is author-of-record for the build and @geordi for the deploy.  Nothing here exists yet.
+**Status: proposed, 2026-10-02.**  Pedagogy's spec; the service is the provisioner's code (`registrar/`), so @marco is author-of-record for the build and @geordi for the deploy.  Nothing here exists yet.
 
 Asked about rate limits on 2026-10-02, the Instructor Guide said "Rate limits are covered by the Usage Guide" and sent the person there.  It had no way to know.  It had searched its own files, found nothing, and picked the sibling whose line in the guide directory sounded closest — "what the numbers mean — tokens, context, cost."
 
-The Usage Guide had no page that mentioned rate limits.  The only answer anywhere was one line in the registrar spec — "per-message rate limits (budgets are the governor)" — and that page sits on the Operator, Platform and Security shelves.  Those same shelves also say "rate limit" a dozen times about TLS certificates and LibreChat's upload limit.  So the guess went to a guide with nothing, and a word count would have sent a professor to a page about ACME.
+The Usage Guide had no page that mentioned rate limits.  The only answer anywhere was one line in the provisioner's spec (`registrar-spec.md`) — "per-message rate limits (budgets are the governor)" — and that page sits on the Operator, Platform and Security shelves.  Those same shelves also say "rate limit" a dozen times about TLS certificates and LibreChat's upload limit.  So the guess went to a guide with nothing, and a word count would have sent a professor to a page about ACME.
 
 The gap is closed now.  [When it breaks](../apex/building-with-code/when-it-breaks.md) and [Reading your own numbers](../apex/understanding-your-usage/reading-your-numbers.md) both say there are no per-message rate limits, and the Instructor Guide carries both pages, so it answers that question itself.  The pattern behind it hasn't changed: a guide that comes up empty still picks a sibling by its description.
 
