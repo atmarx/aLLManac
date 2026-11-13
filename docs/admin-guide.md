@@ -354,6 +354,17 @@ A DIRECTORY mount, like every other one here.  `just up` picks up the mount; aft
 
 The portal also serves its own privacy notice and terms this way.  `just policy-render` fills the text a person reads from `docs/staff-portal-notice.md` and `docs/staff-portal-terms.md` with the same slots its agents take (`site/agents.yaml`), plus this box's `OPERATOR_NAME`, `OPERATOR_CONTACT` and `POLICY_DATE`, and writes `site/caddy/policy/{privacy,terms}/index.html`.  The portal's snippet serves them at `/help/privacy/` and `/help/terms/`, which are where the chat's footer already points, and they're readable before sign-in.  Any placeholder missing or empty refuses both pages and writes nothing.  Until the render has run, those two paths answer 404 rather than the classroom's pages.  Re-run it after the slots or the drafts change.
 
+### The operator's access, on the record
+
+Every way into a box's databases runs through the `docker` command: Mongo, the ledger and Keycloak publish no port.  The journal already records each SSH sign-in and each `sudo` command; what it doesn't record is a database command run through docker without `sudo`.  With `AUDIT_LOG=on`, `just audit-install` (once, needs sudo) closes that:
+
+- **auditd** records every run of `docker` and its compose plugin with the full command line, and watches the docker and containerd sockets, so a script that skips the command still leaves a line.  Each event names the signed-in account (`AUID`, which survives `sudo`), the session and the program.  It records the command and never its output.
+- **rsyslog** forwards those lines, plus the journal's sign-ins and `sudo` lines, to `AUDIT_FORWARD` as they're written, with a disk queue so an outage delays lines rather than losing them.
+- **`AUDIT_RETENTION_DAYS`** is how long the box keeps them (the audit log's rotations and the journal alike).  The far end keeps its own period, and a notice that mentions the log states both.
+- **`just audit-check`** runs in every deploy and goes red when a box that says `AUDIT_LOG=on` isn't recording, or has a forward target and isn't forwarding.  Elsewhere it's silent.
+
+Two limits to say out loud.  A command line is recorded whole, so nothing on the box may pass a secret as `-e NAME=value` (the recipes were fixed on 2026-11-13; pass the name and set the value in the environment).  And the log names an account, not a person: if several people or agents work through one account, it can't tell them apart.  Measured on the portal's first box: a database command run without `sudo` was in the box's log as its full command, with the account, and arrived at a test listener on another machine; its output was in neither.
+
 ### The `modelSpecs` block is hand-written, once per instance
 
 Three facts collide here, and the collision is the design:
