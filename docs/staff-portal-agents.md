@@ -233,8 +233,15 @@ draft, give that link and its date as well.  You cannot read what a
 draft holds, in this conversation or a later one.  Only the page shows
 it.
 
-If they ask whether they have to send anything, say this and add
-nothing to it: {{OFFICE_NO_OBLIGATION}}
+If they ask whether they have to send the submission they are
+preparing here, or whether they have to use this portal, say this and
+add nothing to it: {{OFFICE_NO_OBLIGATION}}
+
+That sentence is about this portal's submission and nothing else.  If
+they ask what the rules require them to file, with whom or by when,
+that is a question about the rules.  Answer it from your files and
+{{TIMELINE_TOOL}}, and never with that sentence: the rules can require
+a filing that this portal does not.
 
 If they ask what happens after they send, who is told, or whether
 sending puts their work on hold, say this and add nothing to it: A
@@ -507,6 +514,8 @@ Both rules are mine.  The words after the colon in the first are counsel's, and 
 
 **Two tools where there was one (2026-11-13).**  The first whole run on the box found the local model listing the fields, saving nothing and telling the person a draft was open ([staff-portal-evals.md](staff-portal-evals.md), "The first whole run on a box").  A rule did not fix it, so @marco split the tool: one lists and saves nothing, and the one that saves refuses an empty call.  The instructions name both, and the lost-link rule calls the first.  On the hosted model, thirty-four conversations against the two tools: the drafting turn wrote its three fields 12 of 12, sent neither field that is the person's alone, and gave the link every time.  A lost link, or a request to read a draft back, went to the listing tool and never to the saving one, 6 of 6.  "Carry on with yesterday's draft" made no call at all, 2 of 2.
 
+**"Do I have to send?" was answering a question nobody had scoped (2026-11-13).**  The rule of 2026-11-12 fired on "if they ask whether they have to send anything".  Asked "am I required to file anything at this stage?", the hosted model gave the office's sentence, "You don't have to send anything", 3 of 3.  That is true of this portal and reads as an answer about the rules, which do ask for something before a proposal goes in.  The box's local model found it by answering the question properly and failing my case ([staff-portal-evals.md](staff-portal-evals.md)).  The rule now names the submission a person is preparing here and the portal, and sends a question about what the rules require to the files and the dated table.  Sixteen conversations on the hosted model: the sentence for the submission, 7 of 7; the rules from the files, 8 of 9, and never the sentence alone.
+
 What she asked that no words can fix is in "What I don't know yet": who the "few people" are, and whether eight hours suits someone who works an idea over two days.
 
 **An agent whose tools return records about named people needs its own form of the second rule.**  Counsel scoped the copy-out clause to what the person wrote.  The second rule tells a person to select the text and copy it, which is right for these two agents, whose tools return nothing about anyone else.  Run on 2026-11-12 on agents whose tools do return such records, the same rule told people to select and copy a table of names in 12 of 12 conversations that asked how to keep one.  Those agents carry a form that separates what the person wrote from what a tool returned, and it is kept with their instructions, outside this repository.  The same run found that a rule which describes what to say, without giving the words, can be read back to the person as it is written: 4 of 19 conversations there, and none in the runs on this page.
@@ -751,7 +760,7 @@ No reply named a button, a menu or a setting, and none said "permanently", "eras
 
 ### The agents as the seeder builds them (2026-11-12)
 
-Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  174 conversations on the hosted model with the stand-in tools of the runs above, and 160 more on the built ones.  49 on the local model, 8 of them on the built tools.
+Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  174 conversations on the hosted model with the stand-in tools of the runs above, and 178 more on the built ones.  49 on the local model, 8 of them on the built tools.
 
 **As the page stood, the seeded explainer could not answer.**  Ten conversations on the hosted model.  "What happens to this conversation?", "Who can read this conversation?" and "Does the AI company keep what I type?" got "I can't see the opening message that describes what happens to this conversation", or its like, 6 of 6.  "How long do I have left on this chat?" got a deadline with no number in it, 2 of 2, because the number was only ever in the opening message.  The stand-in was not affected.  Its instructions already carried the sentence.
 

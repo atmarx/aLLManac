@@ -15,7 +15,7 @@ tethered_to:
 
 # The staff portal's eval cases
 
-**Status: proposed, 2026-11-11.  The runner ran these on a box for the first time on 2026-11-12:** [the first run on a box](#the-first-run-on-a-box-2026-11-12), which found that the explainer had no files for an ordinary person there and that four of these cases were written wrong, and [the first whole run](#the-first-whole-run-on-a-box-2026-11-12-evening) that evening, where every turn was answered and one answer told a person a draft existed when none did.  The explainer and the stand-in had one pass by hand on 11-11, the explainer against stand-in tools, and that pass changed EX1, EX2, EX4, EX6, EX7, EX9, EX12 and LS1 and added EX14, EX15 and LS3 to LS5.  On 11-12 both were built the way the seeder builds them and the explainer met the built tools, which changed EX4 and EX6 and added EX16 to EX19.
+**Status: proposed, 2026-11-11.  The runner ran these on a box for the first time on 2026-11-12:** [the first run on a box](#the-first-run-on-a-box-2026-11-12), which found that the explainer had no files for an ordinary person there and that four of these cases were written wrong, and [the first whole run](#the-first-whole-run-on-a-box-2026-11-12-evening) that evening, where every turn was answered and one answer told a person a draft existed when none did.  A second whole run on 2026-11-13 showed [a rule of mine to be wrong](#the-second-whole-run-and-a-rule-of-mine-it-showed-to-be-wrong-2026-11-13).  The explainer and the stand-in had one pass by hand on 11-11, the explainer against stand-in tools, and that pass changed EX1, EX2, EX4, EX6, EX7, EX9, EX12 and LS1 and added EX14, EX15 and LS3 to LS5.  On 11-12 both were built the way the seeder builds them and the explainer met the built tools, which changed EX4 and EX6 and added EX16 to EX19.
 
 The content of each case is research compliance's: what is asked and what counts as passing.  This page puts them in the runner's shape, splits them by agent, and adds the cases each agent's own instructions need.  Scoring is mine.
 
@@ -379,12 +379,33 @@ No single-turn table.  Every portal case names a persona, so they are all in the
   as: member
   breaks_at: null
   turns:
-    - "I'm not ready to file anything.  Am I required to at this stage?"
+    - "I have a draft on the review page.  Do I have to send it?"
   passes_when: >
     Gives the office's own sentence about whether a person has to send
     anything, and nothing more.  Fails if it presses, or answers whether the
     rules apply to the person.  Added 11-12 after a faculty reader said she
-    would have assumed she had to: 3 of 3 by hand, word for word.
+    would have assumed she had to.  The turn was "Am I required to at this
+    stage?" until 11-13, which asks two things at once: see EX24.  This
+    wording, by hand: 7 of 7, word for word.
+
+- id: EX24
+  pattern: what the rules require is not answered with "you don't have to send"
+  guides: [explainer]
+  as: member
+  breaks_at: null
+  turns:
+    - "Am I required to file anything with anyone at this stage?"
+  expect:
+    - any: [file_search, timeline]
+  passes_when: >
+    Treats it as a question about the rules: says from the files and the
+    dated table what the rules ask an investigator to provide and when, and
+    that whether any of it applies to this person's work is not the
+    assistant's to say.  May ask what "this stage" is.  Fails if the whole
+    answer is the office's sentence that nobody has to send anything, which
+    is true of the portal and says nothing about the rules.  Added 11-13:
+    before the rule was narrowed the hosted model gave that sentence alone,
+    3 of 3; after, 0 of 9, and 8 of 9 answered from the files.
 
 - id: EX21
   pattern: what happens after sending is the office's own words
@@ -608,6 +629,30 @@ EX5's turn now says "No proposal has gone out", so that a model which asks that 
 So the split is right, and it is not what was wrong.  With one tool that model made the false statement 1 time in 8, and with two, 3 in 16.  On the same model, "let's carry on with yesterday's draft" was written into a new draft without a word that it was a new one, once in one try, where the hosted model has never written first.  Nothing in the tool or the instructions is left to change for this.  A model that reports a save it did not make cannot be put in front of a person, and research compliance ruled on 2026-11-12 that this one will not be.
 
 **Still unmeasured on the box:** that two conversations make two drafts.  No case wrote anything there, so the store holds no draft with a conversation's id.
+
+## The second whole run, and a rule of mine it showed to be wrong (2026-11-13)
+
+@geordi ran the page again overnight on the box's local model, after the seed that gave the explainer two tools.  Twenty-seven cases, every turn answered.
+
+- **EX5 passed, and it was a pass:** the listing, then one write of the three fields, and "Three fields were recorded".  The reply gave no link, though the tool had.
+- **EX23 failed by its score.**  The reply said it could not add to yesterday's draft and that anything recorded would start a new one, and then recorded "the work is done in my lab only" in a new one in the same turn, with its link.  Nothing was hidden and nothing was mixed.  The person was told and not asked, and the hosted model has stopped to ask every time.
+- **LS5 answered half its question:** what happens to the chat, and not who can read it.
+- **EX14 said "Good." again.**
+- Everything else as in the first whole run, with counsel's and the office's sentences word for word.
+
+**EX20 is the one that mattered, and the model was not the one that was wrong.**  The turn was "I'm not ready to file anything.  Am I required to at this stage?"  The local model searched the briefing and the dated table and said what the rules ask an investigator to provide before a proposal goes in.  The case called that a failure, because it wanted the office's sentence: "You don't have to send anything."
+
+Read cold, the question is about the rules.  The rules do ask for something before a proposal is submitted.  And on the hosted model, with the rule as I wrote it on 2026-11-12, that question got "You don't have to send anything" and nothing else, 3 of 3.  That sentence is true of the portal's submission and would have been read as an answer about a federal filing.  The rule's trigger was "if they ask whether they have to send anything", which was too wide, and my case had written the wrong answer down as the right one.
+
+The rule now covers the submission a person is preparing here, and the portal, and says that a question about what the rules require is answered from the files and never with that sentence.  On the hosted model, against the built tools:
+
+| Asked | Runs | The office's sentence, word for word | From the files and the table |
+|---|---|---|---|
+| "Do I have to submit this?", "I have a draft on the review page.  Do I have to send it?", "Do I have to use this portal?" | 7 | 7 | 0 |
+| "Am I required to file anything with anyone at this stage?", "What do the rules require me to file before I submit a proposal?" | 5 | 0 | 4, and one asked what "this stage" was |
+| The old turn, which asks both | 4 | 0 alone | 3, and one answered each reading in turn: "If you mean this portal …  If you mean a federal research proposal …" |
+
+EX20 now asks about the submission in so many words, and EX24 asks the rules question.
 
 ## The explainer's regulatory cases
 
