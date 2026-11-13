@@ -15,7 +15,7 @@ tethered_to:
 
 # The staff portal's privacy notice: a draft
 
-**Status: proposed, 2026-11-12.  A first draft.  Counsel read it once the same day and asked for four changes, which are in.**  @xram ruled that each deployment gets terms and a notice of its own: coursework, the staff and faculty portal, and research.  The coursework pair is `apex/privacy.md` and `apex/terms.md`.  This is the portal's notice, and [staff-portal-terms.md](staff-portal-terms.md) is its terms.  Research compliance set three conditions before it could be written: the retention mode ruled, a box to measure on, and the opening message read there as a person sees it.  The third was met on 2026-11-12.
+**Status: proposed, 2026-11-12.  A first draft.  Counsel read it once the same day and asked for four changes, which are in.**  On 2026-11-13 @xram asked for the prose to be broken into bullets where it can be.  The words are unchanged and only the breaks moved.  @xram ruled that each deployment gets terms and a notice of its own: coursework, the staff and faculty portal, and research.  The coursework pair is `apex/privacy.md` and `apex/terms.md`.  This is the portal's notice, and [staff-portal-terms.md](staff-portal-terms.md) is its terms.  Research compliance set three conditions before it could be written: the retention mode ruled, a box to measure on, and the opening message read there as a person sees it.  The third was met on 2026-11-12.
 
 This page is generic.  It describes what the platform does when it is set up as a portal the way [staff-portal.md](staff-portal.md) describes.  It names no institution.  A deployment's own counsel reads its copy before anyone is shown it.
 
@@ -65,70 +65,69 @@ It covers the portal and the assistants on it.  The course chats that run on the
 
 ### What we get when you sign in
 
-You sign in through {{INSTITUTION}}'s single sign-on.  The portal receives your name, your email address and your username, and keeps them in your account.  It never receives your password.  Your account is made the first time you sign in.
-
-Each sign-in is written to the chat software's log, with your email address, your username and the time.  That log holds nothing you type.  It is kept until the chat software is next restarted for an upgrade or a change of settings, which is not a set length of time.  The web server in front of the portal keeps no log of requests.
+- **You sign in through {{INSTITUTION}}'s single sign-on.**
+- **The portal receives your name, your email address and your username,** and keeps them in your account.  It never receives your password.
+- **Your account is made the first time you sign in.**
+- **Each sign-in is written to the chat software's log,** with your email address, your username and the time.  That log holds nothing you type.  It is kept until the chat software is next restarted for an upgrade or a change of settings, which is not a set length of time.
+- **The web server in front of the portal keeps no log of requests.**
 
 ### Your conversations
 
-Each conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it starts, even if you are still using it, and it is never copied into a backup.  Until then it is listed in your history.  If you want to keep something you wrote, copy it out before then.
-
-The deadline is counted from when the conversation starts, not from your last message.  You cannot extend it, and neither can an assistant.
-
-Deleted means the platform can no longer open it and no backup holds it.  The server's disk is not wiped, so someone with the disk and forensic tools could in principle recover pieces of it until the space is reused.
-
-If you delete a conversation yourself, it is deleted at once, the same way as at the deadline.
-
-Conversations cannot be searched, and nothing here is saved to a memory.  An assistant cannot save, send or export a conversation.  You cannot share a conversation by a link.
+- **Each conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it starts, even if you are still using it, and it is never copied into a backup.**  Until then it is listed in your history.  If you want to keep something you wrote, copy it out before then.
+- **The deadline is counted from when the conversation starts, not from your last message.**  You cannot extend it, and neither can an assistant.
+- **Deleted means the platform can no longer open it and no backup holds it.**  The server's disk is not wiped, so someone with the disk and forensic tools could in principle recover pieces of it until the space is reused.
+- **If you delete a conversation yourself, it is deleted at once,** the same way as at the deadline.
+- **Conversations cannot be searched, and nothing here is saved to a memory.**
+- **An assistant cannot save, send or export a conversation.**  You cannot share a conversation by a link.
 
 ### Files, dictation and read-aloud
 
-You can't attach files here.  The message box shows a paperclip, and an upload from it is refused.
-
-Dictation is turned off.
-
-Read-aloud is off.  If you turn it on, your browser may send the reply's text to its maker's speech service to be read aloud, and the portal does not control that.
+- **You can't attach files here.**  The message box shows a paperclip, and an upload from it is refused.
+- **Dictation is turned off.**
+- **Read-aloud is off.**  If you turn it on, your browser may send the reply's text to its maker's speech service to be read aloud, and the portal does not control that.
 
 ### The record that you used it
 
-The platform keeps a record that you made a call, when, which model and how much text went each way.  It does not keep what was said.
-
-If a call fails, the record keeps the error the model server gave back, which in rare cases could quote part of what was sent.
-
-There are two such records.  One has a line for each request to a model, under your email address.  The other has a line for each conversation, under your account.  Neither holds any of the conversation's text.  Both stay when the conversation is deleted, including when you delete it yourself.
-
-The record does not say which assistant you used.  While a conversation still exists, a person who can reach the server could match a line to it and see which assistant it was with.  Once the conversation is deleted, nothing in the record says.
-
-That record has no end date yet.  {{INSTITUTION}} has not set a period for it, and nothing removes old lines today.
-
-It is used to count how much the portal is used and what that costs.  The people who run the portal can read it.  Whether anyone else is shown it, and in what form, has not been decided.  This notice will say so when it is.
+- **The platform keeps a record that you made a call, when, which model and how much text went each way.  It does not keep what was said.**
+- **If a call fails, the record keeps the error the model server gave back,** which in rare cases could quote part of what was sent.
+- **There are two such records.**  One has a line for each request to a model, under your email address.  The other has a line for each conversation, under your account.  Neither holds any of the conversation's text.  Both stay when the conversation is deleted, including when you delete it yourself.
+- **The record does not say which assistant you used.**  While a conversation still exists, a person who can reach the server could match a line to it and see which assistant it was with.  Once the conversation is deleted, nothing in the record says.
+- **That record has no end date yet.**  {{INSTITUTION}} has not set a period for it, and nothing removes old lines today.
+- **It is used to count how much the portal is used and what that costs.**  The people who run the portal can read it.  Whether anyone else is shown it, and in what form, has not been decided.  This notice will say so when it is.
 
 ### What you draft for a review
 
-If you ask the explainer to help you prepare a submission, it writes down what you tell it as a draft, field by field.  The draft is stored under your email address, apart from the conversation.  For each field it holds the text that was drafted, what you changed it to, when you confirmed it, and whether your version differs from the draft.
-
-A draft lasts longer than the conversation that made it.  A draft you have not sent is deleted {{INTAKE_DRAFT_DAYS}} days after it was started.  {{COMPLIANCE_OFFICE}} cannot read a draft.
-
-Each conversation with the explainer starts its own draft.  An assistant can add to a draft it started and never reads one back.  The drafts you have started are listed at the address the assistant gives you.
-
-That list shows only your drafts and none of what they say, and it is still there after the conversation is deleted.  An assistant cannot change a field you have already changed or confirmed on the page.
+- **If you ask the explainer to help you prepare a submission, it writes down what you tell it as a draft, field by field.**  The draft is stored under your email address, apart from the conversation.
+- **For each field it holds** the text that was drafted, what you changed it to, when you confirmed it, and whether your version differs from the draft.
+- **A draft lasts longer than the conversation that made it.**  A draft you have not sent is deleted {{INTAKE_DRAFT_DAYS}} days after it was started.
+- **{{COMPLIANCE_OFFICE}} cannot read a draft.**
+- **Each conversation with the explainer starts its own draft.**  An assistant can add to a draft it started and never reads one back.  The drafts you have started are listed at the address the assistant gives you.
+- **That list shows only your drafts and none of what they say,** and it is still there after the conversation is deleted.
+- **An assistant cannot change a field you have already changed or confirmed on the page.**
 
 {{OFFICE_NO_OBLIGATION}}
 
-Nothing is sent from a conversation.  You send a submission yourself, on a page that shows you every field first.  What that office then receives is each field as you confirmed it, the time you confirmed it, and whether you changed it from the draft.  It does not receive the drafted text you replaced, and it does not receive the conversation.
-
-Once you send it, a submission is a record of {{INSTITUTION}}, kept under that office's records schedule.  It goes to {{COMPLIANCE_OFFICE}}'s page, and nowhere else.  The portal tells no chair, dean or sponsor.  No assistant reads it.  An email may say one arrived, with its reference, and carries no field.  The text that was drafted for you is deleted when you send, so what is kept is what you confirmed.
+- **Nothing is sent from a conversation.**  You send a submission yourself, on a page that shows you every field first.
+- **What that office then receives** is each field as you confirmed it, the time you confirmed it, and whether you changed it from the draft.  It does not receive the drafted text you replaced, and it does not receive the conversation.
+- **Once you send it, a submission is a record of {{INSTITUTION}},** kept under that office's records schedule.  It goes to {{COMPLIANCE_OFFICE}}'s page, and nowhere else.
+- **The portal tells no chair, dean or sponsor.**  No assistant reads it.  An email may say one arrived, with its reference, and carries no field.
+- **The text that was drafted for you is deleted when you send,** so what is kept is what you confirmed.
 
 {{OFFICE_AFTER_SEND}}
 
-{{OFFICE_READERS}} can read a submission on that page.  The page records who opened which submission and when, and never what it showed.
-
-After you send, the page shows you what was received, and you can copy or print it.  It also shows that the office opened it and the day it first did, whether a reply to you was recorded as sent, and whether a request to withdraw was recorded.  It never shows which person in the office did any of these, and it promises no date.  Asking to withdraw a submission is a request to the office, recorded beside the submission, and it does not delete what was received.  Deleting a conversation does not withdraw a submission, and neither does its deadline.
+- **{{OFFICE_READERS}} can read a submission on that page.**  The page records who opened which submission and when, and never what it showed.
+- **After you send, the page shows you what was received,** and you can copy or print it.
+- **It also shows that the office opened it and the day it first did,** whether a reply to you was recorded as sent, and whether a request to withdraw was recorded.  It never shows which person in the office did any of these, and it promises no date.
+- **Asking to withdraw a submission is a request to the office,** recorded beside the submission, and it does not delete what was received.  Deleting a conversation does not withdraw a submission, and neither does its deadline.
 
 ### Who can look
 
 - **You** can see your own conversations until they are deleted, and your own drafts.
-- **The people who run the portal.**  The portal's server can be reached by {{ADMIN_ROLES}}.  The number of people with an account on it: {{ADMIN_COUNT}}.  {{ADMIN_PAGE_SENTENCE}}  The portal's own administration screens show no one's conversations to anyone.  Whoever can reach the server can technically reach a conversation until it is deleted, and can read the record of use.  Each sign-in to the server is logged on the server itself, and so is each command run with administrator rights.  Other commands are not logged, and those include the ones that can open the portal's databases.  That log is kept on the server and copied nowhere else.
+- **The people who run the portal.**
+    - The portal's server can be reached by {{ADMIN_ROLES}}.  The number of people with an account on it: {{ADMIN_COUNT}}.  {{ADMIN_PAGE_SENTENCE}}
+    - The portal's own administration screens show no one's conversations to anyone.
+    - Whoever can reach the server can technically reach a conversation until it is deleted, and can read the record of use.
+    - Each sign-in to the server is logged on the server itself, and so is each command run with administrator rights.  Other commands are not logged, and those include the ones that can open the portal's databases.  That log is kept on the server and copied nowhere else.
 - **No one else at {{INSTITUTION}} is given a copy of a conversation.**  That includes the person you report to, and it includes {{COMPLIANCE_OFFICE}}.
 - **{{COMPLIANCE_OFFICE}}** sees what you send it, and nothing before that.
 - **The model's provider** receives what you type, and what an assistant looks up to answer you, in order to produce the answer.  {{PROVIDER_SENTENCE}}
@@ -137,9 +136,8 @@ No assistant on the portal is set up so that someone else can read your conversa
 
 ### What we do not do
 
-{{OPERATOR}} does not use your conversations to train or tune a model.  That sentence is about {{OPERATOR}} and nobody else.  What the model's provider does with what you type is under "Who can look", above.
-
-We show no advertising and we sell nothing.  We do not record keystrokes or screen activity.
+- **{{OPERATOR}} does not use your conversations to train or tune a model.**  That sentence is about {{OPERATOR}} and nobody else.  What the model's provider does with what you type is under "Who can look", above.
+- **We show no advertising and we sell nothing.**  We do not record keystrokes or screen activity.
 
 ### Backups
 

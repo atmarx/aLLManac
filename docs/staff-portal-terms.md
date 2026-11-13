@@ -14,7 +14,7 @@ tethered_to:
 
 # The staff portal's terms of use: a draft
 
-**Status: proposed, 2026-11-12.  A first draft.  Counsel read it once the same day and asked for one change, which is in.**  It is the companion of [staff-portal-notice.md](staff-portal-notice.md), which says why the portal has a pair of its own and what had to be true before it was written.
+**Status: proposed, 2026-11-12.  A first draft.  Counsel read it once the same day and asked for one change, which is in.**  On 2026-11-13 @xram asked for the prose to be broken into bullets where it can be.  The words are unchanged and only the breaks moved.  It is the companion of [staff-portal-notice.md](staff-portal-notice.md), which says why the portal has a pair of its own and what had to be true before it was written.
 
 This page is generic.  It describes how the platform behaves when it is set up as a portal the way [staff-portal.md](staff-portal.md) describes, and it names no institution.  A deployment's own counsel reads its copy before anyone is shown it.
 
@@ -47,13 +47,14 @@ Using the portal means you agree to what is on this page.  What the portal keeps
 
 ### Who may use it
 
-The portal is for the people {{INSTITUTION}}'s sign-in lets in.  Your account is yours alone.  Do not sign in as someone else, and do not let someone else use your sign-in.
+- **The portal is for the people {{INSTITUTION}}'s sign-in lets in.**
+- **Your account is yours alone.**  Do not sign in as someone else, and do not let someone else use your sign-in.
 
 ### What it is for
 
-The portal's assistants help you with the work of {{INSTITUTION}}.  The regulatory explainer explains the federal rules on {{REGULATED_SUBJECT}}: what they ask for, who decides what, and what a review will want from you.  It can also write down what you tell it as a draft, for you to review and send yourself.
-
-You may ask about a project that does not exist yet, or about one you have not decided to pursue.  Asking creates no record at {{COMPLIANCE_OFFICE}}.
+- **The portal's assistants help you with the work of {{INSTITUTION}}.**
+- **The regulatory explainer explains the federal rules on {{REGULATED_SUBJECT}}:** what they ask for, who decides what, and what a review will want from you.  It can also write down what you tell it as a draft, for you to review and send yourself.
+- **You may ask about a project that does not exist yet,** or about one you have not decided to pursue.  Asking creates no record at {{COMPLIANCE_OFFICE}}.
 
 ### What an answer is worth
 
@@ -76,11 +77,10 @@ What you type is sent to the model that answers.  {{PROVIDER_SENTENCE}}
 
 ### Sending something to an office
 
-Nothing is sent from a conversation.  Typing "yes, send it" sends nothing.
-
-If you ask the explainer to prepare a submission, it saves a draft and gives you a link.  On that page you see every field as it would be sent, change any of them, confirm each one, and send it yourself.  What you send is your statement to {{COMPLIANCE_OFFICE}}, and once sent it is a record of {{INSTITUTION}}.  Deleting the conversation does not take it back.  Asking to withdraw it is a request to the office.  It does not delete what was received.
-
-You can stop at any point.  A draft you do not send is deleted on its own, {{INTAKE_DRAFT_DAYS}} days after it was started.
+- **Nothing is sent from a conversation.**  Typing "yes, send it" sends nothing.
+- **If you ask the explainer to prepare a submission, it saves a draft and gives you a link.**  On that page you see every field as it would be sent, change any of them, confirm each one, and send it yourself.
+- **What you send is your statement to {{COMPLIANCE_OFFICE}},** and once sent it is a record of {{INSTITUTION}}.  Deleting the conversation does not take it back.  Asking to withdraw it is a request to the office.  It does not delete what was received.
+- **You can stop at any point.**  A draft you do not send is deleted on its own, {{INTAKE_DRAFT_DAYS}} days after it was started.
 
 ### What you agree not to do
 
@@ -93,15 +93,20 @@ If you find a way to do one of these by accident, that is a fault in the portal 
 
 ### Conversations do not last
 
-Every conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it starts, even if you are still using it.  It cannot be kept longer, and the portal cannot open it again afterwards.  If you want to keep something you wrote, copy it out before then.
+- **Every conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it starts,** even if you are still using it.
+- **It cannot be kept longer,** and the portal cannot open it again afterwards.
+- **If you want to keep something you wrote, copy it out before then.**
 
 ### No promise that it is always there
 
-The portal is run with care, and it is not guaranteed.  It goes down for upgrades, and a model can be slow or unavailable.  A deadline set by a rule or a sponsor is not moved by the portal being down.
+- **The portal is run with care, and it is not guaranteed.**  It goes down for upgrades, and a model can be slow or unavailable.
+- **A deadline set by a rule or a sponsor is not moved by the portal being down.**
 
 ### When access ends
 
-Your access ends when {{INSTITUTION}}'s sign-in no longer lets you in.  It can also be suspended for breaking these terms, under {{INSTITUTION}}'s own conduct process.  The [privacy notice](staff-portal-notice.md) says what is kept after that.
+- **Your access ends when {{INSTITUTION}}'s sign-in no longer lets you in.**
+- **It can also be suspended for breaking these terms,** under {{INSTITUTION}}'s own conduct process.
+- The [privacy notice](staff-portal-notice.md) says what is kept after that.
 
 ### When these terms change
 
