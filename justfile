@@ -1247,7 +1247,9 @@ bao-init:
     #!/usr/bin/env bash
     set -euo pipefail
     b() {  # run bao inside the container; token via env when provisioning
-        {{compose}} exec -T ${ROOT_TOKEN:+-e BAO_TOKEN=$ROOT_TOKEN} openbao bao "$@" </dev/null
+        # The name only: compose fills the value from this environment, so the
+        # token never sits in a command line (ps, /proc, an audit log).
+        BAO_TOKEN="${ROOT_TOKEN:-}" {{compose}} exec -T ${ROOT_TOKEN:+-e BAO_TOKEN} openbao bao "$@" </dev/null
     }
     for i in $(seq 1 18); do
         {{compose}} exec -T openbao bao status </dev/null >/dev/null 2>&1 && break
@@ -1284,7 +1286,7 @@ bao-init:
         exit 1
     fi
     b secrets enable -path=almanac kv-v2 2>/dev/null || true
-    {{compose}} exec -T ${ROOT_TOKEN:+-e BAO_TOKEN=$ROOT_TOKEN} openbao bao policy write registrar - <<'POL'
+    BAO_TOKEN="${ROOT_TOKEN:-}" {{compose}} exec -T ${ROOT_TOKEN:+-e BAO_TOKEN} openbao bao policy write registrar - <<'POL'
     path "almanac/data/courses/*"     { capabilities = ["create", "read", "update", "delete", "list"] }
     path "almanac/metadata/courses/*" { capabilities = ["read", "delete", "list"] }
     POL
@@ -1376,7 +1378,9 @@ realm-lock:
     #!/usr/bin/env bash
     set -euo pipefail
     kc() {  # kcadm inside the container; the password rides the env, never argv
-        {{compose}} exec -T -e KC_CLI_PASSWORD="${KC_ADMIN_PASSWORD:?}" keycloak \
+        # The name only: `-e NAME=value` would put the password in docker's own
+        # command line, where ps, /proc and an audit log all read it.
+        KC_CLI_PASSWORD="${KC_ADMIN_PASSWORD:?}" {{compose}} exec -T -e KC_CLI_PASSWORD keycloak \
             /opt/keycloak/bin/kcadm.sh "$@" --no-config --server http://localhost:8080 \
             --realm master --user "${KC_ADMIN:-admin}" 2>/dev/null
     }
