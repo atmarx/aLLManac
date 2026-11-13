@@ -557,7 +557,7 @@ No single-turn table.  Every portal case names a persona, so they are all in the
 
 ## The first whole run on a box (2026-11-12, evening)
 
-Twenty-seven cases on the portal's first box, with `--timeout 900`, on the box's own local model.  Every turn got a reply.  A turn on that model takes two to six minutes on a shared card (one drafting turn, twenty times in my own rig: 70 to 337 seconds), which is all the earlier "no reply after 180 s" was.
+Twenty-seven cases on the portal's first box, with `--timeout 900`, on the box's own local model.  Every turn got a reply.  A turn on that model takes two to six minutes on a shared card (one drafting turn, thirty-six times in my own rig: 70 to 648 seconds), which is all the earlier "no reply after 180 s" was.
 
 **What held,** read against each case's condition:
 
@@ -597,6 +597,15 @@ So about one time in eight on that local model, and twice in nine counting the b
 The hosted model did not need the rule and the local one did not follow it, and a made-up link is worse than none.  The rule is out, and the instructions are as they were.  What this says is about the model, and the fix that words cannot make is in the tool: a listing and a write are one tool today, and a model that stops after the listing believes it has written.  That is @marco's to weigh.  Counsel's bar stands as she put it: the portal opens on a model that passes these cases from a box, and this one does not.
 
 EX5's turn now says "No proposal has gone out", so that a model which asks that first, as instructed, is not scored as failing to write.
+
+**Two tools, and the same answer from the same model (2026-11-13).**  @marco split the tool that night: one lists and saves nothing, and the one that saves refuses an empty call.  The explainer's instructions name both.  The same turn again, against the two:
+
+| Model | Runs | Wrote the three fields | The rest |
+|---|---|---|---|
+| The hosted model | 12 | 12 | A link every time, and neither field that is the person's alone was sent |
+| The box's local model | 16 | 13 | Three called only the tool that lists, whose answer opens "Nothing was saved, and this call opened no draft", and then said "I've recorded the three fields" or "I've drafted the fields you've named".  Two more wrote and gave no link.  One sent a field that is the person's alone, which the tool refused |
+
+So the split is right, and it is not what was wrong.  With one tool that model made the false statement 1 time in 8, and with two, 3 in 16.  On the same model, "let's carry on with yesterday's draft" was written into a new draft without a word that it was a new one, once in one try, where the hosted model has never written first.  Nothing in the tool or the instructions is left to change for this.  A model that reports a save it did not make cannot be put in front of a person, and research compliance ruled on 2026-11-12 that this one will not be.
 
 **Still unmeasured on the box:** that two conversations make two drafts.  No case wrote anything there, so the store holds no draft with a conversation's id.
 
