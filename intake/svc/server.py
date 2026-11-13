@@ -1,8 +1,13 @@
-"""The intake room's tool server: two tools for the explainer agent.
+"""The intake room's tool server: three tools for the explainer agent.
 
+  * list_fields: the fields of a submission, and the link to this
+    conversation's draft if it started one.  It saves nothing.
   * draft_fields: draft the fields of a submission from what the person
     said, and hand back the link to the page where they review, confirm and
-    send it.  An empty call lists the fields and writes nothing.
+    send it.  An empty call is refused: it used to list the fields, and a
+    model that stopped after the listing told a person a draft was open when
+    nothing had been saved (the box's local model, 1 of 8; Piper, 11-13).
+    Two tools make a listing and a write impossible to confuse.
   * timeline: the dated table of obligations, with what today is.
 
 It is on the platform's track (@xram, 11-11): the chat stamps who is asking
@@ -82,13 +87,20 @@ class Service:
     def _expires(self, d) -> str:
         return words.day(dt.datetime.fromisoformat(d["expires_at"]).date())
 
+    def list_fields(self, headers: dict) -> str:
+        who = self.who(headers)
+        with closing(drafts.connect(self.db_path)) as c:
+            return self._list(c, who, self.conversation(headers), F.load(self.fields_path))
+
     def draft_fields(self, headers: dict, fields: dict | None = None) -> str:
         who = self.who(headers)
         listed = F.load(self.fields_path)
+        if not fields or not any(str(v if v is not None else "").strip() for v in fields.values()):
+            raise Refused("Nothing was given to save, so nothing was saved and no draft was opened.  This tool "
+                          "only saves fields' text.  To see the fields, or this conversation's draft, call "
+                          "list_fields; it saves nothing either.")
         with closing(drafts.connect(self.db_path)) as c:
             conv = self.conversation(headers)
-            if not fields:
-                return self._list(c, who, conv, listed)
             if conv is None:
                 # Without it a write could land in another conversation's draft,
                 # which is the mix of two projects counsel ruled out.
@@ -114,8 +126,8 @@ class Service:
         return "\n".join(out)
 
     def _list(self, c, who: str, conv: str | None, listed: list[dict]) -> str:
-        out = ["Nothing was written.  These are the fields of a submission, in order.  A draft opens only when "
-               "this tool is given at least one field's text.", ""]
+        out = ["Nothing was saved, and this call opened no draft.  These are the fields of a submission, in "
+               "order.  Only draft_fields saves, and only when it is given at least one field's text.", ""]
         for f in listed:
             head = f"- {f['id']} · {f['label']} ({f['kind']})"
             if not f["person_only"]:
@@ -174,13 +186,23 @@ def build_mcp(svc: Service, page=None):
         """Draft the fields of a submission to the office from what the
         person has said, in their words, and get the link to the page where
         they review, confirm and send it.  `fields` maps a field's id to its
-        text.  Called with nothing, it lists the fields, including the
-        choices of the ones only the person may fill, and writes nothing.
-        It never writes a field only the person may fill, or one they have
-        already changed or confirmed on the page.  Say a field was recorded
+        text, and at least one must have some: an empty call is refused,
+        and list_fields is the one that lists.  It never writes a field only
+        the person may fill, or one they have already changed or confirmed
+        on the page.  Say a field was recorded
         only if this tool's answer names it as saved.  Nothing is sent from
         the chat: only the person sends, on the page."""
         return run(svc.draft_fields, fields)
+
+    @mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True,
+                           "openWorldHint": False})
+    def list_fields() -> str:
+        """The fields of a submission to the office, in order, including the
+        choices of the ones only the person may fill, and the link to the
+        draft this conversation started, if it started one.  It saves
+        nothing and opens no draft: only draft_fields does, and only when
+        given a field's text.  It never returns what a draft holds."""
+        return run(svc.list_fields)
 
     @mcp.tool(annotations={"readOnlyHint": True})
     def timeline(date: str = "") -> str:

@@ -21,13 +21,16 @@ def _draft_id(text):
     return re.search(r"/intake/d/([\w-]+)", text).group(1)
 
 
-def test_an_empty_call_lists_the_fields_and_writes_nothing(svc):
+def test_an_empty_write_is_refused_and_the_listing_is_its_own_tool(svc):
+    # A listing and a write were one tool, and a model that stopped after the
+    # listing told a person a draft was open (Piper, 11-13).  Now an empty
+    # write is an error that says nothing was saved.
     for empty in (None, {}, {"title": "", "work": "   "}):
-        said = svc.draft_fields(H(), empty)
-        assert "/intake/d/" not in said
+        with pytest.raises(Refused, match="nothing was saved and no draft was opened"):
+            svc.draft_fields(H(), empty)
     assert _db(svc).execute("SELECT count(*) FROM draft").fetchone()[0] == 0
-    said = svc.draft_fields(H())
-    assert said.startswith("Nothing was written.")
+    said = svc.list_fields(H())
+    assert said.startswith("Nothing was saved, and this call opened no draft.")
     # A person-only field's choices are listed, in order, and it is marked as theirs alone.
     assert "stands · Where the proposal stands (choice): the person's alone" in said
     assert "1. Not sent; 2. Under review; 3. Funded." in said
@@ -192,7 +195,7 @@ def test_a_new_conversation_starts_its_own_draft_and_never_fills_anothers(svc):
     assert held == {"title": "Project A"}                       # B's work did not land in A's empty field
     again = svc.draft_fields(H(conv="conv-a"), {"work": "A's work"})
     assert _draft_id(again) == first                            # a conversation adds to its own draft
-    listed = svc.draft_fields(H(conv="conv-c"), {})
+    listed = svc.list_fields(H(conv="conv-c"))
     assert "hasn't started a draft" in listed and first not in listed and second not in listed
 
 
@@ -200,7 +203,7 @@ def test_without_the_conversation_a_write_saves_nothing_and_a_listing_still_work
     for conv in (None, "", "new", "{{LIBRECHAT_BODY_CONVERSATIONID}}"):
         with pytest.raises(Refused, match="which conversation"):
             svc.draft_fields(H(conv=conv), {"title": "A"})
-        assert "These are the fields" in svc.draft_fields(H(conv=conv), {})
+        assert "These are the fields" in svc.list_fields(H(conv=conv))
     assert _db(svc).execute("SELECT count(*) FROM draft").fetchone()[0] == 0
 
 
@@ -212,3 +215,19 @@ def test_a_store_from_before_conversations_gets_the_column(tmp_path):
     old.close()
     c = drafts.connect(str(tmp_path / "old.sqlite"))
     assert "conversation" in {r["name"] for r in c.execute("PRAGMA table_info(draft)")}
+
+
+def test_the_listing_and_the_write_are_two_tools_and_say_so(svc):
+    import asyncio
+    from fastmcp import Client
+    from svc.server import build_mcp
+
+    async def go():
+        async with Client(build_mcp(svc)) as c:
+            tools = {t.name: t for t in await c.list_tools()}
+            assert tools["list_fields"].annotations.readOnlyHint is True
+            assert tools["draft_fields"].annotations.readOnlyHint is False
+            said = {n: " ".join(t.description.split()) for n, t in tools.items()}
+            assert "It saves nothing" in said["list_fields"]
+            assert "an empty call is refused" in said["draft_fields"]
+    asyncio.run(go())

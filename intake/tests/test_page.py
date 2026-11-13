@@ -379,7 +379,7 @@ def test_the_way_back_lists_a_persons_own_drafts_and_nothing_of_anyone_elses(rig
 def test_the_tool_points_at_the_way_back_and_never_reads_a_draft_back(svc):
     wrote = svc.draft_fields(H(ME), {"title": "A secret title"})
     assert "https://chat.example.edu/intake/," in wrote and "works after it is gone" in wrote
-    listed = svc.draft_fields(H(ME), {})
+    listed = svc.list_fields(H(ME))
     assert "never returns what a draft holds" in listed and "A secret title" not in listed
 
 def test_the_offices_commitments_are_the_boxs_words_and_absent_when_unset(rig, svc):

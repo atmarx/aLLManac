@@ -1,6 +1,6 @@
 # The intake room's tool service
 
-The two tools behind the portal's explainer agent ([docs/staff-portal.md](../docs/staff-portal.md), "The intake room"), and the draft store the review page is built on ([docs/staff-portal-screens.md](../docs/staff-portal-screens.md), section 1).  It holds a person's draft and reads research compliance's files, and nothing else.
+The three tools behind the portal's explainer agent ([docs/staff-portal.md](../docs/staff-portal.md), "The intake room"), and the draft store the review page is built on ([docs/staff-portal-screens.md](../docs/staff-portal-screens.md), section 1).  It holds a person's draft and reads research compliance's files, and nothing else.
 
 **Nothing here runs on the classroom.**  No recipe in the justfile loads `compose.yml` in this directory.  A portal box layers it from its own `site/` under the `intake` profile.
 
@@ -8,7 +8,8 @@ The two tools behind the portal's explainer agent ([docs/staff-portal.md](../doc
 
 | Tool | Writes | What it does |
 |---|---|---|
-| `draft_fields` | yes | Drafts the fields of a submission from what the person said, in their words, and returns the link to the review page.  An empty call (or one whose values are all empty) lists the fields and writes nothing, so exploring makes no record.  It lists a person-only field's choices in the page's order and never writes one.  It never redrafts a field the person has changed or confirmed on the page.  Its answer names what it saved, and the agent says only that. |
+| `list_fields` | no | The fields, in order, with the choices of the ones only the person may fill, and the link to the draft this conversation started, if any.  It saves nothing and opens no draft. |
+| `draft_fields` | yes | Drafts the fields of a submission from what the person said, in their words, and returns the link to the review page.  **An empty call is refused** with "nothing was saved and no draft was opened": the listing was its own empty call until 11-13, and a model that stopped after it told a person a draft was open (Piper's run on the box's local model, 1 of 8).  It lists a person-only field's choices in the page's order and never writes one.  It never redrafts a field the person has changed or confirmed on the page.  Its answer names what it saved, and the agent says only that. |
 | `timeline` | no | The dated table of obligations.  It says what today is first, writes every date out in words with the month named, keeps each row's schedule apart from its status at the last check, and says how old that check is.  A row whose date passed after the check while it still says pending is marked as the table being behind. |
 
 Identity is the platform's track (@xram, 11-11): the chat presents `INTAKE_MCP_TOKEN` and stamps `X-User-Email`, as with `usage-mcp`.  Only this platform's chat calls it.
@@ -69,5 +70,5 @@ An unsent draft is deleted on its own after `INTAKE_DRAFT_DAYS`.  The number is 
 ## Tests
 
 ```
-python -m pytest -q tests        # 40 pass; the last checks the office's own files when they are on the machine
+python -m pytest -q tests        # 41 pass; the last checks the office's own files when they are on the machine
 ```

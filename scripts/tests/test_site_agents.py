@@ -166,7 +166,8 @@ def test_the_example_list_loads_as_written(tmp_path):
     assert "it is never copied into a backup" in ex["description"]
     assert "until someone removes" not in ex["description"]
     assert lit["description"].startswith("<span>") and lit["summary"]
-    assert ex["mcp"] == ["timeline_mcp_almanac-intake", "draft_fields_mcp_almanac-intake"]
+    assert ex["mcp"] == ["timeline_mcp_almanac-intake", "list_fields_mcp_almanac-intake",
+                         "draft_fields_mcp_almanac-intake"]
     assert lit["mcp"] == [] and lit["knowledge"] == []
 
 
