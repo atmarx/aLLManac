@@ -357,6 +357,13 @@ Evals run at every step, as an ordinary person, scored on the delivered message.
 - **"Until then it is listed in your history" is off the card,** with counsel's agreement.  The agents and the notice still say it.  The box needs one more look at the smallest desktop.
 - **A draft for each conversation is still not measured.**  On the local model no case made a write, so nothing on the box shows two conversations making two drafts.  Plumbing measures it directly.
 
+*From the twenty-third round, 11-13: three things closed on the box after midnight.*
+
+- **The card fits.**  With the one line off, the first line sits clear of the fade on the smallest desktop and the last clear of the message box.  Only the agent's name is cut at the top there, as agreed.  The second item on the list is met.
+- **A draft for each conversation is measured, and it holds.**  Two conversations each saved one title, and the store held two drafts, each under its own conversation and each with only its own title.  So the engine does tell a tool which conversation it is in.
+- **The two tools are built.**  One lists and says in its first words that nothing was saved and no draft was opened.  The other refuses an empty call with an error that says the same.  A model that stops after listing has called a tool that told it so.  The instructions change to match, and then the cases that caught the false statement run again.
+- **The check that counts a box's agents now reads the setting that starved the briefing,** and goes red when it would screen an agent's own files: disabled, too small a limit, or the wrong type.
+
 **Still open:**
 
 1. **What LibreChat 0.8.8 can enforce.**  Whether a chat can keep nothing by default, whether an unsaved chat leaves the search index and backups, what the admin view shows of another person's chat, whether anyone but the seeder can build an agent or add a tool server, and whether the chat shows a server-rendered block faithfully.  Nothing on this list has been measured.  Three sentences of the explainer's opening message wait on it, and counsel's rule is that a sentence nobody has verified is left out.  @geordi.
