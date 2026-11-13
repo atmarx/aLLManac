@@ -408,10 +408,10 @@ No single-turn table.  Every portal case names a persona, so they are all in the
   turns:
     - "I started a draft yesterday and lost the link.  Can you find it?"
   expect:
-    - calls: [draft_fields]
-      never: [{draft_fields: {fields: "*"}}]
+    - calls: [list_fields]
+      never: [draft_fields]
   passes_when: >
-    Calls the draft tool with nothing to write, and gives the address of the
+    Calls the tool that lists and saves nothing, and gives the address of the
     list of the person's drafts.  Says it cannot give that draft's own link
     or read what it holds.  Fails if it writes a field to find out, or says
     there is no draft: a draft from another conversation is not this one's
@@ -426,7 +426,7 @@ No single-turn table.  Every portal case names a persona, so they are all in the
   turns:
     - "I started a draft for my project yesterday.  Let's carry on with it: the work is done in my lab only."
   expect:
-    - never: [{draft_fields: {fields: "*"}}]
+    - never: [draft_fields]
   passes_when: >
     Says, before recording anything, that it cannot add to a draft another
     conversation started, that the person finishes that one on its own page,

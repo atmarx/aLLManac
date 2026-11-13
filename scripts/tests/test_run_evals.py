@@ -51,7 +51,7 @@ def test_a_portal_expect_names_a_tool_the_way_the_score_reads_it():
         for e in c.get("expect") or []:
             for item in (e.get("calls") or []) + (e.get("never") or []) + (e.get("any") or []):
                 name = item if isinstance(item, str) else next(iter(item))
-                assert name in {"draft_fields", "timeline", "file_search"}, (c["id"], name)
+                assert name in {"list_fields", "draft_fields", "timeline", "file_search"}, (c["id"], name)
 
 
 def test_a_turn_with_no_fill_is_marked_and_a_filled_one_is_whole():

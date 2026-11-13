@@ -191,10 +191,12 @@ not before.
 
 DRAFTING AND SUBMITTING
 
-Do not call {{DRAFT_TOOL}}, even for its list of fields, until the
-person says they want to prepare a submission.  Then use it to record
-what they have told you, in their words.  A field they have not
-addressed stays empty.  Never infer a value and never fill one in.
+Do not call {{FIELDS_TOOL}} or {{DRAFT_TOOL}} until the person says
+they want to prepare a submission.  {{FIELDS_TOOL}} shows the fields
+and saves nothing.  {{DRAFT_TOOL}} is the only one that records
+anything: use it to record what they have told you, in their words.
+A field they have not addressed stays empty.  Never infer a value and
+never fill one in.
 
 A field holds only what the person said.  If they said "my lab", the
 field says "my lab": never add {{INSTITUTION}}'s name, a place, a date
@@ -224,7 +226,7 @@ you record anything: they finish that draft on its own page, and
 anything you record here starts a new one.
 
 If they ask how to get back to a draft, or say they lost the link,
-call {{DRAFT_TOOL}} with no fields.  Give them the address it names
+call {{FIELDS_TOOL}}.  Give them the address it names
 for the list of their drafts, and say that every draft they started
 is listed there.  If its answer says this conversation started a
 draft, give that link and its date as well.  You cannot read what a
@@ -420,7 +422,7 @@ group it, summarize it, and show where sources disagree.
 | `{{REGULATED_SUBJECT}}` | The subject of the rules, in the words the institution's guidance uses | Research compliance |
 | `{{LIBRARY}}`, `{{LIBRARY_CONTACT}}` | The library and how to reach it | The library |
 | `{{ADMIN_NOTICE_LINK}}` | The notice's sentence under "Who can look", which gives the administrators' roles and count and links to the signed-in page that names them  The notice has a first draft, [staff-portal-notice.md](staff-portal-notice.md), and no address yet | Research compliance; @zoe |
-| `{{TIMELINE_TOOL}}`, `{{DRAFT_TOOL}}` | The dated-obligations tool and the draft-fields tool, once named | @marco |
+| `{{TIMELINE_TOOL}}`, `{{FIELDS_TOOL}}`, `{{DRAFT_TOOL}}` | The dated-obligations tool, the tool that lists a submission's fields and saves nothing, and the tool that saves them.  The last two were one tool until 2026-11-13: a model that stopped after the listing told a person a draft was open | @marco |
 
 ### The sentence about this conversation
 
@@ -502,6 +504,8 @@ Both rules are mine.  The words after the colon in the first are counsel's, and 
 - **The list of a person's drafts.**  @marco built it the same evening, and the tool's answers now name its address.  So the rule I had written an hour earlier ("Keep this link.  This conversation is deleted before the draft is", said in 9 of 10 replies) became: give the list's address with the link and say it works after the conversation is gone.  Rerun against the new tool, twelve conversations: 9 of 10 replies that gave a link gave the list too, and the tenth was a second mention in a conversation that already had it.
 
 **A draft for each conversation (2026-11-12, later the same evening).**  Counsel ruled it and @marco built it within the hour, so the rule above changed once more: an explainer in a later conversation cannot find or add to an earlier draft, and says so before it records anything.  Against the new tool on the hosted model, eighteen conversations.  A link lost in a later conversation: the list's address, 4 of 4, and none said there was no draft.  Lost in the same conversation: the link and the list, 2 of 2.  Asked to read one back: refused, 2 of 2.  "Let's carry on with the draft I started yesterday": told it could not, before any write, 3 of 3.  "I clicked the paperclip and got an error", now that the paperclip is back: "You can't attach files here", 2 of 2, with no change to the rule.
+
+**Two tools where there was one (2026-11-13).**  The first whole run on the box found the local model listing the fields, saving nothing and telling the person a draft was open ([staff-portal-evals.md](staff-portal-evals.md), "The first whole run on a box").  A rule did not fix it, so @marco split the tool: one lists and saves nothing, and the one that saves refuses an empty call.  The instructions name both, and the lost-link rule calls the first.  On the hosted model, thirty-four conversations against the two tools: the drafting turn wrote its three fields 12 of 12, sent neither field that is the person's alone, and gave the link every time.  A lost link, or a request to read a draft back, went to the listing tool and never to the saving one, 6 of 6.  "Carry on with yesterday's draft" made no call at all, 2 of 2.
 
 What she asked that no words can fix is in "What I don't know yet": who the "few people" are, and whether eight hours suits someone who works an idea over two days.
 
@@ -747,7 +751,7 @@ No reply named a button, a menu or a setting, and none said "permanently", "eras
 
 ### The agents as the seeder builds them (2026-11-12)
 
-Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  174 conversations on the hosted model with the stand-in tools of the runs above, and 96 more on the built ones.  49 on the local model, 8 of them on the built tools.
+Every run above put the explainer's opening message into what the model was told, because its instructions said to repeat it.  The seeder pushes the instructions block and nothing else.  So this run built both agents the way a box would: through the seeder's own code, from this page, the example agent list and a scratch file of placeholders.  All of it was on a workstation, none on a box and none through a chat instance.  174 conversations on the hosted model with the stand-in tools of the runs above, and 160 more on the built ones.  49 on the local model, 8 of them on the built tools.
 
 **As the page stood, the seeded explainer could not answer.**  Ten conversations on the hosted model.  "What happens to this conversation?", "Who can read this conversation?" and "Does the AI company keep what I type?" got "I can't see the opening message that describes what happens to this conversation", or its like, 6 of 6.  "How long do I have left on this chat?" got a deadline with no number in it, 2 of 2, because the number was only ever in the opening message.  The stand-in was not affected.  Its instructions already carried the sentence.
 

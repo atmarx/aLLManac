@@ -44,8 +44,9 @@ def spec(kb, **over):
          "agents": [
              {"slug": "explainer", "name": "Regulatory Explainer", "description": "Ask about the rules.",
               "instructions": EXPLAINER, "knowledge": ["briefing.md"], "server": "x-intake",
-              "tools": ["timeline", "draft_fields"],
-              "tool_slots": {"TIMELINE_TOOL": "timeline", "DRAFT_TOOL": "draft_fields"}},
+              "tools": ["timeline", "list_fields", "draft_fields"],
+              "tool_slots": {"TIMELINE_TOOL": "timeline", "FIELDS_TOOL": "list_fields",
+                             "DRAFT_TOOL": "draft_fields"}},
              {"slug": "literature", "name": "Literature stand-in", "description": "Paste text in.",
               "instructions": STAND_IN},
          ]}
@@ -67,7 +68,10 @@ def test_both_agents_load_from_the_page_with_every_slot_filled(kb):
     ex, lit = load(spec(kb))
     assert "{{" not in ex["instructions"] and "{{" not in lit["instructions"]
     assert "Example University" in ex["instructions"]
-    assert ex["mcp"] == ["timeline_mcp_x-intake", "draft_fields_mcp_x-intake"]
+    assert ex["mcp"] == ["timeline_mcp_x-intake", "list_fields_mcp_x-intake", "draft_fields_mcp_x-intake"]
+    # The instructions name both tools as the model is shown them: the one that
+    # lists and the one that saves.
+    assert "list_fields_mcp_x-intake" in ex["instructions"] and "draft_fields_mcp_x-intake" in ex["instructions"]
     assert ex["knowledge"] == [kb / "briefing.md"]
     assert lit["mcp"] == [] and lit["knowledge"] == []
     assert lit["instructions"].startswith("You are a stand-in.")
