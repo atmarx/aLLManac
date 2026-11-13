@@ -26,7 +26,7 @@ The failure we cannot see from our side is a guide refusing when it should have 
 
 A wrong refusal can cost us a course, and it never produces a complaint.  It looks like caution, so nobody reports it as a malfunction.  For example, you ask how to add a student to your class, the assistant explains politely that it can't help with that, and you close the tab believing the platform can't do it.  In fact the platform can, and the guide failed to find its own documentation.
 
-We have seen a wrong refusal happen.  One of our guides sent an instructor to the university Registrar's Office.  The word "registrar" means something different inside this platform than it does on campus.  Each step of the guide's answer was reasonable on its own, and the outcome was completely wrong.  The platform's tools for that work are now called the course service to avoid the confusion.
+We have seen a wrong refusal happen.  One of our guides sent an instructor to the university Registrar's Office.  Our own pages called the platform's course setup service "the registrar," and the guide read the word the way everyone on campus does.  Each step of the guide's answer was reasonable on its own, and the outcome was completely wrong.  That service is now the course service on these pages, and the provisioner on the technical ones, so the word on these pages always means the university's office.
 
 **If a guide redirected you, refused, or told you something was out of scope, and you think it should have known the answer, report it as a bug.**  Please send the report even if you are not sure it is a bug.  The uncertain cases are the ones we most need.
 

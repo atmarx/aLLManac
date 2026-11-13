@@ -899,8 +899,8 @@ async def unenroll(emails: str, course: str = "") -> str:
 @mcp.tool
 async def roster_stage(roster_text: str, course: str = "") -> str:
     """Stage a WHOLE class list for a course you teach: paste it in any
-    format (CSV export, one email per line, whatever) and the registrar
-    extracts the emails.  The paste becomes the roster — anyone enrolled
+    format (CSV export, one email per line, whatever) and the course
+    service extracts the emails.  The paste becomes the roster — anyone enrolled
     who is missing from it is REMOVED.  To add or remove a few people, use
     enroll / unenroll instead.  Changes NOTHING until roster_apply.
     Teaching staff only."""

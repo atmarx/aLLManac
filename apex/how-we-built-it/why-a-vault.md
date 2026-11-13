@@ -38,7 +38,7 @@ If you have shipped projects with `.env` files and they were fine, they probably
 
 ## What broke
 
-Every student in every course gets their own API key to the gateway, for pi or opencode, a notebook, or anything that speaks the OpenAI protocol.  The registrar mints the key when the student is enrolled, and the gateway shows it exactly once, when it is created.
+Every student in every course gets their own API key to the gateway, for pi or opencode, a notebook, or anything that speaks the OpenAI protocol.  The provisioner, the platform's own service for setting up courses and keys (its code is in `registrar/`), mints the key when the student is enrolled, and the gateway shows it exactly once, when it is created.
 
 Because the gateway shows a key only once, the platform has to store it.  **A student has to be able to ask for their key again**: on a new laptop, a week later, or after losing the terminal it was printed in.  So the key has to be stored somewhere it can be read back.  For stored minted keys, an environment file falls short in four ways:
 
@@ -51,7 +51,7 @@ Minting keys also caused a second failure.  A key exists in two places: the gate
 
 ## What we did, and the bill
 
-**The platform uses OpenBao as an escrow.**  OpenBao is an open-source fork of HashiCorp Vault, and it runs as one more container.  Only two things use it: the registrar, and a backup role that can take a snapshot and read nothing.  Every other service still reads its environment file.
+**The platform uses OpenBao as an escrow.**  OpenBao is an open-source fork of HashiCorp Vault, and it runs as one more container.  Only two things use it: the provisioner, and a backup role that can take a snapshot and read nothing.  Every other service still reads its environment file.
 
 OpenBao stores one record per key, at a path that names the owner:
 
@@ -66,7 +66,7 @@ The storage is versioned (OpenBao's key-value engine, version 2).  Versioning is
 - **Un-enrolling is a soft delete.**  The key is revoked at the gateway and the record is marked deleted, but its history is kept.  The record outlasts the student's enrollment, so someone can still answer "who held which key, and when" after the term is over.
 - **Ending a course** happens in two steps.  Closing it blocks every key at the gateway at once, while students still have a window to export their work.  Archiving it at the end of that window revokes each key, soft-deletes the student records, and marks the course's own record revoked instead of removing it.
 
-The registrar logs in to OpenBao with its own role, gets a token valid for an hour, and can access `almanac/courses/*` and nothing else.  The root token is printed once, at setup, for the operator to put in a password manager.  The root token is never written to disk on the box.
+The provisioner logs in to OpenBao with its own role, gets a token valid for an hour, and can access `almanac/courses/*` and nothing else.  The root token is printed once, at setup, for the operator to put in a password manager.  The root token is never written to disk on the box.
 
 The costs of running OpenBao:
 
@@ -95,7 +95,7 @@ Rebuilding the box also needs the unseal key.  The unseal key and both backup pa
 
 Moving the unseal key off the box would make the seal stronger.  The price is that every reboot would wait for a person to unseal the vault.  We chose reboots without a person over a person holding the key.  That choice is a tradeoff with a known cost, and it is not on the list of unfinished work.
 
-**One credential does all of the registrar's work.**  The spec describes two planes inside the registrar: a chat-facing one that may read only the caller's own key, and a reconcile plane that mints.  In the code, the separation is a module boundary.  The vault sees one role for both planes, and that role can read every key in every course.  The design for a student-scoped policy, where the vault itself refuses to return anyone else's key, is written down but not built.
+**One credential does all of the provisioner's work.**  The spec describes two planes inside the provisioner: a chat-facing one that may read only the caller's own key, and a reconcile plane that mints.  In the code, the separation is a module boundary.  The vault sees one role for both planes, and that role can read every key in every course.  The design for a student-scoped policy, where the vault itself refuses to return anyone else's key, is written down but not built.
 
 **The gateway's master key is still in `.env`.**  Moving it into the escrow is planned but not shipped.  The most powerful secret on the box is not in the vault yet.
 

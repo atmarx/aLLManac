@@ -451,6 +451,28 @@ def dashes(label: str, text: str) -> list[str]:
     return hits
 
 
+# "Registrar" is a named office at every university, and a reader takes the
+# word to mean that office.  One of our guides did exactly that and sent an
+# instructor to it (docs/agent-contract.md, "The borrowed word").  Our service is
+# the provisioner to builders and operators and the course service to
+# students and faculty (ruled 2026-11-13).  The word stays only where it
+# means the office ("Registrar's Office"), in a quoted mention of the old
+# name, or as a code identifier: a path, a code span, a link target.
+REGISTRAR = re.compile(r"\bregistrar\b(?!'s Office)(?![-_/.]\w)", re.IGNORECASE)
+
+
+def ambiguous(label: str, text: str) -> list[str]:
+    """Every line where "registrar" could be read as our service."""
+    hits = []
+    blank = lambda m: "\n" * m.group(0).count("\n")
+    text = re.sub(r"<!--.*?-->", blank, text, flags=re.S)
+    for n, line in enumerate(text.splitlines(), 1):
+        prose = re.sub(r'`[^`]*`|\]\([^)]*\)|"[^"\n]{0,40}"', "", line)
+        if REGISTRAR.search(prose):
+            hits.append(f"{label}:{n}: {line.strip()[:70]}")
+    return hits
+
+
 def tells(label: str, text: str) -> list[str]:
     """Every line of a page or prompt carrying a banned tell."""
     return [f"{label}:{n}: {m.group(0)!r} in {line.strip()[:70]}"
@@ -588,6 +610,19 @@ def main() -> int:
         raise SystemExit("these use a word or an em dash readers flagged as machine-written "
                          "(docs/pedagogy-authoring.md, \"Voice\"):\n  "
                          + "\n  ".join(told))
+
+    # The guides' preamble still says "The registrar" on purpose: it tells
+    # them what the word means in the docs/ pages that have not moved to
+    # "the provisioner" yet.  It joins this list when they have.
+    unclear = [hit for rel, fm, body in pages if rel.parts[0] == "apex"
+               for hit in ambiguous(str(rel), str(fm.get("description", "")) + "\n" + body)]
+    unclear += service_hits(ambiguous)
+    unclear += shown_hits(ambiguous)
+    if unclear:
+        raise SystemExit("these say \"registrar\", which readers take to mean the "
+                         "university's office: write the course service (students, "
+                         "faculty) or the provisioner (builders, operators):\n  "
+                         + "\n  ".join(unclear))
 
     if OUT.exists():
         for p in sorted(OUT.rglob("*"), reverse=True):

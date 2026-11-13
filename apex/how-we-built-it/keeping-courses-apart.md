@@ -44,13 +44,13 @@ This kind of gap is common and rarely planned for: the identity system has the i
 
 ## What we did, and the bill
 
-**Each course is its own instance.**  Each course gets its own LibreChat container, its own Mongo database, its own search index, its own admin panel, and its own hostname.  The registrar renders all of it from one course record.
+**Each course is its own instance.**  Each course gets its own LibreChat container, its own Mongo database, its own search index, its own admin panel, and its own hostname.  The provisioner, the platform's own service for setting up courses (its code is in `registrar/`), renders all of it from one course record.
 
 The design has a shared control plane and a per-course data plane:
 
 | Plane | Components | How many |
 |---|---|---|
-| Control (shared, never split per course) | Keycloak, LiteLLM and the ledger, OpenBao, the registrar, usage-mcp, the Caddy edge, the Mongo server | one each |
+| Control (shared, never split per course) | Keycloak, LiteLLM and the ledger, OpenBao, the provisioner, usage-mcp, the Caddy edge, the Mongo server | one each |
 | Data (per course) | LibreChat, its database inside that Mongo server, its search index, its document store, its admin panel | one per course |
 
 With one instance per course, the boundary between courses needs no permission check.  No query the chat software makes crosses courses.  Each instance is given only the name of its own database, so there is no shared table a cross-course query could read.  Nobody has to remember to add the boundary.
@@ -66,7 +66,7 @@ The costs of one instance per course:
 - **Any cross-course feature has to be built specifically for it.**  The same separation that keeps courses safe makes those features extra work.
 - **The platform now has a rendering layer**, and the rendering layer can break too.
 
-The rendering layer is the largest cost.  Per-course instances do not remove complexity.  They move it into templates in git, which the registrar renders into files on the box and rolls out with one loop.  Complexity in templates is easier to see and review, but it still has to be maintained.
+The rendering layer is the largest cost.  Per-course instances do not remove complexity.  They move it into templates in git, which the provisioner renders into files on the box and rolls out with one loop.  Complexity in templates is easier to see and review, but it still has to be maintained.
 
 ## What is still wrong with it
 
