@@ -363,6 +363,17 @@ Every way into a box's databases runs through the `docker` command: Mongo, the l
 - **`AUDIT_RETENTION_DAYS`** is how long the box keeps them (the audit log's rotations and the journal alike).  The far end keeps its own period, and a notice that mentions the log states both.
 - **`just audit-check`** runs in every deploy and goes red when a box that says `AUDIT_LOG=on` isn't recording, or has a forward target and isn't forwarding.  Elsewhere it's silent.
 
+**What the far end has to be.**  The box can show that lines leave it.  It cannot show that the operator couldn't edit them afterwards, and that half is the reason the log exists.  So before anyone outside the crew signs in, `AUDIT_FORWARD` names a collector with these properties, and the deployer confirms each one with whoever runs it:
+
+- **Run by someone other than the portal's operators.**  Not a second machine the same account can log in to.  At an institution this is the security office's log collector.
+- **The operator's account can't change or delete what it holds.**  Write access is the forwarder's alone, and the operator's account has no login there.
+- **A named reader and a question they ask.**  The log is only worth anything if someone looks at a line that has no matching ticket and asks about it.  Without that it is a record nobody consults, and the notice shouldn't imply more.
+- **An alarm on silence.**  A box that has stopped forwarding says nothing, so the collector is the one that notices: no lines from this host for a day (the journal's sign-ins make a quiet host unusual) is a page.  `audit-check` sees only the box's own side.
+- **A retention period it states.**  The notice carries both numbers, the box's `AUDIT_RETENTION_DAYS` and the collector's.
+- **Time kept in step.**  The lines are matched against a conversation's timestamps, so the box and the collector both run NTP.
+
+What we send is small: the `almanac-audit:` lines (one per docker command, with the account and the full command line) and the auth and `sudo` lines from the journal, tagged by facility so the collector can split them.  It goes as plain TCP today.  A campus collector will usually expect TLS, and the lines name accounts and commands, so a deployer on a shared network should ask for the encrypted listener and treat plain TCP as the lab setting.
+
 Two limits to say out loud.  A command line is recorded whole, so nothing on the box may pass a secret as `-e NAME=value` (the recipes were fixed on 2026-11-13; pass the name and set the value in the environment).  And the log names an account, not a person: if several people or agents work through one account, it can't tell them apart.  Measured on the portal's first box: a database command run without `sudo` was in the box's log as its full command, with the account, and arrived at a test listener on another machine; its output was in neither.
 
 ### The `modelSpecs` block is hand-written, once per instance
