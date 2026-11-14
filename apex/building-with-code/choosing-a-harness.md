@@ -2,6 +2,7 @@
 title: Which coding harness should I use?
 description: Research shows that the same model can gain or lose tens of points depending on the harness around it, and which harness wins depends on the model.  How to choose a pairing of model and harness for what you're trying to do, and how to measure it yourself.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty, builder]
 status: draft
 owner: piper

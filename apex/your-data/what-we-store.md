@@ -2,6 +2,7 @@
 title: What we store
 description: The inventory of conversations, agents, uploaded files, usage records, and identity data, listed by the system that stores each one.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty, builder]
 status: draft
 owner: piper

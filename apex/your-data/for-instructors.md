@@ -2,6 +2,7 @@
 title: If you teach a course
 description: The records a course here creates, the settings that shape your course and who changes each one, and a few corrections to guidance that circulates widely and is shaped for K-12.
 audience: faculty
+pillars: [classroom]
 status: draft
 owner: piper
 tags: [faculty-duty, ferpa, eligible-student, school-official-exception, education-record, access-control, egress-control, retention, data-classification, allowlist, automated-decision-making, nist-ai-rmf, knowledge-files]

@@ -2,6 +2,7 @@
 title: If you're evaluating this for your course
 description: What we are asking early instructors to look for, including the easiest failure to miss, a guide that politely refuses when it should have helped.
 audience: faculty
+pillars: [classroom]
 also_reaches: [operator]
 status: draft
 owner: piper

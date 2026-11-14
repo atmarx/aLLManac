@@ -2,6 +2,7 @@
 title: Why the chatbot never asks who you are
 description: If a tool takes a username as a parameter, the model can pass any username.  How this platform gives tools the user's identity instead, and why that matters when you build your first agent.
 audience: builder
+pillars: [classroom]
 also_reaches: [student]
 status: draft
 owner: piper

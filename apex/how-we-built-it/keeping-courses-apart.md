@@ -2,6 +2,7 @@
 title: How do you keep the courses apart?
 description: The usual answer is permission checks inside one shared application.  We run a separate instance per course instead.  What that buys, what it costs, and the shared document store we kept without noticing.
 audience: builder
+pillars: [classroom]
 also_reaches: [student, faculty]
 status: draft
 owner: piper

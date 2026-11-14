@@ -2,6 +2,7 @@
 title: Reading your own numbers
 description: Every figure on your usage report, one at a time.  What it counts, what moves it, what a surprising value usually means, and the three things the ledger can never tell you.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

@@ -31,6 +31,7 @@ The boundary is **front matter, not directory.**  `docs/corpus.py` walks `apex/`
 |---|---|
 | `status:` | `scaffold` and `proposed` are withheld from every corpus.  Everything else ships. |
 | `audience:` + `also_reaches:` | which of the four guides the page lands in — `student`, `faculty`, `builder`, `operator`. |
+| `pillars:` | `apex/` only, and required there: which deployed pillars build the page, from `classroom`, `portal` and `research`.  A box builds the pages for its own `DOCS_PILLAR` and leaves the rest out of its site and its guides alike ([help-layers.md](help-layers.md)).  A page stating a fact about what a box does names the pillar where the fact holds.  A page teaching an idea can name all three. |
 | `tags:` | the Security Guide is a cross-cut, not an audience; three or more Controls tags pull a page in regardless of who it addresses. |
 
 So the rule an author has to hold is the wider one:
@@ -74,6 +75,7 @@ Every reader-facing page opens with:
 title: Why is there a vault?
 description: One sentence — used by mkdocs, the tag index, and the RAG chunker.
 audience: student          # student | faculty | builder | operator
+pillars: [classroom]       # apex/ only: classroom | portal | research
 also_reaches: [faculty]    # the overhearing audience; omit if none
 status: scaffold           # scaffold | draft | proposed | published
 owner: piper

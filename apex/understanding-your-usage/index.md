@@ -2,6 +2,7 @@
 title: Understanding your usage
 description: What the numbers on your usage mean, where they come from, and which of them you can do something about, starting with the one misunderstanding almost everybody arrives with.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

@@ -2,6 +2,7 @@
 title: Using AI well in your coursework
 description: How to get help from a language model without outsourcing the learning.  Checking what it tells you, disclosing what you used, and knowing when it will confidently mislead you.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

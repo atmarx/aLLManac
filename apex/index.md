@@ -2,6 +2,7 @@
 title: "{{PLATFORM}}"
 description: An institutional AI sandbox.  Use large language models in your courses, build with them, and read how the platform underneath was put together.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

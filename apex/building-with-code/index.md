@@ -2,6 +2,7 @@
 title: Building with code
 description: Chat needs only a sign-in.  Code needs a key, the gateway's address, and a clear idea of what limits it and what doesn't.  These pages cover all three, for scripts, notebooks, and coding harnesses alike.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty, builder]
 status: draft
 owner: piper

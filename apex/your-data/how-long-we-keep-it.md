@@ -2,6 +2,7 @@
 title: How long we keep it
 description: Retention, backups, what survives leaving a course, what happens at the end of term, and the parts that are not built yet.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

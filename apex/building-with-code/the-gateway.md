@@ -2,6 +2,7 @@
 title: What is the gateway, and how do I call it?
 description: One OpenAI-compatible address in front of every model.  How to point code at it, how to see which models your key can use, and how the limits on code differ from the limits on chat.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty, builder]
 status: draft
 owner: piper

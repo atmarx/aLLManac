@@ -2,6 +2,7 @@
 title: Who can see it
 description: Access control from sign-in inward, covering how you sign in, why your course is its own room, who can get to your work, and the paths that can send course content off institutional hardware.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

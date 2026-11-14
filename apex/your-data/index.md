@@ -2,6 +2,7 @@
 title: Your data in {{PLATFORM}}
 description: What the platform stores about you, where it lives, who can see it, how long it stays, and what you can ask for.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

@@ -2,6 +2,7 @@
 title: If you have to sign off on this
 description: A brief for the CIO, CISO and Provost on why this was built instead of bought, what it does that a licensed product does not, why it can be defended in front of students, what it will cost to run, and where it is currently weak.
 audience: operator
+pillars: [classroom]
 also_reaches: [faculty, builder]
 status: draft
 owner: piper

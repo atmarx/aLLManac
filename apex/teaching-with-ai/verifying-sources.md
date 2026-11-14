@@ -2,6 +2,7 @@
 title: Verifying sources
 description: Source verification, the practice that replaced AI detection, checks that cited publications exist and that they say what the citation claims.  What the failure rates look like, how to check quickly, and how to teach it.
 audience: faculty
+pillars: [classroom]
 also_reaches: [student, builder]
 status: draft
 owner: piper

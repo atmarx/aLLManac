@@ -17,7 +17,7 @@ tethered_to:
 
 # Help layers — one tree, three pillars, an institution's own pages
 
-**Status: proposed, 2026-11-13.**  Not built.  xram asked for it on 2026-11-13: each pillar gets help pages that are true on its own boxes, an institution can replace a page (its own terms and privacy notice above all) without cloning the docs, and each pillar can wear its own branding.  His words for the result: *"same content, emitted deterministically 3 ways."*
+**Status: proposed, 2026-11-13.  Step 1 is built (2026-11-14); steps 2 and 3 are not.**  xram asked for it on 2026-11-13: each pillar gets help pages that are true on its own boxes, an institution can replace a page (its own terms and privacy notice above all) without cloning the docs, and each pillar can wear its own branding.  His words for the result: *"same content, emitted deterministically 3 ways."*
 
 This is the second axis of [audience-projection.md](audience-projection.md).  That page made a guide a query over front matter rather than a directory, so that no sentence has two copies to drift.  The same argument holds here.  Three copies of the help tree, one per pillar, is the drift that page was written to prevent.
 
@@ -25,9 +25,9 @@ This is the second axis of [audience-projection.md](audience-projection.md).  Th
 
 ## Why now
 
-A portal box serves the classroom's help site today.  Only `/help/privacy/` and `/help/terms/` are its own: `just policy-render` writes them into `site/caddy/policy/`, and a snippet in that box's `site/` serves them over the built pages.  Every other page under `/help/` is the classroom's.
+A portal box builds the classroom's help site, because there was no way to build anything else.  It serves only two pages of its own: `just policy-render` writes the portal's privacy notice and terms into `site/caddy/policy/`, and the box's edge serves those at `/help/privacy/` and `/help/terms/` and answers 404 for every other `/help/` path, `/help/` itself included (@geordi measured it on 2026-11-14).
 
-That is worse than off-topic.  One link past the portal's own notice, `your-data/how-long-we-keep-it` tells a staff member there is "no expiry for ordinary conversations" and that a deleted conversation stays in backups for about six months.  The portal's notice, on the same host, says every conversation is deleted eight hours after it starts and that no backup of the portal runs yet.  Same host, opposite facts.
+So no staff member reads the classroom's pages there today, and only a hand-written edge rule stops one.  Among the pages built on that box, `your-data/how-long-we-keep-it` says there is "no expiry for ordinary conversations" and that a deleted conversation stays in backups for about six months.  The portal's notice says every conversation is deleted eight hours after it starts and that no backup of the portal runs yet.  The day the portal gets a help page of its own and that edge rule comes off, the two would be one link apart.
 
 ## The rule
 
@@ -91,7 +91,7 @@ The audience values stay as they are.  On the classroom, `student` and `faculty`
 
 ## In what order
 
-1. **The filter alone.**  `DOCS_PILLAR` and `pillars:`, with every current `apex/` page tagged.  The portal box stops serving the classroom's facts.  No new layer is needed yet.
+1. **The filter alone.**  `DOCS_PILLAR` and `pillars:`, with every current `apex/` page tagged.  The portal box stops building the classroom's facts.  No new layer is needed yet.  *Built 2026-11-14:* `docs/pillars.py` says which pages a pillar builds, and the site's hooks and `docs/corpus.py` both ask it.  Every `apex/` page says `pillars: [classroom]` for now.  A classroom build is byte for byte what it was before, site and corpora, and a portal or research build has no pages yet.  A name outside the three stops both builds.  The checks for hard-coded names, banned words and "registrar" still read every page, whatever its pillar.  A page that links to another pillar's page fails that pillar's build, since mkdocs builds strict and the link's target is missing, which is the failure wanted: a shared page must not send a reader to a fact that isn't theirs.
 2. **The resolver and layer 2**, with the portal's notice and terms folded in.  `policy_render`'s separate route retires here.
 3. **Layers 3 to 5, the drift warning, the build record, and CI building all three pillars.**
 

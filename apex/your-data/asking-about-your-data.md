@@ -2,6 +2,7 @@
 title: Asking about your data
 description: What FERPA gives you, what it does not, and how to ask this platform for what it can currently provide.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

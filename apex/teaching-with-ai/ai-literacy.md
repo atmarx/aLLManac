@@ -2,6 +2,7 @@
 title: AI literacy as a learning objective
 description: Large language models produce large amounts of language, faster than anyone can read it.  Why that volume is the main hazard, and how to teach reading, questioning, and checking.
 audience: faculty
+pillars: [classroom]
 also_reaches: [student]
 status: draft
 owner: piper

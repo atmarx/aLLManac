@@ -2,6 +2,7 @@
 title: Integrity and detection
 description: AI detectors flag non-native English writers as AI-generated most of the time. Why the failure is structural, why the whole detection framing is a dead end, and what replaced it.
 audience: faculty
+pillars: [classroom]
 also_reaches: [student]
 status: draft
 owner: piper

@@ -2,6 +2,7 @@
 title: How does {{PLATFORM}} work?
 description: One message followed from the moment you send it to the moment the answer arrives, with what each part does and what each part writes down.  Then the software each part is, and its licence.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty, builder]
 status: proposed
 owner: piper

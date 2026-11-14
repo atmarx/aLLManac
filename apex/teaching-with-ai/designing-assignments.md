@@ -2,6 +2,7 @@
 title: Designing assignments
 description: Deciding where AI belongs in your course, assignment by assignment.  The question that comes before any policy, three categories of assignment, and what to change when an assignment no longer works.
 audience: faculty
+pillars: [classroom]
 status: draft
 owner: piper
 tags: [assessment-design, accountability, academic-integrity, syllabus-policy, ai-literacy, equity, faculty-duty]

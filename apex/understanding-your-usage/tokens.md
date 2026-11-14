@@ -2,6 +2,7 @@
 title: Why is it measured in tokens?
 description: A token is a piece of text, often part of a word.  Knowing what a token is, and why it is not a word, is the first step to reading any of your usage numbers.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

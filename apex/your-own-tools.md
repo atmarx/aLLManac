@@ -2,6 +2,7 @@
 title: Can my course use its own tools?
 description: Instructors can connect an outside tool server (MCP) to their course's chat and share it through an agent.  Outside servers are blocked by default, and your operator allows them per course, one domain at a time.  Whatever the model sends that server is sent outside the platform.
 audience: faculty
+pillars: [classroom]
 also_reaches: [builder, operator]
 status: draft
 owner: piper

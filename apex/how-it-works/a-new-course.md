@@ -2,6 +2,7 @@
 title: What happens when a course is created?
 description: An instructor asks for a course and an operator approves it.  The five things the platform then makes, and why each course gets its own.
 audience: faculty
+pillars: [classroom]
 also_reaches: [builder]
 status: proposed
 owner: piper

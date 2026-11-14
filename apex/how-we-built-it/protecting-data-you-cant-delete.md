@@ -2,6 +2,7 @@
 title: How do you protect data you can't delete?
 description: Course data comes with obligations that outlast the term.  Which regime attaches to which data, why classification is a decision someone with authority registers, and what running the platform yourself changes.
 audience: builder
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

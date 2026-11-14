@@ -2,6 +2,7 @@
 title: How do I get an API key, and what is it?
 description: One key per person per course, fetched from the Coder Guide in the {{PLATFORM}} chat, with its own budget and your name on it.  How to get it, how to replace it, and what it will and won't let you do.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

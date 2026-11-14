@@ -2,6 +2,7 @@
 title: What actually costs something
 description: The levers that move your usage, ranked by size, including whether writing in clipped, telegraphic sentences is worth it (mostly no, and in one specific place yes).
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

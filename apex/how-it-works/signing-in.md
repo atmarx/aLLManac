@@ -2,6 +2,7 @@
 title: How does {{PLATFORM}} know who I am?
 description: What happens when you sign in, where your password goes and does not go, what the platform keeps, and why a student from another institution can sign in with their own campus account.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty, builder]
 status: proposed
 owner: piper

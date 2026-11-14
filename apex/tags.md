@@ -2,6 +2,7 @@
 title: Browse by topic
 description: Every page on this site, indexed by the concepts it covers, such as regimes, controls, costs, and the practices behind them.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty, builder]
 status: draft
 owner: piper

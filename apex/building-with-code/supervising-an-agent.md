@@ -2,6 +2,7 @@
 title: What does it mean to supervise a coding agent?
 description: A coding agent almost always tells you what it is about to do.  Supervising it means reading that, understanding it well enough to say no, and checking the work afterward.  How to do that with the harnesses documented here, and what to check before running one we haven't tested.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

@@ -2,6 +2,7 @@
 title: What is a coding harness, and how do I run one here?
 description: A harness is the program that turns a model into an agent.  It runs the loop, executes the tools, and re-sends everything on every step.  What that loop costs, how to point pi, opencode or Codex at the gateway, and what a campus model will and won't do inside a harness.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty, builder]
 status: draft
 owner: piper

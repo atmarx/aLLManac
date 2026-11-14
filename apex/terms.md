@@ -2,6 +2,7 @@
 title: Terms of use
 description: The terms for using {{PLATFORM}}, covering who may use it, what it is for, your keys and budget, what the models' answers are worth, your own work, and when access ends.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: proposed
 owner: piper

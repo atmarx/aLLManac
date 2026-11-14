@@ -2,6 +2,7 @@
 title: How do I build with my course's AI?
 description: The walkthrough for the people in a course, covering building your own agent, maintaining one as a team of co-editors, and pointing your own code at the campus gateway with an API key.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

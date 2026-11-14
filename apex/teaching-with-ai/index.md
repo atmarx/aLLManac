@@ -2,6 +2,7 @@
 title: Teaching with AI
 description: Designing courses where students use language models, built on one principle.  A student is fully responsible for what they submit, and a model cannot accept blame.
 audience: faculty
+pillars: [classroom]
 status: draft
 owner: piper
 tags: [accountability, assessment-design, academic-integrity, syllabus-policy, ai-literacy, equity, disclosure, source-verification, faculty-duty]

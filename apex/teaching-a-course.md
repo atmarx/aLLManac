@@ -2,6 +2,7 @@
 title: How do I teach a course on {{PLATFORM}}?
 description: The faculty walkthrough, covering the day-zero checklist, the course patterns that work, and how to watch your course's spend, all from the browser.
 audience: faculty
+pillars: [classroom]
 status: draft
 owner: piper
 tags: [sso, access-control, rbac, attribution, metering, assessment-design, ai-literacy, accountability, faculty-duty, student-right, librechat, backup, restore, retention, agent-design]

@@ -2,6 +2,7 @@
 title: What context actually is
 description: Context is the whole conversation, re-sent from the beginning on every turn.  Re-sending explains why the fortieth message costs eighty times the first, and why the assistant forgets the start of a long conversation and not the middle.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

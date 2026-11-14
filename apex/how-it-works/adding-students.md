@@ -2,6 +2,7 @@
 title: What happens when students are added to a course?
 description: An instructor pastes a class list, sees what would change, and says yes.  The four things each student then gets, and why the instructor has nothing to hand out.
 audience: faculty
+pillars: [classroom]
 also_reaches: [student, builder]
 status: proposed
 owner: piper

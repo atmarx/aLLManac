@@ -2,6 +2,7 @@
 title: "How we built it"
 description: "The decisions behind this platform, written as teaching documents: what we tried, what broke, what it cost, and what is still wrong with it."
 audience: builder
+pillars: [classroom]
 also_reaches: [faculty, student]
 status: draft
 owner: piper

@@ -2,6 +2,7 @@
 title: "Why is there a vault?"
 description: "Service credentials are still in env files.  The vault exists for the credentials we mint: a key per student, per course, that has to be readable again on request, revocable at any time, and accounted for after the student has left."
 audience: builder
+pillars: [classroom]
 also_reaches: [student]
 status: draft
 owner: piper

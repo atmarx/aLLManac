@@ -2,6 +2,7 @@
 title: Privacy notice
 description: What {{PLATFORM}} collects when you sign in and use it, what it is used for, who can see it, how long it is kept, and what you can ask for.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: proposed
 owner: piper

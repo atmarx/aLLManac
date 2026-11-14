@@ -2,6 +2,7 @@
 title: "My code can't reach the model: what's wrong?"
 description: The errors you will see from the gateway, what each one means, and which of them are yours to fix.  Several look like a broken key when the key is fine.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty, builder]
 status: draft
 owner: piper

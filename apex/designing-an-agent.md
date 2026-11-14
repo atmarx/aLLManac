@@ -2,6 +2,7 @@
 title: How do I design a good agent?
 description: Deciding what an agent is for, writing its instructions and conversation starters, choosing its knowledge files and what to keep out of them, preparing documents so an agent can find what is in them, and testing an agent before anyone else uses it.
 audience: student
+pillars: [classroom]
 also_reaches: [faculty]
 status: draft
 owner: piper

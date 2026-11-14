@@ -8,6 +8,66 @@ from mkdocs.plugins import event_priority
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import maps  # noqa: E402  the pictures; docs/maps.py
+import pillars  # noqa: E402  which pages this box's pillar builds; docs/pillars.py
+import yaml  # noqa: E402  the mkdocs image carries PyYAML
+
+
+# Pages this box's pillar leaves out, by path under docs_dir.  on_config
+# finds them (and takes them out of the nav), on_files drops them.
+_LEFT_OUT: set[str] = set()
+
+
+def _front_matter(path: str) -> dict:
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    if not text.startswith("---\n"):
+        return {}
+    return yaml.safe_load(text.split("---", 2)[1]) or {}
+
+
+def _prune(nav):
+    """The nav without the pages left out, and without a section left empty."""
+    kept = []
+    for item in nav:
+        if isinstance(item, str):
+            if item not in _LEFT_OUT:
+                kept.append(item)
+        elif isinstance(item, dict):
+            (title, value), = item.items()
+            if isinstance(value, list):
+                value = _prune(value)
+                if value:
+                    kept.append({title: value})
+            elif value not in _LEFT_OUT:
+                kept.append(item)
+    return kept
+
+
+def on_config(config, **_kwargs):
+    """Leave out every page not written for this box's pillar
+    (docs/help-layers.md).  A classroom box, which is any box that never set
+    DOCS_PILLAR, leaves out nothing it built before."""
+    pillar = pillars.current()
+    docs = config["docs_dir"]
+    _LEFT_OUT.clear()
+    for root, _dirs, names in os.walk(docs):
+        for name in sorted(names):
+            if not name.endswith(".md"):
+                continue
+            path = os.path.join(root, name)
+            rel = os.path.relpath(path, docs).replace(os.sep, "/")
+            if pillar not in pillars.of(f"apex/{rel}", _front_matter(path)):
+                _LEFT_OUT.add(rel)
+    if config.get("nav"):
+        config["nav"] = _prune(config["nav"])
+    return config
+
+
+def on_files(files, **_kwargs):
+    for f in list(files):
+        if f.src_uri in _LEFT_OUT:
+            files.remove(f)
+    return files
 
 
 # Who runs this deployment, who to ask, when its terms and privacy notice last

@@ -2,6 +2,7 @@
 title: What has to be in place before an agent touches your code?
 description: "Version control, tests you trust, and one command that deploys the same way every time.  They matter more to working with an agent than the choice of model or harness, and without them you pay twice: once in tokens checking things by hand, and again digging through logs for what the code used to say."
 audience: student
+pillars: [classroom]
 also_reaches: [faculty, builder]
 status: draft
 owner: piper
