@@ -9,7 +9,9 @@ from mkdocs.plugins import event_priority
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import maps  # noqa: E402  the pictures; docs/maps.py
 import pillars  # noqa: E402  which pages this box's pillar builds; docs/pillars.py
+import help_layers  # noqa: E402  the pillar's own pages; docs/help_layers.py
 import yaml  # noqa: E402  the mkdocs image carries PyYAML
+from mkdocs.structure.files import File  # noqa: E402
 
 
 # Pages this box's pillar leaves out, by path under docs_dir.  on_config
@@ -58,15 +60,29 @@ def on_config(config, **_kwargs):
             rel = os.path.relpath(path, docs).replace(os.sep, "/")
             if pillar not in pillars.of(f"apex/{rel}", _front_matter(path)):
                 _LEFT_OUT.add(rel)
-    if config.get("nav"):
+    # Layer 2: the pillar's own pages, filled now so a hole stops the build
+    # before anything is written, and its own menu in place of the classroom's.
+    _OWN.clear()
+    _OWN.update({p.path: p for p in help_layers.filled(pillar)})
+    own_nav = help_layers.nav(pillar)
+    if own_nav is not None:
+        config["nav"] = own_nav
+    elif config.get("nav"):
         config["nav"] = _prune(config["nav"])
     return config
 
 
-def on_files(files, **_kwargs):
+# The pillar's own pages, by path (docs/help_layers.py).  A page here replaces
+# any base page at the same path.
+_OWN: dict = {}
+
+
+def on_files(files, config, **_kwargs):
     for f in list(files):
-        if f.src_uri in _LEFT_OUT:
+        if f.src_uri in _LEFT_OUT or f.src_uri in _OWN:
             files.remove(f)
+    for path, page in sorted(_OWN.items()):
+        files.append(File.generated(config, path, content=page.text()))
     return files
 
 

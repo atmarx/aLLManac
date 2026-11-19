@@ -539,6 +539,12 @@ def vocab_block(terms: list[str], entries, tags: set) -> tuple[str, set]:
     return block, found
 
 
+# Where the pages readers read are written: apex/, and each pillar's own
+# pages under help/ (docs/help-layers.md).  They say {{PLATFORM}} and are held
+# to the voice rules; docs/ is the operators' shelf.
+READER = ("apex", "help")
+
+
 def load(path: pathlib.Path):
     text = path.read_text()
     if not text.startswith("---\n"):
@@ -560,7 +566,7 @@ def main() -> int:
     terms = vocabulary(contract_body)
     seen_terms = set()
     pages, unlabelled = [], []
-    for base in ("apex", "docs"):
+    for base in ("apex", "docs", "help"):
         for path in sorted((ROOT / base).rglob("*.md")):
             if path == CONTRACT:
                 continue
@@ -575,7 +581,7 @@ def main() -> int:
     # draft away from the corpus.  docs/ is the operators' shelf and names the
     # software it documents; apex/, the prompts and the eval cases are what
     # students and faculty hear, so they say {{PLATFORM}}.
-    named = [hit for rel, _fm, body in pages if rel.parts[0] == "apex"
+    named = [hit for rel, _fm, body in pages if rel.parts[0] in READER
              for hit in unbranded(str(rel), body)]
     named += unbranded(str(CONTRACT.relative_to(ROOT)), CONTRACT.read_text())
     named += unbranded("docs/corpus.py (SCOPE, DIRECTORY)",
@@ -589,7 +595,7 @@ def main() -> int:
                          "in the upgrade page:\n  "
                          + "\n  ".join(named))
 
-    told = [hit for rel, fm, body in pages if rel.parts[0] == "apex"
+    told = [hit for rel, fm, body in pages if rel.parts[0] in READER
             for hit in tells(str(rel), str(fm.get("description", "")) + "\n" + body)]
     # The guides say what their prompts say: a word in the preamble comes back
     # out of seven agents in front of students, so the prompts are held to the
@@ -598,7 +604,7 @@ def main() -> int:
     told += tells("docs/agent-contract.md (front desk)", welcome(contract_body))
     told += tells("docs/corpus.py (SCOPE, DIRECTORY)",
                   "\n".join([*SCOPE.values(), DIRECTORY]))
-    told += [hit for rel, fm, body in pages if rel.parts[0] == "apex"
+    told += [hit for rel, fm, body in pages if rel.parts[0] in READER
              for hit in dashes(str(rel), "\n".join([str(fm.get("title", "")),
                                                      str(fm.get("description", "")), body]))]
     told += dashes("docs/agent-contract.md (preamble)", preamble)
@@ -615,7 +621,7 @@ def main() -> int:
     # The guides' preamble still says "The registrar" on purpose: it tells
     # them what the word means in the docs/ pages that have not moved to
     # "the provisioner" yet.  It joins this list when they have.
-    unclear = [hit for rel, fm, body in pages if rel.parts[0] == "apex"
+    unclear = [hit for rel, fm, body in pages if rel.parts[0] in READER
                for hit in ambiguous(str(rel), str(fm.get("description", "")) + "\n" + body)]
     unclear += service_hits(ambiguous)
     unclear += shown_hits(ambiguous)
@@ -642,6 +648,11 @@ def main() -> int:
     for rel, fm, body in pages:
         if rel.parts[0] == "apex" and pillar not in fm["pillars"]:
             elsewhere.append((rel, fm["pillars"]))
+            continue
+        # A pillar's own pages (help/<pillar>/, docs/help-layers.md) reach
+        # only that pillar's guides.
+        if rel.parts[0] == "help" and rel.parts[1] != pillar:
+            elsewhere.append((rel, [rel.parts[1]]))
             continue
         status = fm.get("status", "scaffold")
         if status in WITHHOLD:
@@ -683,7 +694,7 @@ def main() -> int:
             # "CANDIDATE, and a strong one" reads like a fact about the platform.
             body = re.sub(r"\n?<!--.*?-->\n?", "\n", body, flags=re.S)
             text = f"> {fm.get('description', '')}\n\n" + body
-            (d / name).write_text(head + (brand(text) if rel.parts[0] == "apex" else text))
+            (d / name).write_text(head + (brand(text) if rel.parts[0] in READER else text))
             lines.append(f"| `{name}` | `{rel}` | {fm.get('audience')} | "
                          f"{', '.join(fm.get('also_reaches') or []) or '—'} | {fm.get('status')} |")
             for t in fm.get("tethered_to") or []:

@@ -25,13 +25,14 @@ Everything a student or professor reads lives in `apex/`, which is both the webs
 
 The apex site and Ask the Almanac's knowledge files are the **same source** — one tree, two renderers (mkdocs for the web, embeddings for the chat).  That is the design and it is worth keeping: there is no second copy to drift.
 
-The boundary is **front matter, not directory.**  `docs/corpus.py` walks `apex/` *and* `docs/`, and what decides whether a page lands in an agent's shelf is the metadata it carries:
+The boundary is **front matter, not directory.**  `docs/corpus.py` walks `apex/`, `docs/` and `help/`, and what decides whether a page lands in an agent's shelf is the metadata it carries:
 
 | field | what it decides |
 |---|---|
 | `status:` | `scaffold` and `proposed` are withheld from every corpus.  Everything else ships. |
 | `audience:` + `also_reaches:` | which of the four guides the page lands in — `student`, `faculty`, `builder`, `operator`. |
 | `pillars:` | `apex/` only, and required there: which deployed pillars build the page, from `classroom`, `portal` and `research`.  A box builds the pages for its own `DOCS_PILLAR` and leaves the rest out of its site and its guides alike ([help-layers.md](help-layers.md)).  A page stating a fact about what a box does names the pillar where the fact holds.  A page teaching an idea can name all three. |
+| *(a pillar's own page)* | A page under `help/<pillar>/` belongs to that pillar alone, so it carries no `pillars:`; the path says it.  It needs a `title:` and a `description:`, it is held to the same voice checks as `apex/`, and on its own pillar's box every placeholder in it is filled from the box's agent slots or the build refuses ([help-layers.md](help-layers.md)). |
 | `tags:` | the Security Guide is a cross-cut, not an audience; three or more Controls tags pull a page in regardless of who it addresses. |
 
 So the rule an author has to hold is the wider one:

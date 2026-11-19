@@ -1,0 +1,26 @@
+# The staff portal's own help pages: layer 2 of docs/help-layers.md.
+#
+# A page is a path.  Every markdown file under help/portal/ is a page at its
+# path there, and `sections:` adds pages cut from a working page, the text
+# between the two rules under one heading, so counsel edits one copy.  On a
+# portal box these replace any base page at the same path, and `nav:` is the
+# whole menu.  Every page is filled from the same slots as the box's agents
+# (site/agents.yaml) and its .env; the build refuses, writing nothing, while
+# any placeholder is missing or empty.
+
+nav:
+  - index.md
+  - Privacy notice: privacy.md
+  - Terms of use: terms.md
+
+sections:
+  privacy.md:
+    page: docs/staff-portal-notice.md
+    section: The notice
+    title: Privacy notice
+    description: What the portal keeps when you use it, for how long, and who can look.
+  terms.md:
+    page: docs/staff-portal-terms.md
+    section: The terms
+    title: Terms of use
+    description: What the portal is for, what an answer is worth, and what not to type.
