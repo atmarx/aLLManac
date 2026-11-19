@@ -11,8 +11,8 @@ Filling happens only when a box builds its pillar.  Every placeholder in a
 layer-2 page is filled from the box's agent slots (site/agents.yaml, the same
 sources as its agents) and its .env, and the build refuses, naming every hole
 at once, while any is missing or empty.  A legal page with a hole in it is
-not served.  That is scripts/policy_render.py's rule, now applied to every
-page the pillar owns.
+not served.  That was the rule of the portal's old policy render, which this
+replaced; it now holds for every page the pillar owns.
 """
 import os
 import pathlib
@@ -26,8 +26,8 @@ HELP = ROOT / "help"
 sys.path.insert(0, str(ROOT / "scripts"))
 import site_agents as sa  # noqa: E402  section(), fill() and Refused
 
-# The box's own names, beside the agent slots.  The same three
-# scripts/policy_render.py reads, plus the platform's and the model's names.
+# The box's own names, beside the agent slots: the operator, the contact
+# and the policy date, plus the platform's and the model's names.
 ENV_SLOTS = {"OPERATOR": "OPERATOR_NAME", "CONTACT": "OPERATOR_CONTACT",
              "POLICY_DATE": "POLICY_DATE", "PLATFORM": "PLATFORM_NAME", "MODEL": "CHAT_MODEL"}
 LINK = re.compile(r"\]\(([^)#\s]+\.md)(#[^)]*)?\)")

@@ -51,7 +51,7 @@ page_slots:
     page: docs/staff-portal-agents.md
     section: [The sentences a box chooses between, The model's provider]
   # The notice's own forms (docs/staff-portal-notice.md), which the help
-  # site's privacy page and `just policy-render` both fill.
+  # site's privacy page fills.
   ADMIN_PAGE_SENTENCE:              # 1: the page naming the administrators is not built; 2 once it is
     page: docs/staff-portal-notice.md
     section: [The forms a box chooses between, The page that names the administrators]

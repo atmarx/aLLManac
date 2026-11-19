@@ -197,18 +197,6 @@ docs-corpus:
       --volume "$PWD:/docs" --entrypoint python3 {{mkdocs}} /docs/docs/corpus.py
     @echo "corpus/ rendered — read corpus/README.md for what landed where and why"
 
-# A portal box's own privacy notice and terms, filled from the same sources
-# as its agents (site/agents.yaml) and this box's OPERATOR_NAME,
-# OPERATOR_CONTACT and POLICY_DATE, into site/caddy/policy/ for its edge to
-# serve at /help/privacy/ and /help/terms/.  Refuses, writing nothing, while
-# any placeholder is missing or empty.  docs/admin-guide.md, "A box's own
-# edge rules".
-# Render this portal box's privacy notice and terms from its slots
-policy-render:
-    docker run --rm --user "$(id -u):$(id -g)" \
-      --env PLATFORM_NAME --env OPERATOR_NAME --env OPERATOR_CONTACT --env POLICY_DATE \
-      --volume "$PWD:/docs" --entrypoint python3 {{mkdocs}} /docs/scripts/policy_render.py
-
 # The live roster is deployment data (student emails) — gitignored, seeded
 # from the example on first up.  It is a RENDER now: the registrar rewrites
 # it from registrar/courses.yaml on every roster change.
