@@ -339,6 +339,16 @@ What it looks like from outside: the guide sits on one question for minutes, and
 
 If S1 times out on the guides with the most pages while the short ones pass, grep the chat's log for `Summarization triggered` and check that box's `maxContextTokens` before reading the prompt.
 
+### A reasoning effort set in the chat never leaves it for a model name LangChain doesn't know *(measured on 0.8.8, 2026-11-19)*
+
+A custom endpoint's chat runs as an ephemeral agent, and the agent's OpenAI client is LangChain's ChatOpenAI.  Its `_getReasoningParams` returns nothing unless `isReasoningModel(model)` is true (`/app/node_modules/@langchain/openai/dist/chat_models/base.cjs`), and that is a name test: `^o\d`, or `gpt-5` but not `gpt-5-chat` (`utils/misc.cjs`).  So for any other name, a spec's or an agent's `reasoning_effort`, and the whole `reasoning` object on the Responses path (`responses.cjs`, the same call), is dropped before the request is built.  There is no warning anywhere.  The gateway is not the cause: LiteLLM passes `reasoning_effort`, and `reasoning.mode`, through with `drop_params: true`.
+
+Measured on the staff portal's testbench, against Azure's `gpt-6.2-sol` behind a gateway name.  One weekday-counting question, with the mode's own system prompt, reasoned 23–35 tokens at `low` and 119–178 at `high` sent straight to the gateway.  Through the chat, the Instant mode (`low`) reasoned 77 and Thinking (`high`) 90: both at Azure's default.  Pro (`high`, Responses) went out with no effort either.
+
+**The fix is to pin the effort at the gateway**, one gateway name per effort: an extra `reasoning_effort:` in that entry's `litellm_params` is sent on Chat Completions and on Responses alike (Azure echoes `effort: 'high'`).  The chat then names the mode's entry and sends nothing.  After the change, through the chat: 35, 131 and 128.  A gateway name that starts with `gpt-5` would also pass the test, and would put a false model name on every ledger row; don't.
+
+If a mode or an agent "doesn't think harder" on a hosted model newer than the client's list, read `reasoning_tokens` in the gateway's spend row (`metadata.usage_object`) before reading the prompt.
+
 ---
 
 ## `rag_api` fails OPEN without `JWT_SECRET` *(2026-09-12)*
