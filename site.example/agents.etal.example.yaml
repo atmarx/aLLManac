@@ -1,0 +1,55 @@
+# Et Al's two staff rooms — an EXAMPLE, inert under this name.
+#
+# Not a list of its own: its `agents:` entries go into the box's
+# site/agents.yaml beside the portal's pair (agents.example.yaml), whose
+# slots, page_slots and knowledge_dir they share.  Each room takes the
+# retention rules from Et Al's page, not the platform's, so it carries its own
+# CHAT_RETENTION_RULES (an agent's page_slots win over the list's).
+#
+# Needs, before a seed: Et Al checked out at et-al/ beside this repository
+# (where Et Al's compose file expects it), and the two doors declared under
+# mcpServers in the box's site/librechat/librechat.yaml as `etal-read` and
+# `etal-review`, each with per-person sign-in (requiresOAuth).  How that is
+# wired, and what is still unproven about it: et-al's docs/remote-mcp-contract.md,
+# "The platform's half".  agents-check goes red while either key is missing.
+
+agents:
+  - slug: etal
+    name: Et Al
+    description: Who the institution's researchers publish with, and the institutions their co-authors list, from a sourced record.
+    # The rules all three Et Al rooms carry, then this room's own.
+    instructions:
+      - page: et-al/docs/staff-portal-agents.md
+        section: [Rules all three Et Al agents carry]
+      - page: et-al/docs/staff-portal-agents.md
+        section: [Et Al (questions), Instructions]
+    opening:
+      page: et-al/docs/staff-portal-agents.md
+      section: [Et Al (questions), Opening message]
+    page_slots:
+      CHAT_RETENTION_RULES:
+        page: et-al/docs/staff-portal-agents.md
+        section: [What a deployment fills in, The rules that go with the sentence]
+        fences: [1]
+    server: etal-read
+    tools: [person_summary, collaborators, rollup, who_published_with]
+
+  - slug: etal-review
+    name: Et Al Review
+    description: Review what Et Al's passes could not settle on their own, and record decisions.
+    instructions:
+      - page: et-al/docs/staff-portal-agents.md
+        section: [Rules all three Et Al agents carry]
+      - page: et-al/docs/staff-portal-agents.md
+        section: [Et Al Review (decisions), Instructions]
+    opening:
+      page: et-al/docs/staff-portal-agents.md
+      section: [Et Al Review (decisions), Opening message]
+    page_slots:
+      CHAT_RETENTION_RULES:
+        page: et-al/docs/staff-portal-agents.md
+        section: [What a deployment fills in, The rules that go with the sentence]
+        fences: [1]
+    server: etal-review
+    tools: [review_queue, decide, withdraw_decision, propose_match, withdraw_proposal, mark_reviewed,
+            start_pass, refresh_person]

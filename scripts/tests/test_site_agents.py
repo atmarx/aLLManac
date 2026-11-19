@@ -232,3 +232,34 @@ def test_the_recorded_hash_is_unchanged_for_a_guide_and_covers_an_opening(kb):
     before = s.pushed_sha(lit)
     lit["description"] += "!"
     assert s.pushed_sha(lit) != before
+
+
+def test_et_als_rooms_build_from_et_als_own_page_beside_the_portals_pair(tmp_path):
+    """The rooms read Et Al's page from its checkout at et-al/, as on a box.
+    ETAL_CHECKOUT names one on a workstation; without it this is skipped."""
+    import os
+    yaml = pytest.importorskip("yaml")
+    etal = os.environ.get("ETAL_CHECKOUT") or str(sa.ROOT / "et-al")
+    if not os.path.isfile(os.path.join(etal, "docs", "staff-portal-agents.md")):
+        pytest.skip("no Et Al checkout (set ETAL_CHECKOUT)")
+    (tmp_path / "docs").symlink_to(sa.ROOT / "docs")
+    (tmp_path / "et-al").symlink_to(etal)
+    portal = yaml.safe_load((sa.ROOT / "site.example" / "agents.example.yaml").read_text())
+    rooms = yaml.safe_load((sa.ROOT / "site.example" / "agents.etal.example.yaml").read_text())
+    s = {**portal, "agents": portal["agents"] + rooms["agents"]}
+    (tmp_path / "dgof-regulatory-briefing.md").write_text("# A briefing\n")
+    office = {k: v for k, v in SLOTS.items() if k not in s["page_slots"]}
+    office.update(ADMIN_REACH="can technically reach", CONSTRUCTED_NOTICE="The people here are invented.")
+    got = {a["slug"]: a for a in sa.load(s, lambda p: dict(office), root=tmp_path,
+                                         env={"INTAKE_KB": str(tmp_path)})}
+    room, review = got["etal"], got["etal-review"]
+    # The shared rules open each room, and the room's own follow.
+    assert room["instructions"].startswith("You answer from a record of three public things")
+    assert review["instructions"].startswith("You answer from a record of three public things")
+    assert room["instructions"] != review["instructions"]
+    assert room["mcp"][0] == "person_summary_mcp_etal-read" and "decide_mcp_etal-review" in review["mcp"]
+    # Each room's own retention rules, from Et Al's page, not the explainer's.
+    said = " ".join(room["instructions"].split())
+    assert "It goes when this conversation does, and you can ask for it again" in said
+    assert "It goes when this conversation does" not in " ".join(got["explainer"]["instructions"].split())
+    assert room["description"].startswith("<span>Et Al answers from a sourced record")
