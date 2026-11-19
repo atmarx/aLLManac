@@ -268,6 +268,14 @@ class Page:
             return self.note("Sign-in didn't finish", "The sign-in service's answer couldn't be checked, so "
                              'you aren\'t signed in here.  <a href="/intake/login">Sign in again</a>.', status=400)
         email = str(claims.get(self.claim) or "").strip().lower()
+        # A draft's privacy is keyed on this string, so an address the issuer
+        # hasn't verified is no identity (Vex, 2026-11-19).  Today the realm
+        # lock stops a person editing their own email; this stops the page
+        # depending on that, the day a second IdP or another flow arrives.
+        if self.claim == "email" and claims.get("email_verified") is not True:
+            return self.note("Sign-in didn't finish", "Your account's email address hasn't been verified, so "
+                             "this page can't match it to a draft.  The people who run the portal can fix "
+                             "that.", status=400)
         if not email:
             return self.note("Sign-in didn't finish", "Your account didn't say which email it is, so this page "
                              "can't match it to a draft.  The people who run the portal can fix that.",

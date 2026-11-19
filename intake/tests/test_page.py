@@ -85,7 +85,7 @@ def test_no_session_goes_to_sign_in_and_the_issuer_is_asked_with_pkce(rig):
 def _through_the_issuer(c, idp, did, **claims):
     r = c.get(f"/intake/login?next=/intake/d/{did}")
     q = parse_qs(urlparse(r.headers["location"]).query)
-    idp.claims = {"email": ME, "nonce": q["nonce"][0], **claims}
+    idp.claims = {"email": ME, "email_verified": True, "nonce": q["nonce"][0], **claims}
     return c.get(f"/intake/auth/callback?code=abc&state={q['state'][0]}")
 
 
@@ -103,7 +103,8 @@ def test_a_good_sign_in_lands_on_the_draft(rig):
 
 
 @pytest.mark.parametrize("bad", [{"nonce": "not-this-one"}, {"aud": "another-client"},
-                                 {"iss": "https://elsewhere.example.edu"}, {"email": ""}])
+                                 {"iss": "https://elsewhere.example.edu"}, {"email": ""},
+                                 {"email_verified": False}, {"email_verified": "true"}])
 def test_a_token_that_doesnt_check_out_signs_no_one_in(rig, bad):
     c, page, idp, svc = rig
     did = draft(svc)
@@ -130,7 +131,7 @@ def test_sign_in_returns_only_to_a_draft_on_this_host(rig):
     for nxt in ("https://evil.example.com/", "//evil.example.com/intake/d/x", "/intake/d//evil"):
         r = c.get("/intake/login?" + "next=" + nxt)
         q = parse_qs(urlparse(r.headers["location"]).query)
-        idp.claims = {"email": ME, "nonce": q["nonce"][0]}
+        idp.claims = {"email": ME, "email_verified": True, "nonce": q["nonce"][0]}
         back = c.get(f"/intake/auth/callback?code=abc&state={q['state'][0]}")
         assert back.headers["location"] == f"{PUBLIC}/", nxt
 
