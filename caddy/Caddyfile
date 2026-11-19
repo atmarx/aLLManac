@@ -313,6 +313,14 @@
 # this file.  See the comment on the edge's volumes in compose.yml.
 import /etc/caddy-fleet/*.caddy
 
+# A box's own hosts — whole sites a box adds beside the platform's (a tool
+# server's door, say), one Caddy file each in site/caddy/hosts/, on the same
+# /etc/caddy-site mount as the chat host's rules (docs/admin-guide.md, "A
+# box's own edge rules").  Nothing is mounted there by default and the glob
+# matches nothing.  Each file names its own hostname and its own `tls`; the
+# snippets at the top (upgrade_page) are defined by now.
+import /etc/caddy-site/hosts/*.caddy
+
 # The catch-all — a hostname under this domain that matches no course.
 #
 # Last, because a Caddyfile site is chosen by SPECIFICITY, not by order: every
