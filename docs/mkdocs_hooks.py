@@ -1,5 +1,6 @@
 """Small build-time customizations for the public documentation site."""
 
+import json
 import os
 import re
 import sys
@@ -27,20 +28,20 @@ def _front_matter(path: str) -> dict:
     return yaml.safe_load(text.split("---", 2)[1]) or {}
 
 
-def _prune(nav):
-    """The nav without the pages left out, and without a section left empty."""
+def _prune(nav, gone):
+    """The nav without the pages in `gone`, and without a section left empty."""
     kept = []
     for item in nav:
         if isinstance(item, str):
-            if item not in _LEFT_OUT:
+            if item not in gone:
                 kept.append(item)
         elif isinstance(item, dict):
             (title, value), = item.items()
             if isinstance(value, list):
-                value = _prune(value)
+                value = _prune(value, gone)
                 if value:
                     kept.append({title: value})
-            elif value not in _LEFT_OUT:
+            elif value not in gone:
                 kept.append(item)
     return kept
 
@@ -60,20 +61,40 @@ def on_config(config, **_kwargs):
             rel = os.path.relpath(path, docs).replace(os.sep, "/")
             if pillar not in pillars.of(f"apex/{rel}", _front_matter(path)):
                 _LEFT_OUT.add(rel)
-    # Layer 2: the pillar's own pages, filled now so a hole stops the build
-    # before anything is written, and its own menu in place of the classroom's.
+    # The layers above the base (the pillar's own pages, the institution's,
+    # this box's), filled now so a hole stops the build before anything is
+    # written.  The last layer to set a menu wins, a hidden page leaves it,
+    # and what a layer adds goes on the end.
+    res = help_layers.resolve(pillar)
+    _LEFT_OUT.update(res.hidden)
     _OWN.clear()
-    _OWN.update({p.path: p for p in help_layers.filled(pillar)})
-    own_nav = help_layers.nav(pillar)
-    if own_nav is not None:
-        config["nav"] = own_nav
-    elif config.get("nav"):
-        config["nav"] = _prune(config["nav"])
+    _OWN.update({p.path: p for p in help_layers.filled(pillar, resolved=res)})
+    # A stale or unrecorded replacement is the institution's to read, and an
+    # unrelated deploy should not go red over it: said aloud, never raised
+    # (mkdocs --strict would fail the build on a logged warning).
+    for w in res.warnings:
+        print(f"help layers: {w}", file=sys.stderr)
+    _RECORD.clear()
+    _RECORD.update(res.record(pillar))
+    menu = res.nav if res.nav is not None else config.get("nav")
+    if menu or res.add_nav:
+        config["nav"] = _prune(menu or [], _LEFT_OUT - set(_OWN)) + list(res.add_nav)
     return config
 
 
-# The pillar's own pages, by path (docs/help_layers.py).  A page here replaces
-# any base page at the same path.
+# What this build served and where each page came from, written beside the
+# site (not in it) once the build is done.
+_RECORD: dict = {}
+
+
+def on_post_build(config, **_kwargs):
+    path = os.path.join(str(help_layers.ROOT), "help-layers.json")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(json.dumps(_RECORD, indent=2, ensure_ascii=False) + "\n")
+
+
+# The pages from the layers above the base, by path (docs/help_layers.py).  A
+# page here replaces any base page at the same path.
 _OWN: dict = {}
 
 

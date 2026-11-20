@@ -20,6 +20,7 @@ import yaml
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import maps  # noqa: E402  docs/maps.py
 import pillars  # noqa: E402  docs/pillars.py, which pages this box's pillar builds
+import help_layers  # noqa: E402  docs/help_layers.py, the institution's pages and this box's
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "corpus"
@@ -553,8 +554,16 @@ def load(path: pathlib.Path):
     return yaml.safe_load(fm) or {}, body.lstrip("\n")
 
 
+# An institution's page, or a box's, by its source: the path it is served at
+# (docs/help-layers.md).  It is filed under that path, so a replacement lands
+# on the name of the page it replaced.
+SERVED: dict = {}
+
+
 def flat_name(rel: pathlib.Path) -> str:
     """apex/your-data/who-can-see-it.md -> your-data--who-can-see-it.md"""
+    if rel in SERVED:
+        return "--".join(pathlib.PurePosixPath(SERVED[rel]).parts)
     parts = list(rel.parts)
     if parts[0] in ("apex", "docs"):
         parts = parts[1:]
@@ -644,8 +653,25 @@ def main() -> int:
             p.unlink() if p.is_file() else p.rmdir()
     OUT.mkdir(parents=True, exist_ok=True)
 
-    corpora, withheld, elsewhere = {}, [], []
+    # The layers above the pillar's own exist only on a box: the institution's
+    # pages and this box's (docs/help-layers.md).  One resolver serves the
+    # site and the guides, so a guide never quotes a page the site replaced
+    # or hid.  They are the institution's words, filled like the pillar's
+    # pages and held to none of the voice checks above.
+    layered = help_layers.resolve(pillar)
+    for w in layered.warnings:
+        print(f"help layers: {w}", file=sys.stderr)
+    SERVED.clear()
+    for p in help_layers.filled(pillar, min_layer=3, resolved=layered):
+        rel = pathlib.Path(p.file if p.source == p.file else f"{p.file}#{p.path}")
+        SERVED[rel] = p.path
+        pages.append((rel, p.meta, p.body))
+
+    corpora, withheld, elsewhere, replaced = {}, [], [], []
     for rel, fm, body in pages:
+        if str(rel) in layered.gone:
+            replaced.append(rel)
+            continue
         if rel.parts[0] == "apex" and pillar not in fm["pillars"]:
             elsewhere.append((rel, fm["pillars"]))
             continue
@@ -764,6 +790,11 @@ def main() -> int:
                    f"Written for a pillar other than {pillar}, so this box's guides do not read them.", "",
                    "| page | pillars |", "|---|---|"]
         report += [f"| `{rel}` | {', '.join(ps)} |" for rel, ps in sorted(elsewhere)]
+    if replaced:
+        report += ["", "## Replaced or hidden on this box", "",
+                   "A later layer serves another page at this path, or hides it "
+                   "(docs/help-layers.md; `help-layers.json` beside the site has the whole record).", ""]
+        report += [f"- `{rel}`" for rel in sorted(replaced)]
     if unlabelled:
         report += ["", "## Unlabelled — in no corpus at all", "",
                    "These carry no front matter, so no query can reach them.", ""]
@@ -780,6 +811,8 @@ def main() -> int:
     print(f"  {'withheld':22} {len(withheld):3} pages")
     if elsewhere:
         print(f"  {'another pillar':22} {len(elsewhere):3} pages (this box is {pillar})")
+    if replaced:
+        print(f"  {'replaced or hidden':22} {len(replaced):3} pages (a later help layer)")
     if unlabelled:
         print(f"  {'UNLABELLED':22} {len(unlabelled):3} pages -> in no corpus")
         for rel in sorted(unlabelled):

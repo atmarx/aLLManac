@@ -22,6 +22,9 @@ site/
 # Static documentation output (just docs-build). The Markdown source in apex/
 # is tracked; the generated HTML is rebuilt on each deployment.
 site-dist/
+# The build's own record: every page it served and the layer it came from
+# (docs/help-layers.md).  Written beside the site by every docs-build.
+/help-layers.json
 
 # The deploy's status board (docs/upgrade-page.md) — status.json, history.json
 # and the flag file `upgrading`, written by `just deploy` and served by the

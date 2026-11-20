@@ -356,6 +356,8 @@ A box can also add **whole hosts** of its own, beside the platform's: one Caddy 
 
 A portal box's privacy notice and terms are not edge rules.  They are pages on its own help site (`DOCS_PILLAR=portal`, [help-layers.md](help-layers.md)), at `/help/privacy/` and `/help/terms/`, where the chat's footer points, and readable before sign-in.  `just docs-build` fills them from `docs/staff-portal-notice.md` and `docs/staff-portal-terms.md` with the box's agent slots (`site/agents.yaml`) and its `OPERATOR_NAME`, `OPERATOR_CONTACT` and `POLICY_DATE`, and refuses, writing nothing, while any placeholder is missing or empty.  A change to the drafts or the slots reaches a person at the box's next deploy.
 
+An institution replaces either page, or any other, without editing this repo: a page at the same path in its overlay's `help/` (`site/branding/help/`) or in the box's own `site/help/` wins, and a replaced notice or terms must name the counsel who read it or the build refuses.  Every `docs-build` writes `help-layers.json` at the checkout's root: each page served, the layer and file it came from, its hash, and any warning that a replacement's page underneath has changed.  Read that file to answer "which text is this box serving, and whose is it".  [help-layers.md](help-layers.md) has the rules.
+
 ### The operator's access, on the record
 
 Every way into a box's databases runs through the `docker` command: Mongo, the ledger and Keycloak publish no port.  The journal already records each SSH sign-in and each `sudo` command; what it doesn't record is a database command run through docker without `sudo`.  With `AUDIT_LOG=on`, `just audit-install` (once, needs sudo) closes that:
