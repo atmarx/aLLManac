@@ -32,7 +32,7 @@ Start with [Teaching with AI](teaching-with-ai/index.md), which is about course 
 
 Much of the skill in using an agent is *curation*: choosing what to give it.  An agent is a block of instructions plus the files you hand it.  The difference between an agent that helps and one that wastes your afternoon is almost always which files you chose.
 
-[Using it in a course](user-guide.md) covers the mechanics: your first agent, a team-built one with co-editors, your API key, and the coding harness.  [Verifying sources](teaching-with-ai/verifying-sources.md) covers the habit that makes any of it trustworthy.
+[Using it in a course](user-guide.md) covers the mechanics: your first agent, a team-built one with co-editors, your API key, and the coding harness.  [Checking a source](checking-sources.md) covers the habit that makes any of it trustworthy.
 
 You can also ask the platform about itself.  The guides are agents in the {{PLATFORM}} chat, which you pick from the selector at the top, and each guide has part of this documentation attached.  A guide will tell you when a question is outside what it knows.  Most assistants never tell you that, so pay attention when a guide does.
 

@@ -79,7 +79,7 @@ Citations go wrong three ways, and they take very different amounts of time to c
 
 Looking over a citation list does not catch any of these failures.  Fabricated citations *look right*: a real journal, plausible author names, correct formatting, and nothing suspicious.  Language models are very good at producing exactly that.
 
-The faculty version of this material, with the failure rates and the checking technique, is [Verifying sources](verifying-sources.md).  You are welcome to read it.  Knowing the standard you are held to is your business as much as your instructors'.
+[Checking a source](../checking-sources.md) has the failure rates and the checking technique in full.  What your instructors are told about grading it is in [Teaching source verification](verifying-sources.md), and you are welcome to read that too.  Knowing the standard you are held to is your business as much as your instructors'.
 
 ## If you are accused because of a detector
 

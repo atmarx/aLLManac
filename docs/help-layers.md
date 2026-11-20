@@ -16,7 +16,7 @@ tethered_to:
 
 # Help layers — one tree, three pillars, an institution's own pages
 
-**Status: proposed, 2026-11-13.  Step 1 is built (2026-11-14).  Step 2 is built on the platform's side (2026-11-19); retiring the portal box's separate policy route is owed.  Step 3 is not built.**  xram asked for it on 2026-11-13: each pillar gets help pages that are true on its own boxes, an institution can replace a page (its own terms and privacy notice above all) without cloning the docs, and each pillar can wear its own branding.  His words for the result: *"same content, emitted deterministically 3 ways."*
+**Status: proposed, 2026-11-13.  Step 1 is built (2026-11-14).  Step 2 is built (2026-11-19), and the first four shared pages are written.  Step 3 is not built.**  xram asked for it on 2026-11-13: each pillar gets help pages that are true on its own boxes, an institution can replace a page (its own terms and privacy notice above all) without cloning the docs, and each pillar can wear its own branding.  His words for the result: *"same content, emitted deterministically 3 ways."*
 
 This is the second axis of [audience-projection.md](audience-projection.md).  That page made a guide a query over front matter rather than a directory, so that no sentence has two copies to drift.  The same argument holds here.  Three copies of the help tree, one per pillar, is the drift that page was written to prevent.
 
@@ -43,6 +43,8 @@ So no staff member reads the classroom's pages there today, and only a hand-writ
 Layers 3 and 4 already exist as repositories.  A pillar's overlay (its login theme, chat logo and footer) is cloned at `site/branding` and pins the institution's identity repo as a submodule at a tag.  So the institution's shared pages live in the identity repo, and each pillar's pages live in that pillar's overlay.  A pillar with branding of its own is a pillar with an overlay of its own.  Nothing new is asked of an institution except a `help/` directory in repos it already keeps.
 
 **What sorts a page into layer 1 or layer 2.**  A page that states a fact about what the box does belongs to one pillar: what is kept and for how long, who can see what, backups, keys, budgets, how you get in.  A page that teaches an idea is shared: what a token is, what context is, verifying sources, supervising an agent, how it was built.  "Your data" is the clearest case.  It has the same title and opposite answers on the classroom and the portal, so it is two pages, never one page with conditionals.
+
+**Writing a shared page.**  A page that names more than one pillar has no course, no instructor, no syllabus and no guide to send its reader to, because some of its readers have none of them.  It says "the chat" and "the people who run it", and "an assistant" where the classroom's pages say an agent or a guide.  Its "try it yourself" is something a reader can do wherever they are signed in.  It links only to pages every one of its pillars builds, and the strict build holds it to that.  When a page teaches an idea and also tells one pillar's readers what to do about it, it is two pages: `checking-sources.md` has the checks for whoever is checking, and the classroom's `teaching-with-ai/verifying-sources.md` is how to assign and grade them.  *First four, 2026-11-19:* `understanding-your-usage/tokens.md`, `context-is-the-conversation.md` and `what-actually-costs.md`, and `checking-sources.md`, tagged for the classroom and research.  The portal builds with them too (tried with `portal` added to each and four lines in the manifest's menu), and what its site carries is its designer's call and its counsel's read, so the tag waits for both.
 
 **The pillar's legal pages are written for it.**  xram ruled on 2026-11-11 that each pillar gets its own terms and privacy notice, aimed at its own sign-in and addresses, rather than one set made to fit all three.  Layer 2 is where those live.
 
@@ -106,5 +108,5 @@ The audience values stay as they are.  On the classroom, `student` and `faculty`
 
 ## What is open
 
-1. **Research has no pages yet.**  Until it has some of its own, its site is the shared base: ideas, no facts.  It gets no classroom facts by default.
+1. **Research has no pages of its own yet.**  Its site is the shared base: four idea pages, no facts, and no home page until research gets an `index.md` in a layer of its own.  It gets no classroom facts by default.
 2. **Who reviews an institution's override.**  It is their counsel's text, published under their name.  The platform checks that it fills and builds, and nothing about what it says.

@@ -49,9 +49,9 @@ The practice that replaces a detector is **verifying the sources**: confirming t
 
 Source verification is a better instrument than a detector.  It evaluates the work and makes no judgment about the author.  It assumes nothing about how the text was produced, and it cannot be biased by a student's sentence rhythm or first language.  Asking someone to support a claim is ordinary scholarship, so nobody is being accused.  Verification also catches failures that have nothing to do with AI.
 
-The citation failure rates justify the effort.  Published studies put the share of fabricated citations anywhere from **18%** to over **90%** depending on model and task, and in one study, **45.4%** of the citations that pointed at real papers contained bibliographic errors.  [Verifying sources](verifying-sources.md#how-often-this-bites) has the studies.
+The citation failure rates justify the effort.  Published studies put the share of fabricated citations anywhere from **18%** to over **90%** depending on model and task, and in one study, **45.4%** of the citations that pointed at real papers contained bibliographic errors.  [Checking a source](../checking-sources.md#how-often-this-bites) has the studies.
 
-[Verifying sources](verifying-sources.md) covers the practice in full: the three failure modes, the checks that take seconds and the ones that take reading, and how to grade verification as a skill.
+[Checking a source](../checking-sources.md) covers the practice in full: the three failure modes, the checks that take seconds and the ones that take reading.  [Teaching source verification](verifying-sources.md) covers how to assign and grade it as a skill.
 
 ## And the rest of assessment design
 

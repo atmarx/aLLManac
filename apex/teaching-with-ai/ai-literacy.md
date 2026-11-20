@@ -54,7 +54,7 @@ The habits that make a good reader of anything also apply to model output.
 - **Ask for the assumptions.**  "List three things this answer takes for granted" is a short, gradeable exercise that makes students think.
 - **Cap the length.**  A word limit is an AI-literacy intervention.  It keeps the student's submission to an amount they can read closely and stand behind.
 - **Make them defend a paragraph they did not write.**  Five minutes of questions about generated text shows how much was read.
-- **Apply your field's own verification standard** to model output.  Whatever your discipline already requires to accept a claim, require it here.  See [Verifying sources](verifying-sources.md).
+- **Apply your field's own verification standard** to model output.  Whatever your discipline already requires to accept a claim, require it here.  See [Checking a source](../checking-sources.md#by-field).
 
 ## Cost as a teachable subject
 

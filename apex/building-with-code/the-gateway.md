@@ -57,7 +57,7 @@ The limits that apply in chat are different from the limits on requests made thr
 
 | | In chat | Through your key |
 |---|---|---|
-| **What stops a long conversation** | The course's context window.  The chat software trims the oldest turns before sending | Nothing at the gateway.  The gateway forwards whatever your code sends |
+| **What stops a long conversation** | The course's context window.  The chat software drops the oldest turns, or swaps them for a summary, before sending | Nothing at the gateway.  The gateway forwards whatever your code sends |
 | **What stops spending** | The course's budget | Your key's own fuse, inside the course's budget |
 | **Who is recorded** | You, by your sign-in | You, by your key |
 

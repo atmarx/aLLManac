@@ -2,13 +2,11 @@
 title: Why is it measured in tokens?
 description: A token is a piece of text, often part of a word.  Knowing what a token is, and why it is not a word, is the first step to reading any of your usage numbers.
 audience: student
-pillars: [classroom]
+pillars: [classroom, research]
 also_reaches: [faculty]
 status: draft
 owner: piper
 tags: [token-economy, metering, cost-intuition, context-window, ai-literacy]
-tethered_to:
-  - usage-mcp/server.py
 ---
 
 # Why is it measured in tokens?
@@ -17,7 +15,7 @@ The word *token* suggests the wrong picture, so start with what it does not mean
 
 A subway token is a unit of access.  One token buys one ride, and it costs the same whether you go two stops or twenty.  A language model's token does not work that way.
 
-**A language model's token is a unit of text.**  A token is a piece of text, often part of a word.  You pay by the amount of text, and tokens are how that amount is measured.
+**A language model's token is a unit of text.**  A token is a piece of text, often part of a word.  The price follows the amount of text, and tokens are how that amount is measured.
 
 ## Why not just count words?
 
@@ -40,13 +38,13 @@ Two rough conversions cover everything else:
 
 > **1,000 tokens is about 750 words, or roughly a page and a half of ordinary prose.**
 
-> **A ten-page syllabus is somewhere around 6,500 tokens.**
+> **A ten-page document is somewhere around 6,500 tokens.**
 
 Those two conversions are precise enough for every decision you will make about usage.  If you want a more exact token figure, you are almost certainly focusing on the wrong part of the cost.  [What actually costs something](what-actually-costs.md) ranks which parts matter.
 
 ## The unit does two jobs, and that is the confusing part
 
-Tokens are the **billing unit**.  For every request, the platform adds up the tokens that went in and the tokens that came out, applies the model's input and output rates, and writes a line to the ledger.  In this sense tokens measure money.
+Tokens are the **billing unit**.  Every request is priced by adding up the tokens that went in and the tokens that came out, each at the model's own rate.  That holds whoever ends up paying: you, a budget someone set for you, or the institution.  In this sense tokens measure money.
 
 Tokens are also the **capacity unit**.  Every model has a limit on how much text it can consider at once, called its *context window*, and that limit is counted in the same tokens.  In this sense tokens measure space.
 
@@ -56,10 +54,10 @@ Confusing billing and capacity produces the common picture of context as a tank.
 
 ## Try it yourself
 
-Ask the **Usage Guide** in the {{PLATFORM}} chat for **your usage**.  The report includes a total line like this one:
+Find any place that reports your own usage: a usage report, a dashboard, a bill.  It will have a line something like this one:
 
 ```
 Total: 412 requests · 1,840,220 tokens (1,790,118 in / 50,102 out)
 ```
 
-Compare the "in" and "out" token figures.  In this example, you sent thirty-five times more text than you received.  The reason is that every turn re-sends the whole conversation to the model, as [What context actually is](context-is-the-conversation.md) explains.
+Compare the "in" and "out" token figures.  In this example, the person sent thirty-five times more text than they received, and they did not type thirty-five times more than they read.  The reason is that every turn re-sends the whole conversation to the model, as [What context actually is](context-is-the-conversation.md) explains.

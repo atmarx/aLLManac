@@ -69,12 +69,13 @@ nav:
       - Choosing a harness: building-with-code/choosing-a-harness.md
       - When it breaks: building-with-code/when-it-breaks.md
       - Supervising an agent: building-with-code/supervising-an-agent.md
+  - Checking a source: checking-sources.md
   - Teaching with AI:
       - teaching-with-ai/index.md
       - Designing assignments: teaching-with-ai/designing-assignments.md
       - Your syllabus policy: teaching-with-ai/syllabus-policy.md
       - Integrity and detection: teaching-with-ai/integrity-and-detection.md
-      - Verifying sources: teaching-with-ai/verifying-sources.md
+      - Teaching verification: teaching-with-ai/verifying-sources.md
       - AI literacy: teaching-with-ai/ai-literacy.md
       - For students: teaching-with-ai/for-students.md
   - Your data:

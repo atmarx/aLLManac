@@ -97,7 +97,7 @@ At every permission level, the standard for claims stays the same.  Give that st
 
 > Any source you cite must exist and must say what you claim it says.  I check some of them.  This is not about AI.  It is the standard for citing anything.  AI-assisted work fails it more often, so verify before you submit.
 
-[Verifying sources](verifying-sources.md) covers the checking side, including what to do about it in your own grading.
+[Checking a source](../checking-sources.md) covers the checking side, and [Teaching source verification](verifying-sources.md) covers what to do about it in your own grading.
 
 ## Aligning with your institution
 

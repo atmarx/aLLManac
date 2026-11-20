@@ -45,7 +45,7 @@ The order that works for planning an assignment:
 - **[Designing assignments](designing-assignments.md)**: deciding where AI belongs, assignment by assignment, and what to change when it does not
 - **[Your syllabus policy](syllabus-policy.md)**: writing it down so students can follow it, including why a single course-wide rule usually fails
 - **[Integrity and detection](integrity-and-detection.md)**: what the evidence says about AI detectors, why the failure is not evenly distributed, and what replaced them
-- **[Verifying sources](verifying-sources.md)**: confirming that cited publications exist and say what the citation claims, the practice that took detection's place.  If you read only one of these pages, read this one.
+- **[Teaching source verification](verifying-sources.md)**: confirming that cited publications exist and say what the citation claims, the practice that took detection's place, and how to assign and grade it.  If you read only one of these pages, read this one.  The checks themselves are on [Checking a source](../checking-sources.md), which is written for whoever is doing the checking.
 - **[AI literacy](ai-literacy.md)**: what students should understand about the tool, and why that is a learning objective in its own right
 
 Students have their own page, **[Using AI well in your coursework](for-students.md)**, on using these tools well in their own learning.  You are welcome to assign it.  Read it yourself too.  It is the version of this material your students will see.
@@ -54,7 +54,7 @@ Students have their own page, **[Using AI well in your coursework](for-students.
 
 If your plan for academic integrity depends on an AI detector, read [Integrity and detection](integrity-and-detection.md) before the term starts.  Detectors do not work reliably, and their failures fall hardest on non-native English writers.  Some institutions have switched detectors off.  [Vanderbilt](https://www.vanderbilt.edu/brightspace/2023/08/16/guidance-on-ai-detection-and-why-were-disabling-turnitins-ai-detector/) did in 2023.
 
-The practice that replaced detectors is [verifying sources](verifying-sources.md): checking that cited work exists and says what the citation claims.  Source verification is the accountability principle in a form you can put on an assignment.
+The practice that replaced detectors is [source verification](verifying-sources.md): checking that cited work exists and says what the citation claims.  Source verification is the accountability principle in a form you can put on an assignment.
 
 ## And a note on what this platform gives you
 

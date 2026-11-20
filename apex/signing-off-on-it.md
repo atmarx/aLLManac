@@ -59,7 +59,7 @@ One reason is not commercial, and for a Provost it may be the strongest: **the p
 
 Most people assume one limit covers both the chat window and personal API keys.  It doesn't, and the mistake costs money.
 
-The chat window is capped in length.  A chat conversation may grow to a set size, about a few hundred pages of text, and past that size the chat software drops the oldest part before sending the rest.  We choose that size per course.  The cap looks like a capability limit, but it is a cost control: it bounds what one conversation can spend against a metered model.
+The chat window is capped in length.  A chat conversation may grow to a set size, about a few hundred pages of text, and past that size the chat software drops the oldest part, or swaps it for a summary, before sending the rest.  We choose that size per course.  The cap looks like a capability limit, but it is a cost control: it bounds what one conversation can spend against a metered model.
 
 A personal API key is capped in money.  When a student points their own editor or scripts at the gateway, that traffic never goes through the chat software, so the chat length cap does not apply.  The request can use whatever context the model itself serves.  What stops key traffic is the dollar fuse on the key.
 
