@@ -39,7 +39,8 @@ That file is a list of **walls** — questions already answered the expensive wa
 - **Reboots** — `depends_on` is ignored on a reboot, so LibreChat loses its one-shot OIDC discovery race with Keycloak and sign-in 500s behind a green `smoke`; `just oidc-settle` is the probe and the repair
 - **Changing `registrar/render.py`** — `just deploy` does not re-render the fleet, so the change is inert until `just render`; `just render-check` is the guard that goes red when you owe it a run
 - **Verifying on the box** — the prod-probe pattern, so no credential moves
-- **Orchestration** — compose now, k3s short-term, inference fleet first
+- **Memory caps** — every container has one, because the boxes balloon and Mongo, Keycloak and Meili size themselves from the RAM they see at start; one Mongo serves every course, so its cap is the one to raise
+- **Orchestration** — compose now, k3s short-term, inference fleet first; the app plane's trigger is maintenance windows and deploy time, not RAM, on a ballooning cluster
 
 If you find a wall is wrong, fix it in `design-walls.md` **in the same commit** that fixes the system.  A stale wall is worse than no wall.
 

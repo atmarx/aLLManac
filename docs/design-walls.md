@@ -985,6 +985,12 @@ Inference belongs on the site side because `INFERENCE_BASE_URL` is the seam — 
 
 ---
 
+## Memory caps — a ballooning VM, and services that size themselves at start *(2026-11-22)*
+
+Until 2026-11-22 no container had a memory limit, on boxes whose RAM balloons.  Two services size themselves once, at start, from the RAM they see: **Mongo's WiredTiger cache is half of (RAM − 1 GB)**, and **Keycloak's JVM heap is 70%** of it.  Started while the balloon is high, they claim memory the balloon can't take back; started while it's low, they stay small after it grows.  With a container limit, both read the limit instead, so a cap is also the fix for the sizing.  **Meilisearch** plans its indexing from the RAM it *detects*, which in a container can be the VM's rather than the cap, so it gets `MEILI_MAX_INDEXING_MEMORY` about half its cap: its 2.8 GB peak is indexing, at rest it's under 300 MB.
+
+The caps are `mem_limit: ${MEM_<SERVICE>:-default}` in `compose.yml` and, for a course's containers, in `registrar/render.py` (so a course gets them at the next `just render`).  Defaults are about twice the high-water mark (`memory.peak`, which counts page cache, so it overstates) across four boxes on LibreChat 0.8.8.  **One Mongo serves every course** (`LibreChat_<slug>` databases), and its peak was under 900 MB only because the history is small; it's the cap to raise first, in `.env`.  A container at its cap is killed and restarted by `restart: unless-stopped`, and `docker inspect -f '{{.State.OOMKilled}}'` says so; watch the working set against the limit before that happens.  Re-measure after a LibreChat minor (0.8.9 is next).
+
 ## Orchestration — compose now, k3s short-term *(2026-07-17)*
 
 The **inference fleet migrates first**; `INFERENCE_BASE_URL` is the seam that makes that possible.  The app plane moves only on trigger conditions, not on enthusiasm.
@@ -997,6 +1003,8 @@ Disciplines to hold in the meantime, so the move stays cheap:
 The k8s-day landmine already identified: **LibreChat performs OIDC discovery once at boot.**  An issuer that isn't up yet when the pod starts is a failure that looks like a config error.
 
 Homelab k3s is the **rehearsal**.  The campus endgame is an institutional k8s chart — not a bespoke one we maintain forever.
+
+**The trigger isn't RAM** *(measured 2026-11-22)*.  The app plane waits on the model; the compute is inference, which is behind the seam already.  A course costs about 650 MB idle (chat 440, file search 120–150, panel 60, vectordb 15), so a 16 GB VM with ~5 GB of shared services holds about 15 courses, and a couple of hundred is ~130 GB.  On a cluster whose VMs balloon (Hyper-V dynamic memory at work, Proxmox here), the answer to that is a bigger VM, and the cluster's own HA restarts a VM whose host dies.  What ballooning doesn't fix is the move's real trigger: **one VM is one pillar's maintenance window** (a guest reboot or a Docker upgrade takes every course down at once), **a deploy recreates every course through one daemon, serially**, and CPU and the one shared Mongo's disk don't balloon.  The first to bite will likely be an hour-long deploy, not a full VM.  Meanwhile the box carries a hand-built controller — boot unseal, `oidc-settle`, the fleet watcher, an SSH sweep for "what's running" — and every piece of it is one the chart won't have to invent.
 
 ---
 

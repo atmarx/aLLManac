@@ -578,6 +578,8 @@ def render_fleet(courses: dict) -> None:
   chat-{slug}:
     image: ${{LIBRECHAT_IMAGE:-ghcr.io/danny-avila/librechat:v0.8.7}}
     container_name: alm-chat-{slug}
+    # Caps as in compose.yml (2026-11-22): about twice what a course peaked at.
+    mem_limit: ${{MEM_COURSE_CHAT:-1536m}}
     env_file:
       - {slug}.env
     environment:
@@ -625,10 +627,13 @@ def render_fleet(courses: dict) -> None:
   meili-{slug}:
     image: ${{MEILI_IMAGE:-getmeili/meilisearch:v1.12}}
     container_name: alm-meili-{slug}
+    mem_limit: ${{MEM_COURSE_MEILI:-2560m}}
     env_file:
       - {slug}.env
     environment:
       MEILI_NO_ANALYTICS: "true"
+      # See compose.yml: Meili plans its indexing from the RAM it detects.
+      MEILI_MAX_INDEXING_MEMORY: ${{MEILI_COURSE_MAX_INDEXING_MEMORY:-1Gb}}
     volumes:
       - meili-{slug}-data:/meili_data
     restart: unless-stopped
@@ -641,6 +646,7 @@ def render_fleet(courses: dict) -> None:
   vectordb-{slug}:
     image: ${{PGVECTOR_IMAGE:-pgvector/pgvector:pg16}}
     container_name: alm-vectordb-{slug}
+    mem_limit: ${{MEM_COURSE_VECTORDB:-512m}}
     env_file:
       - {slug}.env
     volumes:
@@ -655,6 +661,7 @@ def render_fleet(courses: dict) -> None:
   rag-{slug}:
     image: ${{RAG_API_IMAGE:-ghcr.io/danny-avila/librechat-rag-api-dev:latest@sha256:c3e1a05bdd576b5000fa0e8a84a476e9858fa9219b2b5d78432ddce12c9fcf23}}
     container_name: alm-rag-{slug}
+    mem_limit: ${{MEM_COURSE_RAG:-2g}}
     env_file:
       - {slug}.env
     environment:
@@ -681,6 +688,7 @@ def render_fleet(courses: dict) -> None:
   panel-{slug}:
     image: ${{ADMIN_PANEL_IMAGE:-registry.librechat.ai/clickhouse/librechat-admin-panel:latest@sha256:9a78851f84f448eab780ac658c4d17db51974c240492affc789a72d61e35f678}}
     container_name: alm-panel-{slug}
+    mem_limit: ${{MEM_COURSE_PANEL:-512m}}
     env_file:
       - {slug}.env
     environment:
