@@ -1423,6 +1423,19 @@ realm-lock:
               | kc update "realms/$r/identity-provider/instances/$idp" -f - >/dev/null
             echo "  fixed  $r — $idp posted its secret in the body; Globus takes basic auth only"
         done
+        # The first sign-in through an IdP creates the account or links it by
+        # email.  Since Keycloak 26.8.2 (CVE-2026-97175) that link is refused
+        # unless the IdP has Trust Email on or vouches for the address itself,
+        # and the person is stuck at a "review your profile" page.  Trusting
+        # an IdP's email is a decision, so this says so and does not flip it.
+        for idp in $(kc get "realms/$r/identity-provider/instances" </dev/null | python3 -c '
+    import json, sys
+    for i in json.load(sys.stdin):
+        if i.get("enabled") and not i.get("trustEmail"):
+            print(i["alias"])'); do
+            echo "  FAIL   $r — $idp is on without Trust Email; on Keycloak 26.8.2+ its first sign-in won't link an existing account"
+            bad=1
+        done
         # The realm file's demo people sign in with a password this public
         # repository publishes, and prof.* hold `faculty`, which is the chat's
         # ADMIN role.  On the portal's first box two of them were chat admins
