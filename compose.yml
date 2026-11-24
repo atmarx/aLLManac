@@ -35,7 +35,7 @@ services:
 
   # ---- Gateway: virtual keys, routing, metering — the ledger lives here -----
   litellm-db:
-    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea}
     container_name: alm-litellm-db
     mem_limit: ${MEM_LITELLM_DB:-512m}
     environment:
@@ -103,7 +103,7 @@ services:
 
   # ---- LibreChat + its data plane -------------------------------------------
   mongodb:
-    image: ${MONGO_IMAGE:-mongo:7}
+    image: ${MONGO_IMAGE:-mongo:7.0.45@sha256:8bb4442761a63a8dda452744082cdac9644b429807eb977b42324a63cef59ca4}
     container_name: alm-mongo
     # Every long-lived service has a memory cap (2026-11-22).  The boxes
     # balloon (Proxmox here, Hyper-V dynamic memory at work), and a service
@@ -133,7 +133,7 @@ services:
     restart: unless-stopped
 
   meilisearch:
-    image: ${MEILI_IMAGE:-getmeili/meilisearch:v1.12}
+    image: ${MEILI_IMAGE:-getmeili/meilisearch:v1.12@sha256:c9fac23131cca4db95173d41cc50fd5639121ee381795528fdd7522d7978a7b8}
     container_name: alm-meili
     mem_limit: ${MEM_MEILI:-4g}
     environment:
@@ -149,7 +149,7 @@ services:
     restart: unless-stopped
 
   vectordb:
-    image: ${PGVECTOR_IMAGE:-pgvector/pgvector:pg16}
+    image: ${PGVECTOR_IMAGE:-pgvector/pgvector:pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b}
     container_name: alm-vectordb
     mem_limit: ${MEM_VECTORDB:-512m}
     environment:
@@ -461,7 +461,7 @@ services:
 
   # ---- Identity: Keycloak OIDC — mocked campus groups now, Globus later -----
   keycloak-db:
-    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea}
     container_name: alm-keycloak-db
     mem_limit: ${MEM_KEYCLOAK_DB:-512m}
     environment:
@@ -534,7 +534,7 @@ services:
   #   just workbench sk-...          the opencode TUI, wired to the gateway
   #   just workbench-smoke sk-...    one-shot proof: prints the model's reply
   workbench:
-    image: ${OPENCODE_IMAGE:-ghcr.io/anomalyco/opencode:1.18.2}
+    image: ${OPENCODE_IMAGE:-ghcr.io/anomalyco/opencode:1.18.2@sha256:ef9257b3246e9be63d5050924c07f7e6d8d9f135fdfcd8422fc873a408c367af}
     profiles: ["workbench"]
     working_dir: /workspace
     environment:

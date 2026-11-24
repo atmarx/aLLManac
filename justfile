@@ -35,11 +35,16 @@ compose := "docker compose " + env_files + " -f compose.yml" + (
 # makes it share the root .env.
 vllm_compose := "site/inference/vllm.compose.yml"
 vllm := "docker compose " + env_files + " --project-directory . -f site/inference/vllm.compose.yml"
-# SBOM generator — pinned like everything else:
-syft := "anchore/syft:v1.46.0@sha256:473a60e3a58e29aca3aedb3e99e787bb4ef273917e44d10fcbea4330a07320bb"
+# SBOM generator — pinned like everything else.  v1.57.1 since 2026-11-23
+# (was 1.46.0): same CycloneDX 1.7 and SPDX shapes, checked on one image.
+syft := "anchore/syft:v1.57.1@sha256:03215d0e98b661d0ecbc8575dbc14d65be1743b5de5df6410aecb7e80f95b060"
 # Static docs builder. The edge serves the generated files; MkDocs' preview
-# server never becomes part of the production stack.
-mkdocs := "squidfunk/mkdocs-material:9.7.1@sha256:3bba0a99bc6e635bb8e53f379d32ab9cecb554adee9cc8f59a347f93ecf82f3b"
+# server never becomes part of the production stack.  9.8.1 since 2026-11-23
+# (was 9.7.1): out of the search-suggestion XSS fixed in 9.7.7.  Every page
+# and the corpus built byte-identical to 9.7.1's apart from the asset bundles.
+# Material reaches end of life 2027-05-05 (it says so on every build); its
+# successor is Zensical, and that move gets its own plan.
+mkdocs := "squidfunk/mkdocs-material:9.8.1@sha256:f797da217ff01b20b298d2185eb9d88fb81f5a322c439eba854f2e4de8a48e65"
 
 # List recipes
 default:

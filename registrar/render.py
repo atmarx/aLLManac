@@ -576,7 +576,7 @@ def render_fleet(courses: dict) -> None:
     for slug in ready:
         parts.append(f"""
   chat-{slug}:
-    image: ${{LIBRECHAT_IMAGE:-ghcr.io/danny-avila/librechat:v0.8.7}}
+    image: ${{LIBRECHAT_IMAGE:-ghcr.io/librechat-ai/librechat:v0.8.8@sha256:5b706bcee1ca154a1e2987303aaeca0eb27f97919cccee4bb604226c2f8abf61}}
     container_name: alm-chat-{slug}
     # Caps as in compose.yml (2026-11-22): about twice what a course peaked at.
     mem_limit: ${{MEM_COURSE_CHAT:-1536m}}
@@ -625,7 +625,7 @@ def render_fleet(courses: dict) -> None:
     restart: unless-stopped
 
   meili-{slug}:
-    image: ${{MEILI_IMAGE:-getmeili/meilisearch:v1.12}}
+    image: ${{MEILI_IMAGE:-getmeili/meilisearch:v1.12@sha256:c9fac23131cca4db95173d41cc50fd5639121ee381795528fdd7522d7978a7b8}}
     container_name: alm-meili-{slug}
     mem_limit: ${{MEM_COURSE_MEILI:-2560m}}
     env_file:
@@ -644,7 +644,7 @@ def render_fleet(courses: dict) -> None:
   # that matters: it is this instance's session secret, and rag_api verifies
   # every call against it.
   vectordb-{slug}:
-    image: ${{PGVECTOR_IMAGE:-pgvector/pgvector:pg16}}
+    image: ${{PGVECTOR_IMAGE:-pgvector/pgvector:pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b}}
     container_name: alm-vectordb-{slug}
     mem_limit: ${{MEM_COURSE_VECTORDB:-512m}}
     env_file:
@@ -659,7 +659,7 @@ def render_fleet(courses: dict) -> None:
     restart: unless-stopped
 
   rag-{slug}:
-    image: ${{RAG_API_IMAGE:-ghcr.io/danny-avila/librechat-rag-api-dev:latest@sha256:c3e1a05bdd576b5000fa0e8a84a476e9858fa9219b2b5d78432ddce12c9fcf23}}
+    image: ${{RAG_API_IMAGE:-ghcr.io/danny-avila/librechat-rag-api-dev:latest@sha256:13898be3c4ce9ce60d40606c426929d504fef4d89dfddeac966e12fb740cae5c}}
     container_name: alm-rag-{slug}
     mem_limit: ${{MEM_COURSE_RAG:-2g}}
     env_file:
