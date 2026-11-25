@@ -2233,6 +2233,47 @@ focus month="":
     trap - EXIT
     echo "wrote $out"
 
+# The month closes in UTC (FOCUS and Azure's invoice both use UTC days).  The
+# 2nd at 06:00 UTC leaves a day for a gateway that was down or behind at
+# midnight; nothing writes a row for an earlier day once its 10-second flush
+# is done.  A re-run is safe while OpenChargeback's period is open: its
+# import is an upsert on (period, source, ResourceId, day, category, SKU).
+# OpenChargeback fetches the file; nothing on this box holds a credential of
+# its.  Persistent catches a 2nd the box was off.  Reg's design, 2026-11-22.
+#
+# Install the monthly FOCUS export timer (systemd --user) — once per box
+focus-install:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    d="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+    mkdir -p "$d"
+    cat > "$d/almanac-focus.service" <<EOF
+    [Unit]
+    Description=aLLManac: last month's FOCUS export (billing/focus-<month>.csv)
+    [Service]
+    Type=oneshot
+    WorkingDirectory={{justfile_directory()}}
+    ExecStart={{just_executable()}} focus
+    TimeoutStartSec=30min
+    EOF
+    cat > "$d/almanac-focus.timer" <<EOF
+    [Unit]
+    Description=aLLManac: monthly FOCUS export
+    [Timer]
+    OnCalendar=*-*-02 06:00:00 UTC
+    RandomizedDelaySec=10m
+    Persistent=true
+    [Install]
+    WantedBy=timers.target
+    EOF
+    systemctl --user daemon-reload
+    systemctl --user enable --now almanac-focus.timer
+    systemctl --user list-timers almanac-focus.timer --no-pager --no-legend
+    if [ "$(loginctl show-user "$USER" -p Linger --value 2>/dev/null)" != "yes" ]; then
+      echo "WARN: lingering is off for $USER, so the timer stops when you log out."
+      echo "      sudo loginctl enable-linger $USER"
+    fi
+
 # Roles: proxy_admin_viewer = read-only everything (the usual faculty pick);
 # internal_user = own keys/usage only.  Email+password via a one-time link is
 # the FREE path — SSO into this UI is Enterprise past 5 total DB users.
