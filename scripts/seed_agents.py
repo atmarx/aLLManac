@@ -782,6 +782,13 @@ def agent_specs(parse=None) -> list[dict]:
     out = []
     for slug, name, desc, *rest in GUIDES:
         p = CORPUS / slug / "SYSTEM-PROMPT.md"
+        # A built corpus (it always writes README.md) with no folder for a
+        # guide means this box's pillar has no pages for it: the research
+        # pillar builds no Agent Design Guide (2026-11-24, the Labs).  That
+        # guide isn't this box's, so it isn't seeded or checked.  No corpus
+        # at all is still the operator's to fix.
+        if not (CORPUS / slug).is_dir() and (CORPUS / "README.md").exists():
+            continue
         if not p.exists():
             sys.exit(f"{p} missing — run `just docs-corpus` first.")
         mcp = rest[0] if rest else REPORT_TOOLS
