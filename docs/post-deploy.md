@@ -35,14 +35,14 @@ One of those three is conditional, and **the condition is printed by the deploy 
 ## What `just deploy` already did
 
 ```
-channel  pull  build  secrets  migrate-dump  up  config-refresh  bao-unseal
-smoke  oidc-settle  realm-lock  egress-check  course-tokens-check  render-check
-docs-corpus  agents-refresh  agents-check
+channel  pull  build  secrets  migrate-dump  up  pg-reindex  config-refresh
+bao-unseal  smoke  oidc-settle  realm-lock  audit-check  egress-check
+course-tokens-check  render-check  docs-corpus  agents-refresh  agents-check
 ```
 
 Only one deploy runs at a time in a checkout: a second one, by hand or from CI, waits up to 30 minutes for the first and says so.
 
-Read that as two halves.  The first eight **change the box**: resolve the image pins from `channels/<name>.env`, pull them, build what's local, fill in any secret still reading `change-me`, dump Keycloak's or LiteLLM's database if its pin is moving (each migrates one way — the dump lands in `site/dumps/`, and if it fails the deploy stops before `up`), bring the stack up, restart containers whose mounted config changed since they booted, and unseal the escrow.  Of the last nine, six **ask the box questions** and change nothing.  The three exceptions repair.  `oidc-settle` restarts any LibreChat whose sign-in route answers 500 instead of 302, the state a reboot leaves behind.  `realm-lock` makes `email` admin-only in every realm's user profile, because Keycloak's default lets people edit their own and every tool trusts it as who they are.  It also sets the Globus broker to send its secret as basic auth, the only way Globus takes it.  It prints `fixed` the one time it changes either.  `agents-refresh` re-seeds the guides from the docs you just shipped, on any box that has been seeded before.
+Read that as two halves.  The first nine **change the box**: resolve the image pins from `channels/<name>.env`, pull them, build what's local, fill in any secret still reading `change-me`, dump Keycloak's or LiteLLM's database if its pin is moving (each migrates one way — the dump lands in `site/dumps/`, and if it fails the deploy stops before `up`), and any Postgres database whose own image is moving, bring the stack up, reindex each Postgres database once on a new image (a minor release can fix index corruption only a `REINDEX` repairs, and a new pgvector needs `ALTER EXTENSION vector UPDATE`; `site/pg-reindexed/` remembers which image each was done on), restart containers whose mounted config changed since they booted, and unseal the escrow.  Of the last ten, seven **ask the box questions** and change nothing.  The three exceptions repair.  `oidc-settle` restarts any LibreChat whose sign-in route answers 500 instead of 302, the state a reboot leaves behind.  `realm-lock` makes `email` admin-only in every realm's user profile, because Keycloak's default lets people edit their own and every tool trusts it as who they are.  It also sets the Globus broker to send its secret as basic auth, the only way Globus takes it.  It prints `fixed` the one time it changes either, and goes red on an enabled identity provider without Trust Email, because since Keycloak 26.8.2 that provider's first sign-in won't link to an existing account.  `agents-refresh` re-seeds the guides from the docs you just shipped, on any box that has been seeded before.
 
 Two of those are worth knowing by name because people re-run them by hand and get confused:
 

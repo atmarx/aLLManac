@@ -98,6 +98,62 @@ migrate-dump:
     keycloak alm-keycloak alm-keycloak-db keycloak keycloak $want_keycloak
     litellm  alm-litellm  alm-litellm-db  litellm  litellm  $want_litellm
     EOF
+    # A database's OWN image moving (postgres, pgvector — core and every
+    # course's) is a patch step inside a major and needs no dump/restore, but
+    # it's the data under everything, so it gets the same dump.  pg-reindex
+    # does the rest after `up`.
+    {{compose}} config --format json 2>/dev/null | python3 -c '
+    import json, sys
+    for name, s in json.load(sys.stdin)["services"].items():
+        img = s.get("image", "")
+        if img.startswith(("postgres:", "pgvector/")):
+            print(s.get("container_name") or name, img)' |
+    while read -r db want; do
+        have=$(docker inspect -f '{{{{.Config.Image}}' "$db" 2>/dev/null) || continue
+        [ "$have" = "$want" ] && continue
+        user=$(docker exec "$db" sh -c 'echo "$POSTGRES_USER"') name=$(docker exec "$db" sh -c 'echo "${POSTGRES_DB:-$POSTGRES_USER}"')
+        mkdir -p site/dumps
+        f="site/dumps/${db#alm-}-$(date +%F-%H%M).pgdump"
+        if ! (umask 077; docker exec "$db" pg_dump -Fc -U "$user" "$name" > "$f"); then
+            rm -f "$f"
+            echo "  FAIL $db's image is moving and its database would not dump — not moving it."
+            exit 1
+        fi
+        echo "  ok    $db moves ${have%%@*} → ${want%%@*} — dumped to $f first"
+    done || exit 1
+
+# A Postgres minor release can fix index corruption that only a REINDEX
+# repairs (16.16, 2026-11-12: btree on bpchar, gist_trgm_ops, GIN vacuum,
+# TOAST indexes), and a new pgvector image carries a newer extension that
+# loads only after ALTER EXTENSION ... UPDATE.  Ours are small enough to
+# reindex whole, so this does both, once per database per image: the image
+# it last did is in site/pg-reindexed/<container>.  A box that never ran it
+# does every database once.  Rides deploy, after `up`.
+# Reindex each Postgres database once after its image moves (rides deploy)
+pg-reindex:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    mkdir -p site/pg-reindexed
+    bad=0; n=0
+    for db in $(docker ps --filter "name=^alm-" --format '{{{{.Names}} {{{{.Image}}' | awk '$2 ~ /^(postgres:|pgvector\/)/ {print $1}' | sort); do
+        img=$(docker inspect -f '{{{{.Image}}' "$db")
+        [ "$(cat "site/pg-reindexed/$db" 2>/dev/null)" = "$img" ] && continue
+        user=$(docker exec "$db" sh -c 'echo "$POSTGRES_USER"') name=$(docker exec "$db" sh -c 'echo "${POSTGRES_DB:-$POSTGRES_USER}"')
+        q() { docker exec "$db" psql -qAtX -v ON_ERROR_STOP=1 -U "$user" -d "$name" -c "$1"; }
+        for i in $(seq 1 30); do docker exec "$db" pg_isready -q -U "$user" -d "$name" && break; sleep 2; done
+        ext=""
+        if [ "$(q "select count(*) from pg_extension where extname = 'vector'")" = 1 ]; then
+            q "ALTER EXTENSION vector UPDATE" >/dev/null && ext=", vector $(q "select extversion from pg_extension where extname = 'vector'")"
+        fi
+        if q "REINDEX DATABASE \"$name\"" >/dev/null; then
+            printf '%s\n' "$img" > "site/pg-reindexed/$db"
+            echo "  ok    $db reindexed on $(q "show server_version" | cut -d' ' -f1)$ext"; n=$((n+1))
+        else
+            echo "  FAIL  $db would not reindex — just logs ${db#alm-}"; bad=1
+        fi
+    done
+    [ "$n" = 0 ] && [ "$bad" = 0 ] && echo "  ok    every database already reindexed on its image"
+    exit $bad
 
 # First-time setup: create .env from the example + generate every secret
 setup: _env _site secrets
@@ -355,7 +411,7 @@ build: _fleet && sbom
 deploy:
     #!/usr/bin/env bash
     set -uo pipefail
-    steps="channel pull build secrets migrate-dump up config-refresh bao-unseal smoke oidc-settle realm-lock audit-check egress-check course-tokens-check render-check docs-corpus agents-refresh agents-check"
+    steps="channel pull build secrets migrate-dump up pg-reindex config-refresh bao-unseal smoke oidc-settle realm-lock audit-check egress-check course-tokens-check render-check docs-corpus agents-refresh agents-check"
     # One deploy at a time.  A hand deploy and a CI one collided on the docker
     # host 2026-10-02: CI's build failed under the other's, and its EXIT trap
     # wiped the status board out from under the run still going.  The lock is

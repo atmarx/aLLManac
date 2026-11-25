@@ -644,7 +644,7 @@ def render_fleet(courses: dict) -> None:
   # that matters: it is this instance's session secret, and rag_api verifies
   # every call against it.
   vectordb-{slug}:
-    image: ${{PGVECTOR_IMAGE:-pgvector/pgvector:pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b}}
+    image: ${{PGVECTOR_IMAGE:-pgvector/pgvector:0.8.7-pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f}}
     container_name: alm-vectordb-{slug}
     mem_limit: ${{MEM_COURSE_VECTORDB:-512m}}
     env_file:

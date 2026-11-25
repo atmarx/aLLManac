@@ -35,7 +35,7 @@ services:
 
   # ---- Gateway: virtual keys, routing, metering — the ledger lives here -----
   litellm-db:
-    image: ${POSTGRES_IMAGE:-postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea}
+    image: ${POSTGRES_IMAGE:-postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d}
     container_name: alm-litellm-db
     mem_limit: ${MEM_LITELLM_DB:-512m}
     environment:
@@ -149,7 +149,7 @@ services:
     restart: unless-stopped
 
   vectordb:
-    image: ${PGVECTOR_IMAGE:-pgvector/pgvector:pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b}
+    image: ${PGVECTOR_IMAGE:-pgvector/pgvector:0.8.7-pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f}
     container_name: alm-vectordb
     mem_limit: ${MEM_VECTORDB:-512m}
     environment:
@@ -461,7 +461,7 @@ services:
 
   # ---- Identity: Keycloak OIDC — mocked campus groups now, Globus later -----
   keycloak-db:
-    image: ${POSTGRES_IMAGE:-postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea}
+    image: ${POSTGRES_IMAGE:-postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d}
     container_name: alm-keycloak-db
     mem_limit: ${MEM_KEYCLOAK_DB:-512m}
     environment:
@@ -480,7 +480,7 @@ services:
   keycloak:
     # A channel pin like the rest (channels/*.env).  A minor step migrates the
     # database at boot, one way — going back is a restore, not a re-pin.
-    image: ${KEYCLOAK_IMAGE:-quay.io/keycloak/keycloak:26.7.5@sha256:37dbaf6f0722c9ec246335f36e1ef8b2e6cb960f7c27e0d8c615121a3d475a85}
+    image: ${KEYCLOAK_IMAGE:-quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3}
     container_name: alm-keycloak
     mem_limit: ${MEM_KEYCLOAK:-2560m}
     command: ["start-dev", "--import-realm"]
