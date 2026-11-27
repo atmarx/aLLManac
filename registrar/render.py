@@ -341,6 +341,13 @@ modelSpecs:
         model: "{models[0]}"
 
 fileConfig:
+  # 0.8.9 refuses to delete an embedded (searchable) file without this: the
+  # guide refresh can't drop old knowledge, and a person's own delete of an
+  # upload fails, which breaks "your delete takes the text at once".  Upstream
+  # says to enable it once every replica and rollback target reads retained
+  # files; we run one replica, and a box that turns 0.8.9 on doesn't roll back
+  # to 0.8.8 (design-walls.md, "A file 0.8.9 won't delete").  0.8.8 ignores it.
+  retainedFileCleanup: true
   endpoints:
     default:
       fileLimit: 10

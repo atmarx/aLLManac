@@ -907,6 +907,12 @@ Check `retentionMode`, `indexSync`, `retainAgentFiles` and `Landing.tsx` on each
 
 ---
 
+## A file 0.8.9 won't delete *(measured on the canary, 2026-11-27)*
+
+0.8.9 refuses to delete an embedded file (anything with search chunks in the vector store) unless `fileConfig.retainedFileCleanup` is true: `DELETE /api/files` throws "Retained file cleanup requires upgraded readers" (`packages/api/src/files/storage.ts`).  The first canary deploy on 0.8.9 logged it four times from `agents-refresh`, which couldn't drop a guide's old knowledge.  The same refusal meets a person deleting their own upload, which breaks "a person's own delete takes the text at once".
+
+Upstream's condition is "enable only after every replica and rollback target reads retained file destinations": 0.8.9 can leave a marker where 0.8.8 expects a file.  We run one replica.  So the setting is on in the course render and the tracked flagship config (a box's `site/` flagship config needs it by hand, as with `fileSearch`), and **a box that has run 0.8.9 doesn't roll back to 0.8.8** without first checking its files.  0.8.8 ignores the key, so stable carries it harmlessly until it moves.
+
 ## Hiding the paperclip starves the agent *(measured on 0.8.8, 2026-11-12)*
 
 The staff portal's rooms take no attachments.  The only setting that removes the composer's paperclip is `fileConfig.endpoints.<the agent's provider endpoint>.disabled: true`, because the composer looks up the file config of the agent's *provider* (the custom endpoint, `Portal` there), not `agents`.  **Don't use it on a box whose agents carry knowledge.**
