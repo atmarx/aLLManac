@@ -226,6 +226,12 @@ services:
       SCHEDULES_SINGLE_PROCESS: "true"
       RAG_API_URL: "http://rag_api:8000"
       CONFIG_PATH: "/app/conf/librechat.yaml"
+      # Off, and set here so .env can't turn it on.  0.8.8 traces to Langfuse
+      # by default, and with no LANGFUSE_* keys in the env it sends the traces
+      # (every prompt and answer) to whatever connection an ADMIN has stored
+      # through PUT /api/admin/langfuse/connection.  design-walls.md, "A course
+      # ADMIN and the container env".
+      LANGFUSE_TRACING_ENABLED: "false"
     volumes:
       # DIRECTORY mount, not the single file.  `just sync` replaces this
       # file by RENAME, and a single-file bind pins the ORIGINAL inode —

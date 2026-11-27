@@ -228,6 +228,7 @@ const ok = (m) => console.log(`  ok    ${m}`);
         ['PUT', '/api/admin/config/role/__base__', true, 'a base-scope override'],
         ['POST', '/API/Admin/Config/role/__base__/fields/tombstone', true, 'a tombstone, path in odd case'],
         ['PATCH', '/api/admin/config/role/ADMIN/active', true, 'toggling an override on'],
+        ['PUT', '/api/admin/langfuse/connection', true, 'storing a Langfuse connection'],
         ['GET', '/api/admin/config', false, 'reading overrides (the panel shows them)'],
         ['POST', '/api/admin/groups', false, 'a Groups write (what faculty use the panel for)'],
       ];
@@ -272,6 +273,26 @@ const ok = (m) => console.log(`  ok    ${m}`);
     if (value === undefined) ok('ENABLE_INSIGHTS is unset');
     else if (!isEnabled(value)) ok(`ENABLE_INSIGHTS is set in ${from}, and reads as off`);
     else bad(`ENABLE_INSIGHTS is ON (${from}) — admins can read each person's first message; the privacy notice is false on this box`);
+  }
+
+  // ---- Layer 7: no tracing to a connection an ADMIN stored ------------------
+  // 0.8.8 traces to Langfuse unless LANGFUSE_TRACING_ENABLED is false, and
+  // with no LANGFUSE_* keys in the env it sends every trace (each prompt and
+  // answer) to the connection an ADMIN stored through /api/admin/langfuse —
+  // an instructor's own account, for a course.  The image's own
+  // isLangfuseConnectionAvailable() is the verdict, read in this container's
+  // env.  (Keys an operator sets in the env are the operator's own Langfuse,
+  // and that function is false then too.)
+  {
+    console.log('\nLayer 7 — no tracing to a Langfuse connection an ADMIN stored');
+    const api = require('/app/packages/api/dist/index.cjs');
+    if (typeof api.isLangfuseConnectionAvailable !== 'function') {
+      console.log('  --    this image has no stored Langfuse connections');
+    } else if (api.isLangfuseConnectionAvailable()) {
+      bad('a stored Langfuse connection would receive this instance\'s traces — set LANGFUSE_TRACING_ENABLED=false');
+    } else {
+      ok(`stored connections get nothing (LANGFUSE_TRACING_ENABLED=${process.env.LANGFUSE_TRACING_ENABLED ?? 'unset'})`);
+    }
   }
 
   console.log('');

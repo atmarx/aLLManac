@@ -202,6 +202,11 @@ def render_course_env(slug: str, course: dict, models: list[str],
         "ALLOW_EMAIL_LOGIN": "false",
         "ALLOW_REGISTRATION": "false",
         "ALLOW_SOCIAL_LOGIN": "true",
+        # -- no tracing.  0.8.8 traces to Langfuse by default and, with no
+        # LANGFUSE_* keys here, to the connection a course ADMIN stores via
+        # /api/admin/langfuse: the course's chats, to the instructor's own
+        # account (design-walls.md).  The edge refuses that route too. --
+        "LANGFUSE_TRACING_ENABLED": "false",
         # -- what the tab and the login page call this place.  Found on the
         # first real end-to-end provision (2026-09-15): without it every
         # course is "LibreChat", and a student with three courses open has
@@ -419,19 +424,25 @@ endpoints:
 # permissions (/api/admin/roles) — the two things faculty use the panel for —
 # are other routes and pass untouched.
 #
+# /api/admin/langfuse is the second route family that writes the `configs`
+# collection (found reading 0.8.9, present in 0.8.8): PUT /connection stores a
+# Langfuse project, and with no LANGFUSE_* keys in the env every trace (each
+# prompt and answer in the course) goes to it.  The course env turns tracing
+# off; the edge refuses the write as well.
+#
 # The 403 carries X-Almanac-Wall so `just egress-check` can tell the edge's
 # refusal from anything LibreChat would say: a probe that reaches LibreChat
 # at all is a failure, whatever LibreChat answers.
 ADMIN_CONFIG_WALL = """\
 @admin_config_write {
-    path /api/admin/config*
+    path /api/admin/config* /api/admin/langfuse*
     not method GET HEAD
 }
 header @admin_config_write {
     X-Almanac-Wall admin-config
     Content-Type application/json
 }
-respond @admin_config_write `{"error": "Configuration overrides are turned off for course instances on this platform. Groups and role permissions still work; ask a platform admin for anything else."}` 403"""
+respond @admin_config_write `{"error": "Configuration overrides and tracing connections are turned off for course instances on this platform. Groups and role permissions still work; ask a platform admin for anything else."}` 403"""
 
 # Where each course's panel reaches its own chat API.  The panel calls the
 # API server-side (API_SERVER_URL), so pointing it at chat-<slug>:3080
