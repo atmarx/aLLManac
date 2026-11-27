@@ -120,6 +120,8 @@ That one is a stale render, and those courses' tools are refusing until `just re
   FAIL  browser: a base-scope override        PUT    -> 401   (reached LibreChat — the edge let it through)
 ```
 
+The first deploy of `2379df9` (2026-11-27) goes red the same way, on every course: Layer 5's new probe (`storing a Langfuse connection  PUT -> 401`) and Layer 7 (`a stored Langfuse connection would receive this instance's traces`).  The course's vhost and env come from the render, so a course rendered before it has neither wall.  The flagship passes Layer 7 on that first deploy, because its setting is in `compose.yml`.
+
 Stale render again: `just render`, then `just egress-check`.  Because `egress-check` stops the deploy, the checks after it — `course-tokens-check`, `render-check`, the guide refresh — didn't run on that pass; `just deploy` again once it's green.  A Layer 5 FAIL on a box whose render is current means the wall itself isn't holding, and it needs a person.  Overrides an instructor saved *before* the wall still apply; `just fleet` lists them as a finding, and removing one is your call ([design-walls.md](design-walls.md), "...but the admin config API does").
 
 ### 2.  `just agents-seed` — the first time, and when the deploy couldn't
