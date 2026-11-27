@@ -991,6 +991,8 @@ Until 2026-11-22 no container had a memory limit, on boxes whose RAM balloons.  
 
 The caps are `mem_limit: ${MEM_<SERVICE>:-default}` in `compose.yml` and, for a course's containers, in `registrar/render.py` (so a course gets them at the next `just render`).  Defaults are about twice the high-water mark (`memory.peak`, which counts page cache, so it overstates) across four boxes on LibreChat 0.8.8.  **One Mongo serves every course** (`LibreChat_<slug>` databases), and its peak was under 900 MB only because the history is small; it's the cap to raise first, in `.env`.  A container at its cap is killed and restarted by `restart: unless-stopped`, and `docker inspect -f '{{.State.OOMKilled}}'` says so; watch the working set against the limit before that happens.  Re-measure after a LibreChat minor (0.8.9 is next).
 
+**A module's containers and a box's `site/` services need one too** (the testbench, Et Al, the intake, a box's fauxbus).  Nothing in the core `compose.yml` reaches them, and the near-cap alert compares the working set with a non-zero limit, so an uncapped container never shows up.  A sweep on 2026-11-27 found eleven on the portal and one on stable.  The check is `docker inspect -f '{{.Name}} {{.HostConfig.Memory}}' $(docker ps -q)`: anything at 0 except the host's own cAdvisor and node-exporter, which come from the monitoring role and stay uncapped (cAdvisor's 2 GB is reclaimable cache).
+
 ## Orchestration — compose now, k3s short-term *(2026-07-17)*
 
 The **inference fleet migrates first**; `INFERENCE_BASE_URL` is the seam that makes that possible.  The app plane moves only on trigger conditions, not on enthusiasm.

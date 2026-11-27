@@ -11,6 +11,9 @@ services:
   intake:
     profiles: ["intake"]
     build: ./intake
+    # Every container has a cap (docs/design-walls.md, "Memory caps").  Peak
+    # on the homelab portal, 2026-11-27: 74 MiB.
+    mem_limit: ${MEM_INTAKE:-256m}
     environment:
       INTAKE_MCP_TOKEN: ${INTAKE_MCP_TOKEN:?}
       INTAKE_DB: /data/intake.sqlite
