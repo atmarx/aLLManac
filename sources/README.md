@@ -60,7 +60,7 @@ Adding a connector means its class, its host in `EGRESS_ALLOW`, its name in `KNO
 ## What isn't walled
 
 - **An abstract is a stranger's text.**  It's cleaned of markup, capped at 1,500 characters and named as the source's own words, but the model still reads it.  So a room with these tools gets no tool that acts.  The service can't see what else an agent holds; that rule is the agent's builder's to keep.
-- **A search string leaves the box** for the named services, from the box's address, with no name attached.
+- **A search string leaves the box** for the named services, from the box's address, with no name attached.  A test checks it (counsel's verifier, 2026-11-28): no request carries the person's email in a URL, a parameter or a header, and no logger at any level writes the search string or the person.  httpx would log every request URL at INFO, so the server turns it down to warnings.  The User-Agent carries the box's contact (`SOURCES_CONTACT`), which names whoever runs the box, never the person asking.
 
 ## Running it
 

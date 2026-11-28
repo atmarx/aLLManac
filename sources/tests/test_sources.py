@@ -358,6 +358,32 @@ def test_the_tools_read_and_label_their_calls():
         assert list(t.inputSchema["properties"])[0] == "intent"
 
 
+def test_nothing_that_leaves_names_the_person_and_no_log_joins_a_search_to_them(srv, monkeypatch, caplog):
+    """Counsel's verifier (2026-11-28): a search goes out with no name attached.
+    No connector sends the person's email, in a URL, a parameter or a header;
+    and nothing logs the search string, at any level, from any logger."""
+    import logging
+    sent = []
+
+    def capture(request):
+        sent.append((str(request.url), dict(request.headers)))
+        return handler()(request)
+    monkeypatch.setattr(server, "_fetch", connectors.Fetch(
+        httpx.AsyncClient(transport=httpx.MockTransport(capture)), "ua"))
+    who, what = "unmistakable.person@example.edu", "zebrafish regeneration"
+    srv["as_course"]("bio-101", email=who)
+    with caplog.at_level(logging.DEBUG):
+        call("search_sources", {"query": what, "shelves": ["crossref", "europepmc", "wikipedia", "openalex"]})
+        call("look_up_work", {"identifier": "10.1038/nature00870"})
+    assert sent, "nothing went out"
+    for url, headers in sent:
+        blob = (url + " " + " ".join(f"{k}: {v}" for k, v in headers.items())).lower()
+        assert "unmistakable" not in blob and "example.edu" not in blob.replace(
+            server.CONTACT.lower(), "")
+    logged = caplog.text.lower()
+    assert "unmistakable" not in logged and "zebrafish" not in logged
+
+
 def test_health_names_no_key(srv, monkeypatch):
     from starlette.testclient import TestClient
     monkeypatch.setenv("SOURCES_KEY_OPENALEX", "box-key-value")

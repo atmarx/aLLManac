@@ -17,6 +17,7 @@ The reader-facing words (DESCRIPTIONS, the refusals in SAY) are stubs for
 import asyncio
 import hashlib
 import hmac
+import logging
 import os
 import time
 
@@ -46,6 +47,13 @@ ENABLED = [c.strip() for c in os.environ.get(
 LIMIT_MAX = 10
 ENRICH_MAX = 10       # free OpenAlex lookups per search, for the retraction and OA flags
 TIMEOUT = 15.0
+
+# No query log.  httpx logs every request URL, query string included, at INFO;
+# nothing here configures logging, but a box that does must not start writing
+# what people searched for.  The server logs no search and no person beside
+# one (counsel, 2026-11-28: a string must never be joined to who typed it).
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 CONNECTORS = connectors.build(CONTACT if "@" in CONTACT else "")
 
