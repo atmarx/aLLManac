@@ -25,7 +25,9 @@ The working-memory picture is a good guess.  It explains the forgetting and the 
 
 ## What happens
 
-**The model has no memory at all.**  Between one message and the next, the model retains nothing about you or your conversation.
+**The model itself has no memory at all.**  It carries nothing from one message to the next.
+
+That is a statement about the model, and the service around it is a separate matter.  The chat, and the provider that runs the model, may keep what they were sent.  The privacy notice of the chat you are using says what is kept and for how long.
 
 When you send your fortieth message, the chat software sends the model the entire conversation from message one, with your new message on the end, and asks it to continue.  The model reads all of it, writes a reply, and forgets every word.  When you type again, the whole conversation is sent once more, one exchange longer.
 
@@ -88,6 +90,6 @@ An assistant's own instructions are usually kept.  Chat software and model serve
 
 ## Try it yourself
 
-Find any place that reports your own usage, and compare the two token figures, the "in" number against the "out" number.
+Not every chat shows you your own usage.  If yours does, open that report and compare the two token figures, the "in" number against the "out" number.
 
 On almost any real account, "in" is ten to fifty times larger than "out."  The size of that ratio comes from your conversations being re-sent on every turn.

@@ -33,6 +33,8 @@ Putting a forty-page document into a conversation to ask about one table is a la
 
 Pasting only the paragraph you mean is usually better as well as cheaper.  The model does not have to weigh thirty-nine irrelevant pages while it works out what you want, so the answer is more focused.
 
+A smaller paste is still a paste.  Whatever you put in goes to the model's provider, and the terms of use of the chat you are in say what to leave out altogether.  Read that part before you paste anything.
+
 ## 3. Which model you point at
 
 Where you are given a choice of model, the choice matters.  Models differ in price by more than an order of magnitude, and the most capable model is not automatically the right one for a simple task like reformatting a list.

@@ -48,13 +48,13 @@ Tokens are the **billing unit**.  Every request is priced by adding up the token
 
 Tokens are also the **capacity unit**.  Every model has a limit on how much text it can consider at once, called its *context window*, and that limit is counted in the same tokens.  In this sense tokens measure space.
 
-The two uses of tokens behave differently.  Spending accumulates forever: every token you spend is added to a running total that does not reset.  Capacity does not accumulate at all.  The context window is measured fresh on every request, and what fills it is the conversation you are currently in.
+The two uses of tokens behave differently.  Spending accumulates.  Every token you spend is added to a running total, and starting a new conversation does not reset it.  Capacity does not accumulate at all.  The context window is measured fresh on every request, and what fills it is the conversation you are currently in.
 
 Confusing billing and capacity produces the common picture of context as a tank.  People notice the capacity limit behaving like a container, notice the spending total going up, and conclude that one causes the other.  The two are related, but not in that way.  [What context actually is](context-is-the-conversation.md) explains how they are related.
 
 ## Try it yourself
 
-Find any place that reports your own usage: a usage report, a dashboard, a bill.  It will have a line something like this one:
+Not every chat shows you your own usage.  If yours does, open that report and look for a line something like the one below.  If it does not, the example works on its own.
 
 ```
 Total: 412 requests · 1,840,220 tokens (1,790,118 in / 50,102 out)
