@@ -1,0 +1,77 @@
+# The sources service
+
+Scholarly records for a course, from named sources only.  A course's agent searches the services its instructor chose (its *shelves*) and gets back records: title, authors, year, venue, DOI or other ID, a link, whether it's peer reviewed or retracted when the source says, open access and its license, citation count, and the abstract as quoted text.  Records, never pages.  There is no open web search here, and nothing in it acts: every tool only reads.
+
+It came from xram's steer of 2026-11-28 for classes: "search tools that go to trusted locations and pull from richly annotated data sources".
+
+## The tools
+
+| Tool | What it does |
+|---|---|
+| `search_sources(intent, query, shelves?, limit?)` | Searches the course's shelves, or the ones named, `limit` records each (at most 10) |
+| `look_up_work(intent, identifier)` | One work by DOI, PubMed ID, PMC ID, ERIC ID, OpenAlex ID or `wikipedia:` title: to check a citation exists and whether it's retracted |
+| `list_shelves(intent)` | What this course can search |
+
+`intent` comes first in each, so the chat labels the call with it.  The descriptions and the refusals (`DESCRIPTIONS` and `SAY` in `server.py`) are stubs for the pedagogy lead to rewrite.
+
+## The shelves
+
+| Shelf | Source | Host | Searching costs | Flags it asserts |
+|---|---|---|---|---|
+| `crossref` | Crossref | `api.crossref.org` | nothing | retracted (yes only), preprint |
+| `europepmc` | Europe PMC | `www.ebi.ac.uk` | nothing | retracted (yes only), open access, preprint |
+| `eric` | ERIC | `api.ies.ed.gov` | nothing | peer reviewed (yes or no) |
+| `wikipedia` | Wikipedia (English) | `en.wikipedia.org` | nothing | not peer reviewed; CC BY-SA |
+| `openalex` | OpenAlex | `api.openalex.org` | $0.001 a search; lookups free | retracted (yes or no), open access, preprint |
+
+`peer_reviewed` and `retracted` are three-valued: yes, no, or the source doesn't say.  Unknown never reads as no.
+
+**OpenAlex is searched only when it's named,** because each search spends a shared daily budget (keyless: $0.10 a day, about 100 searches).  A course with `openalex` on its shelves still gets its free lookups: every record with a DOI from another source is looked up there, which adds the retraction and open-access flags Crossref doesn't assert.  A spent budget comes back as a sentence the model can pass on, and the other shelves still answer.
+
+## Who's asking, and what they may search
+
+A course's chat proves itself the way it does to usage-mcp and the course service (decision 32): `X-Course` plus that course's own token, derived from `COURSE_MCP_SECRET` for `sources|<slug>`.  There's no front-door token; only courses search.
+
+Which shelves a course has comes from `shelves.yaml`, which the provisioner renders from the course record's `sources:` list on every fleet render.  The service reads nothing else for it, so a shelf can't be granted from the chat or by the model, and an archived course is refused.
+
+```yaml
+# registrar/courses.yaml
+courses:
+  bio101-2027spring:
+    sources: [crossref, europepmc, wikipedia, openalex]
+```
+
+Then `just render`.  The course's `librechat.yaml` gets a `{prefix}-sources` server and its chat joins the `sources` network.  Staff attach the server to an agent, as with the other two.  A course without `sources:` gets none of this.
+
+## Keys: whose, and for what
+
+Each connector declares one of two kinds (`auth` in `connectors.py`), and `key_for(source, email)` in `server.py` is the only place a key is chosen:
+
+- **budget**: an open source, where a key only buys more calls.  The box's shared key (`SOURCES_KEY_<SHELF>` in `.env`; empty is keyless).  A person's own key will go in its place once there's a home for one; where that is (the escrow, or elsewhere) isn't decided, so `customUserVars` isn't wired.
+- **identity**: an access-controlled source, where a key says who is asking.  The person's own credential only.  The box's key is never used for one, so no service account sees everything.  None of today's connectors is one.
+
+## Egress: two walls
+
+1. **Each connector reaches one fixed host,** over HTTPS.  `Fetch` refuses any other host, including a redirect to one; a redirect on the same host is followed, at most three times.
+2. **The container has no route out.**  It's on the internal `sources` network only.  Its one way out is `sources-egress` (`egress.py`, same image), a CONNECT proxy that tunnels to port 443 of exactly the connectors' hosts, resolves the name itself, and refuses an address that isn't public.  It logs host and bytes per tunnel, never a path or a query.  A test checks its `EGRESS_ALLOW` in `compose.yml` equals the connectors' hosts.
+
+Adding a connector means its class, its host in `EGRESS_ALLOW`, its name in `KNOWN_SOURCES` (`registrar/planes/config.py`), and recorded fixtures.
+
+## What isn't walled
+
+- **An abstract is a stranger's text.**  It's cleaned of markup, capped at 1,500 characters and named as the source's own words, but the model still reads it.  So a room with these tools gets no tool that acts.  The service can't see what else an agent holds; that rule is the agent's builder's to keep.
+- **A search string leaves the box** for the named services, from the box's address, with no name attached.
+
+## Running it
+
+```bash
+# .env: add `sources` to COMPOSE_PROFILES; SOURCES_CONTACT and SOURCES_KEY_OPENALEX are optional
+just up
+just sources-check      # each source answers, and the wall holds
+```
+
+`/health` lists each connector: on or off, its kind, whether a box key is present (never the key), its last good call and its last error.
+
+Tests run on recorded answers (`tests/fixtures/`), so they never reach the network:
+
+    python -m pytest sources/tests

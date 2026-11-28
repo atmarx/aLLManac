@@ -1,0 +1,326 @@
+{
+ "meta": {},
+ "results": [
+  {
+   "id": "https://openalex.org/W2559438515",
+   "doi": "https://doi.org/10.1016/j.jtbi.2016.11.027",
+   "display_name": "A shadow detector for photosynthesis efficiency",
+   "title": "A shadow detector for photosynthesis efficiency",
+   "publication_year": 2016,
+   "type": "article",
+   "primary_location": {
+    "id": "doi:10.1016/j.jtbi.2016.11.027",
+    "doi": "https://doi.org/10.1016/j.jtbi.2016.11.027",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.1016/j.jtbi.2016.11.027",
+    "pdf_url": "https://www.sciencedirect.com/science/article/am/pii/S0022519316304052",
+    "source": {
+     "id": "https://openalex.org/S109682412",
+     "display_name": "Journal of Theoretical Biology",
+     "issn_l": "0022-5193",
+     "issn": [
+      "0022-5193",
+      "1095-8541"
+     ],
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": true,
+     "listed_in": [
+      "anvur-scientific",
+      "cwts-core",
+      "dongbi-b",
+      "doyens",
+      "jufo-2",
+      "ki-jl-1",
+      "medline",
+      "norway-1",
+      "poland-70",
+      "russia-white-list-1",
+      "vabb-shw"
+     ],
+     "host_organization": "https://openalex.org/P4310320990",
+     "host_organization_name": "Elsevier BV",
+     "host_organization_lineage": [
+      "https://openalex.org/P4310320990"
+     ],
+     "host_organization_lineage_names": [
+      "Elsevier BV"
+     ],
+     "type": "journal"
+    },
+    "license": null,
+    "license_id": null,
+    "version": "acceptedVersion",
+    "is_accepted": true,
+    "is_published": false,
+    "raw_source_name": "Journal of Theoretical Biology",
+    "raw_type": "journal-article"
+   },
+   "best_oa_location": {
+    "id": "doi:10.1016/j.jtbi.2016.11.027",
+    "doi": "https://doi.org/10.1016/j.jtbi.2016.11.027",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.1016/j.jtbi.2016.11.027",
+    "pdf_url": "https://www.sciencedirect.com/science/article/am/pii/S0022519316304052",
+    "source": {
+     "id": "https://openalex.org/S109682412",
+     "display_name": "Journal of Theoretical Biology",
+     "issn_l": "0022-5193",
+     "issn": [
+      "0022-5193",
+      "1095-8541"
+     ],
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": true,
+     "listed_in": [
+      "anvur-scientific",
+      "cwts-core",
+      "dongbi-b",
+      "doyens",
+      "jufo-2",
+      "ki-jl-1",
+      "medline",
+      "norway-1",
+      "poland-70",
+      "russia-white-list-1",
+      "vabb-shw"
+     ],
+     "host_organization": "https://openalex.org/P4310320990",
+     "host_organization_name": "Elsevier BV",
+     "host_organization_lineage": [
+      "https://openalex.org/P4310320990"
+     ],
+     "host_organization_lineage_names": [
+      "Elsevier BV"
+     ],
+     "type": "journal"
+    },
+    "license": null,
+    "license_id": null,
+    "version": "acceptedVersion",
+    "is_accepted": true,
+    "is_published": false,
+    "raw_source_name": "Journal of Theoretical Biology",
+    "raw_type": "journal-article"
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "bronze",
+    "oa_url": "https://www.sciencedirect.com/science/article/am/pii/S0022519316304052",
+    "any_repository_has_fulltext": true
+   },
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5113609814",
+      "display_name": "Kang-Ling Liao",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I114027177",
+       "display_name": "University of North Carolina at Chapel Hill",
+       "ror": "https://ror.org/0130frc33",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I114027177"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kang-Ling Liao",
+     "raw_affiliation_strings": [
+      "Department of Biology, University of North Carolina at Chapel Hill, Chapel Hill, NC 27599, USA"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Department of Biology, University of North Carolina at Chapel Hill, Chapel Hill, NC 27599, USA",
+       "institution_ids": [
+        "https://openalex.org/I114027177"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": null,
+      "display_name": "Roger D. Jones",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I108468826",
+       "display_name": "Stevens Institute of Technology",
+       "ror": "https://ror.org/02z43xh36",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I108468826"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Roger D. Jones",
+     "raw_affiliation_strings": [
+      "Center for Complex Systems and Enterprises, Stevens Institute of Technology, Hoboken, NJ 07030, USA"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Center for Complex Systems and Enterprises, Stevens Institute of Technology, Hoboken, NJ 07030, USA",
+       "institution_ids": [
+        "https://openalex.org/I108468826"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5027771151",
+      "display_name": "Patrick C. McCarter",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I114027177",
+       "display_name": "University of North Carolina at Chapel Hill",
+       "ror": "https://ror.org/0130frc33",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I114027177"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Patrick McCarter",
+     "raw_affiliation_strings": [
+      "Department of Pharmacology, University of North Carolina at Chapel Hill, Chapel Hill, NC 27599, USA"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Department of Pharmacology, University of North Carolina at Chapel Hill, Chapel Hill, NC 27599, USA",
+       "institution_ids": [
+        "https://openalex.org/I114027177"
+       ]
+      }
+     ]
+    }
+   ],
+   "cited_by_count": 26,
+   "is_retracted": false,
+   "abstract_inverted_index": null
+  },
+  {
+   "id": "https://openalex.org/W2008481508",
+   "doi": "https://doi.org/10.1515/jnet.1984.9.1.55",
+   "display_name": "Thermodynamic Estimation of Photosynthesis Efficiency",
+   "title": "Thermodynamic Estimation of Photosynthesis Efficiency",
+   "publication_year": 1984,
+   "type": "article",
+   "primary_location": {
+    "id": "doi:10.1515/jnet.1984.9.1.55",
+    "doi": "https://doi.org/10.1515/jnet.1984.9.1.55",
+    "is_oa": false,
+    "landing_page_url": "https://doi.org/10.1515/jnet.1984.9.1.55",
+    "pdf_url": null,
+    "source": {
+     "id": "https://openalex.org/S201183278",
+     "display_name": "Journal of Non-Equilibrium Thermodynamics",
+     "issn_l": "0340-0204",
+     "issn": [
+      "0340-0204",
+      "1437-4358"
+     ],
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": true,
+     "listed_in": [
+      "cwts-core",
+      "dongbi-c",
+      "jufo-1",
+      "norway-1",
+      "poland-70",
+      "russia-white-list-1"
+     ],
+     "host_organization": "https://openalex.org/P4310313990",
+     "host_organization_name": "De Gruyter",
+     "host_organization_lineage": [
+      "https://openalex.org/P4310313990"
+     ],
+     "host_organization_lineage_names": [
+      "De Gruyter"
+     ],
+     "type": "journal"
+    },
+    "license": null,
+    "license_id": null,
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": "Journal of Non-Equilibrium Thermodynamics",
+    "raw_type": "journal-article"
+   },
+   "best_oa_location": null,
+   "open_access": {
+    "is_oa": false,
+    "oa_status": "closed",
+    "oa_url": null,
+    "any_repository_has_fulltext": false
+   },
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5052676699",
+      "display_name": "J. Fletcher Osterle",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "J. F. Osterle",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    }
+   ],
+   "cited_by_count": 4,
+   "is_retracted": false,
+   "abstract_inverted_index": null
+  }
+ ],
+ "group_by": []
+}

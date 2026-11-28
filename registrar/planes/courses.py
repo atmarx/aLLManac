@@ -23,6 +23,7 @@ from .config import (
     EMAILISH_RE,
     EXPORT_WINDOW_DAYS,
     KNOWN_CAPABILITIES,
+    KNOWN_SOURCES,
     MAX_FUSE,
     SLUG_RE,
     ALMANAC_DOMAIN,
@@ -238,6 +239,12 @@ def load_courses() -> dict:
             # (design-walls.md, "MCP servers staff add").
             "mcp_domains": [str(x).strip().lower() for x in (c.get("mcp_domains") or [])
                             if str(x).strip()],
+            # Which scholarly sources the course searches (sources/, its
+            # connectors).  Renders to sources/shelves.yaml, the service's only
+            # authority, and declares the server in the course's chat.  Empty
+            # or absent: the course has no sources server at all.
+            "sources": [str(x).strip().lower() for x in (c.get("sources") or [])
+                        if str(x).strip()],
             "group": str(c.get("group") or ""),
             "students": [str(e).strip().lower() for e in (c.get("students") or [])],
             "aliases": {str(k).strip().lower(): [str(a).strip().lower() for a in (v or [])]
@@ -574,6 +581,10 @@ def validate_courses() -> tuple[list[str], list[str]]:
                               "for it, so an IP, a container name or localhost here "
                               "would open the platform's own network to tool servers")
 
+        for x in [str(x).strip().lower() for x in (c.get("sources") or []) if str(x).strip()]:
+            if x not in KNOWN_SOURCES:
+                errors.append(f"{where}.sources: {x!r} isn't a source the sources service "
+                              f"has.  Known: {', '.join(KNOWN_SOURCES)}")
         rec = {"closed": _stamp(c.get("closed")), "archived": _stamp(c.get("archived"))}
         for k in ("closed", "archived"):
             if rec[k]:

@@ -215,7 +215,7 @@ TELLS = re.compile(r"\bload-bearing\b|\bhonest(?:ly|y)?\b|\bdoors?\b"
 # same two lists as the pages.  Module docstrings, comments and the
 # docstrings of anything that isn't an @mcp.tool are for whoever maintains
 # the code, so they are skipped.
-SPOKEN = ["registrar/server.py", "usage-mcp/server.py",
+SPOKEN = ["registrar/server.py", "usage-mcp/server.py", "sources/server.py",
           "registrar/planes/exports.py", "registrar/planes/notify.py",
           "scripts/deploy_status.py"]
 

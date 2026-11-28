@@ -918,6 +918,12 @@ Check `retentionMode`, `indexSync`, `retainAgentFiles` and `Landing.tsx` on each
 
 Upstream's condition is "enable only after every replica and rollback target reads retained file destinations": 0.8.9 can leave a marker where 0.8.8 expects a file.  We run one replica.  So the setting is on in the course render and the tracked flagship config (a box's `site/` flagship config needs it by hand, as with `fileSearch`), and **a box that has run 0.8.9 doesn't roll back to 0.8.8** without first checking its files.  0.8.8 ignores the key, so stable carries it harmlessly until it moves.
 
+## A scholarly source answers `curl` and refuses the service *(measured 2026-11-28)*
+
+Wikipedia's REST API answered `curl` with a bare User-Agent and refused Python's httpx with the same one: 403, "Please respect our robot policy".  Any contact in the User-Agent, a URL or a `mailto:`, turns it to 200.  So the sources service always sends one: `SOURCES_CONTACT`, defaulting in compose to the box's own chat address.  Crossref takes an email as `mailto` for its polite pool, and gets it only when the contact is one.  A connector that works from a shell and fails in the container is this before it is the egress proxy; `just sources-check` tells the two apart, since it reports the source's status code.
+
+Two more facts the sources service is built around, from the same day: **OpenAlex charges a search** ($0.001; keyless gets $0.10 a day, about 100) **and not a lookup by DOI or ID**, so courses search the free sources and OpenAlex only by name, and OpenAlex's free lookup adds the retraction and open-access flags.  And **only some sources assert each flag**: ERIC says peer reviewed yes or no, OpenAlex says retracted yes or no, Crossref and Europe PMC say retracted only when it's yes.  A record's `peer_reviewed` and `retracted` are three-valued, and unknown must never read as no.
+
 ## Hiding the paperclip starves the agent *(measured on 0.8.8, 2026-11-12)*
 
 The staff portal's rooms take no attachments.  The only setting that removes the composer's paperclip is `fileConfig.endpoints.<the agent's provider endpoint>.disabled: true`, because the composer looks up the file config of the agent's *provider* (the custom endpoint, `Portal` there), not `agents`.  **Don't use it on a box whose agents carry knowledge.**

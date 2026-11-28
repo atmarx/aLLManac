@@ -1,0 +1,312 @@
+{
+ "status": "ok",
+ "message-type": "work-list",
+ "message-version": "1.0.0",
+ "message": {
+  "facets": {},
+  "total-results": 597102,
+  "items": [
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2026,
+       11,
+       11
+      ]
+     ],
+     "date-time": "2026-11-11T13:00:26Z",
+     "timestamp": 1794402026767,
+     "version": "4.9.0"
+    },
+    "publisher-location": "Berlin, Heidelberg",
+    "reference-count": 33,
+    "publisher": "Springer Berlin Heidelberg",
+    "isbn-type": [
+     {
+      "value": "9783642665073",
+      "type": "print"
+     },
+     {
+      "value": "9783642665059",
+      "type": "electronic"
+     }
+    ],
+    "published-print": {
+     "date-parts": [
+      [
+       1977
+      ]
+     ]
+    },
+    "DOI": "10.1007/978-3-642-66505-9_6",
+    "type": "book-chapter",
+    "created": {
+     "date-parts": [
+      [
+       2011,
+       11,
+       2
+      ]
+     ],
+     "date-time": "2011-11-02T06:40:28Z",
+     "timestamp": 1320216028000
+    },
+    "page": "125-135",
+    "source": "Crossref",
+    "is-referenced-by-count": 8,
+    "title": [
+     "Light Conversion Efficiency in Photosynthesis"
+    ],
+    "prefix": "10.1007",
+    "author": [
+     {
+      "given": "R. J.",
+      "family": "Radmer",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "B.",
+      "family": "Kok",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "member": "297",
+    "container-title": [
+     "Photosynthesis I"
+    ],
+    "language": "en",
+    "deposited": {
+     "date-parts": [
+      [
+       2021,
+       12,
+       13
+      ]
+     ],
+     "date-time": "2021-12-13T18:04:40Z",
+     "timestamp": 1639418680000
+    },
+    "score": 20.288914,
+    "resource": {
+     "primary": {
+      "URL": "http://link.springer.com/10.1007/978-3-642-66505-9_6"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       1977
+      ]
+     ]
+    },
+    "ISBN": [
+     "9783642665073",
+     "9783642665059"
+    ],
+    "references-count": 33,
+    "URL": "https://doi.org/10.1007/978-3-642-66505-9_6",
+    "relation": {
+     "is-part-of": [
+      {
+       "id-type": "doi",
+       "id": "https://doi.org/10.1007/978-3-642-66505-9",
+       "asserted-by": "object"
+      }
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       1977
+      ]
+     ]
+    }
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2025,
+       10,
+       19
+      ]
+     ],
+     "date-time": "2025-10-19T18:06:17Z",
+     "timestamp": 1760897177777,
+     "version": "3.43.0"
+    },
+    "reference-count": 41,
+    "publisher": "Springer Science and Business Media LLC",
+    "issue": "2",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         1997,
+         5,
+         1
+        ]
+       ],
+       "date-time": "1997-05-01T00:00:00Z",
+       "timestamp": 862444800000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.springernature.com/gp/researchers/text-and-data-mining"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         1997,
+         5,
+         1
+        ]
+       ],
+       "date-time": "1997-05-01T00:00:00Z",
+       "timestamp": 862444800000
+      },
+      "content-version": "vor",
+      "delay-in-days": 0,
+      "URL": "https://www.springernature.com/gp/researchers/text-and-data-mining"
+     }
+    ],
+    "short-container-title": [
+     "Photosynthesis Research"
+    ],
+    "published-print": {
+     "date-parts": [
+      [
+       1997,
+       5
+      ]
+     ]
+    },
+    "DOI": "10.1023/a:1005849507875",
+    "type": "journal-article",
+    "created": {
+     "date-parts": [
+      [
+       2002,
+       12,
+       21
+      ]
+     ],
+     "date-time": "2002-12-21T18:56:21Z",
+     "timestamp": 1040496981000
+    },
+    "page": "175-185",
+    "source": "Crossref",
+    "is-referenced-by-count": 20,
+    "title": [
+     "Carotenoid-sensitized photosynthesis: Quantum efficiency, fluorescence and energy transfer"
+    ],
+    "prefix": "10.1007",
+    "volume": "52",
+    "author": [
+     {
+      "given": "Herbert J.",
+      "family": "Dutton",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "297",
+    "container-title": [
+     "Photosynthesis Research"
+    ],
+    "language": "en",
+    "deposited": {
+     "date-parts": [
+      [
+       2025,
+       8,
+       5
+      ]
+     ],
+     "date-time": "2025-08-05T11:42:11Z",
+     "timestamp": 1754394131000
+    },
+    "score": 19.874203,
+    "resource": {
+     "primary": {
+      "URL": "https://link.springer.com/10.1023/A:1005849507875"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       1997,
+       5
+      ]
+     ]
+    },
+    "references-count": 41,
+    "journal-issue": {
+     "issue": "2",
+     "published-print": {
+      "date-parts": [
+       [
+        1997,
+        5
+       ]
+      ]
+     }
+    },
+    "alternative-id": [
+     "139512"
+    ],
+    "URL": "https://doi.org/10.1023/a:1005849507875",
+    "ISSN": [
+     "0166-8595",
+     "1573-5079"
+    ],
+    "issn-type": [
+     {
+      "type": "print",
+      "value": "0166-8595"
+     },
+     {
+      "type": "electronic",
+      "value": "1573-5079"
+     }
+    ],
+    "published": {
+     "date-parts": [
+      [
+       1997,
+       5
+      ]
+     ]
+    }
+   }
+  ],
+  "items-per-page": 2,
+  "query": {
+   "start-index": 0,
+   "search-terms": "photosynthesis efficiency"
+  }
+ }
+}

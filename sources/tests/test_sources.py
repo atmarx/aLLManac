@@ -1,0 +1,445 @@
+"""The sources service, against recorded responses: no test here reaches the network.
+
+    python -m pytest sources/tests
+
+fixtures/ holds real answers from each source, recorded 2026-11-28 and trimmed
+to the fields the connectors read.  `just sources-live` (on a box) is the
+check against the live services.
+"""
+
+import asyncio
+import json
+import os
+import sys
+from pathlib import Path
+
+import httpx
+import pytest
+import yaml
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+REPO = ROOT.parent
+sys.path.insert(0, str(ROOT))
+
+os.environ["COURSE_MCP_SECRET"] = "test-secret"
+os.environ["SOURCES_CONTACT"] = "https://example.edu/contact"
+
+import connectors  # noqa: E402
+import egress  # noqa: E402
+import records  # noqa: E402
+import server  # noqa: E402
+
+FIX = HERE / "fixtures"
+
+
+def fixture(name):
+    return json.loads((FIX / name).read_text())
+
+
+# Requests by (host, path) to the recorded answer; a test can override one.
+ROUTES = {
+    ("api.openalex.org", "/works"): ("openalex-search.json", 200),
+    ("api.openalex.org", "/works/doi:10.1016/j.jtbi.2016.11.027"): ("openalex-doi.json", 200),
+    ("api.openalex.org", "/works/doi:10.1038/nature00870"): ("openalex-retracted.json", 200),
+    ("api.crossref.org", "/works"): ("crossref-search.json", 200),
+    ("api.crossref.org", "/works/10.1038/nature00870"): ("crossref-retracted.json", 200),
+    ("www.ebi.ac.uk", "/europepmc/webservices/rest/search"): ("europepmc-search.json", 200),
+    ("api.ies.ed.gov", "/eric/"): ("eric-search.json", 200),
+    ("en.wikipedia.org", "/w/rest.php/v1/search/page"): ("wikipedia-search.json", 200),
+}
+
+
+def handler(overrides=None, seen=None):
+    overrides = overrides or {}
+
+    def handle(request: httpx.Request):
+        key = (request.url.host, request.url.path)
+        if seen is not None:
+            seen.append((request.url.host, request.url.path, dict(request.url.params)))
+        if key in overrides:
+            return overrides[key](request)
+        if key[0] == "en.wikipedia.org" and key[1].startswith("/api/rest_v1/page/summary/"):
+            s = fixture("wikipedia-summary.json")
+            s["title"] = httpx.URL(request.url).path.rsplit("/", 1)[-1].replace("_", " ")
+            return httpx.Response(200, json=s)
+        if key in ROUTES:
+            name, code = ROUTES[key]
+            return httpx.Response(code, json=fixture(name))
+        return httpx.Response(404, json={"error": "not found"})
+    return handle
+
+
+def make_fetch(overrides=None, seen=None):
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler(overrides, seen)))
+    return connectors.Fetch(client, "test")
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+C = connectors.build()
+
+
+# ---------------------------------------------------------------- records
+def test_outside_text_is_made_plain_and_capped():
+    t, cut = records.clean("<jats:p>An <b>abstract</b> &amp; more‮\x07 ![x](https://evil.example/q)</jats:p>", 1500)
+    assert t == "An abstract & more ! [x](https://evil.example/q)" and not cut
+    t, cut = records.clean("word " * 1000, records.ABSTRACT_MAX)
+    assert cut and len(t) <= records.ABSTRACT_MAX + 1 and t.endswith("…")
+
+
+@pytest.mark.parametrize("raw, want", [
+    ("https://doi.org/10.1038/Nature00870", "10.1038/nature00870"),
+    ("doi:10.1000/xyz", "10.1000/xyz"), ("10.1000/xyz", "10.1000/xyz"),
+    ("not a doi", None), ("", None), (None, None),
+])
+def test_dois_are_normalized(raw, want):
+    assert records.doi(raw) == want
+
+
+@pytest.mark.parametrize("bad", [
+    {"kind": "podcast"}, {"url": "http://example.org/x"}, {"url": "javascript:alert(1)"},
+    {"peer_reviewed": "yes"}, {"cited_by": -1}, {"year": "soon"}, {"title": " "},
+    {"ids": {"isbn": "123"}},
+])
+def test_a_record_out_of_shape_is_refused(bad):
+    base = dict(kind="article", title="T", source="S", url="https://example.org/x")
+    with pytest.raises(records.OutOfShape):
+        records.record(**{**base, **bad})
+
+
+def test_the_reserved_fields_are_there_and_empty():
+    r = records.record(kind="article", title="T", source="S", url="https://example.org/x")
+    assert r["rights"] is None and r["thumbnail"] is None
+    assert "image" in records.RESERVED_KINDS and "image" not in records.KINDS
+
+
+def test_a_known_flag_is_never_overwritten_by_unknown():
+    r = records.record(kind="article", title="T", source="S", url="https://example.org/x", retracted=None)
+    records.merge_flags(r, {"retracted": True, "is_oa": None})
+    assert r["retracted"] is True
+    records.merge_flags(r, {"retracted": None})
+    assert r["retracted"] is True
+
+
+# ---------------------------------------------------------------- connectors
+def test_each_source_comes_back_as_records():
+    f = make_fetch()
+    got = {name: run(c.search(f, "photosynthesis efficiency", 2)) for name, c in C.items()}
+    assert all(len(v) >= 1 for v in got.values()), {k: len(v) for k, v in got.items()}
+    for name, recs in got.items():
+        for r in recs:
+            assert r["source"] == C[name].label and r["url"].startswith("https://")
+    assert got["eric"][0]["peer_reviewed"] is True             # ERIC says so
+    assert got["openalex"][0]["retracted"] is False            # OpenAlex says so
+    assert got["crossref"][0]["retracted"] is None             # Crossref only ever says yes
+    assert got["wikipedia"][0]["kind"] == "entry" and got["wikipedia"][0]["peer_reviewed"] is False
+
+
+def test_a_preprint_is_never_called_peer_reviewed():
+    pre = C["europepmc"]._record({"id": "PPR1", "source": "PPR", "title": "A preprint",
+                                  "pubTypeList": {"pubType": ["Preprint"]}})
+    assert pre["kind"] == "preprint" and pre["peer_reviewed"] is False
+    pre = C["openalex"]._record({"id": "https://openalex.org/W1", "type": "preprint",
+                                 "display_name": "Another"})
+    assert pre["peer_reviewed"] is False
+
+
+def test_a_retraction_is_flagged_by_both_sources_that_know():
+    f = make_fetch()
+    for name in ("openalex", "crossref"):
+        r = run(C[name].look_up(f, ("doi", "10.1038/nature00870")))
+        assert r["retracted"] is True, name
+
+
+def test_one_record_out_of_shape_is_dropped_not_the_answer():
+    data = fixture("crossref-search.json")
+    data["message"]["items"].append({"type": "component", "DOI": "10.1/x", "title": ["a table"]})
+    data["message"]["items"].append({"type": "journal-article", "DOI": "10.1/y", "title": []})
+    f = make_fetch({("api.crossref.org", "/works"): lambda r: httpx.Response(200, json=data)})
+    recs = run(C["crossref"].search(f, "q", 10))
+    assert len(recs) == len(fixture("crossref-search.json")["message"]["items"])
+
+
+def test_a_redirect_off_the_sources_host_is_refused():
+    f = make_fetch({("api.crossref.org", "/works"): lambda r: httpx.Response(
+        302, headers={"location": "https://evil.example/steal"})})
+    with pytest.raises(connectors.SourceError) as e:
+        run(C["crossref"].search(f, "q", 2))
+    assert e.value.kind == "down" and f.last_error["crossref"] == "redirect-off-host"
+
+
+def test_a_redirect_on_the_same_host_is_followed():
+    f = make_fetch({("api.crossref.org", "/old"): lambda r: httpx.Response(
+        301, headers={"location": "/works?query=q"})})
+    data = run(f.get(C["crossref"], "/old"))
+    assert data["message"]["items"]
+
+
+@pytest.mark.parametrize("response, kind", [
+    (httpx.Response(429, json={"reason": "daily_budget"}), "spent"),
+    (httpx.Response(429, json={"reason": "rate_limit"}), "busy"),
+    (httpx.Response(500, text="oops"), "down"),
+    (httpx.Response(200, text="<html>"), "down"),
+])
+def test_a_source_that_cant_answer_says_how(response, kind):
+    f = make_fetch({("api.openalex.org", "/works"): lambda r: response})
+    with pytest.raises(connectors.SourceError) as e:
+        run(C["openalex"].search(f, "q", 2))
+    assert e.value.kind == kind
+
+
+@pytest.mark.parametrize("text, want", [
+    ("10.1038/nature00870", ("doi", "10.1038/nature00870")),
+    ("https://doi.org/10.1038/NATURE00870", ("doi", "10.1038/nature00870")),
+    ("PMID 41092460", ("pmid", "41092460")), ("pmc12586319", ("pmcid", "PMC12586319")),
+    ("EJ1296630", ("eric", "EJ1296630")), ("W2559438515", ("openalex", "W2559438515")),
+    ("wikipedia: Calvin cycle", ("wikipedia", "Calvin cycle")),
+    ("https://en.wikipedia.org/wiki/Calvin_cycle", ("wikipedia", "Calvin cycle")),
+    ("the paper about plants", None),
+])
+def test_identifiers_are_recognized(text, want):
+    assert connectors.parse_id(text) == want
+
+
+def test_the_egress_allowlist_in_compose_is_exactly_the_connectors_hosts():
+    compose = yaml.safe_load((REPO / "compose.yml").read_text())
+    allow = compose["services"]["sources-egress"]["environment"]["EGRESS_ALLOW"]
+    assert sorted(allow.split(",")) == connectors.HOSTS
+
+
+# ---------------------------------------------------------------- the server
+SHELVES = {"courses": {
+    "bio-101": {"shelves": ["crossref", "europepmc", "wikipedia", "openalex"], "archived": False},
+    "edu-200": {"shelves": ["eric"], "archived": False},
+    "old-100": {"shelves": ["crossref"], "archived": True},
+    "empty-1": {"shelves": [], "archived": False},
+}}
+
+
+@pytest.fixture
+def srv(tmp_path, monkeypatch):
+    p = tmp_path / "shelves.yaml"
+    p.write_text(yaml.safe_dump(SHELVES))
+    monkeypatch.setattr(server, "SHELVES_PATH", str(p))
+    server._shelves_cache.update(mtime=None, data={}, error=None)
+    seen = []
+    monkeypatch.setattr(server, "_fetch", make_fetch(seen=seen))
+    state = {"headers": {}, "seen": seen}
+    monkeypatch.setattr(server, "get_http_headers", lambda include=None: state["headers"])
+
+    def as_course(slug, token=None, email="student@example.edu"):
+        state["headers"] = {"authorization": f"Bearer {token or server._course_token(slug)}",
+                            "x-course": slug, "x-user-email": email}
+    state["as_course"] = as_course
+    return state
+
+
+def call(tool, args):
+    from fastmcp import Client
+
+    async def go():
+        async with Client(server.build()) as c:
+            return await c.call_tool(tool, args, raise_on_error=False)
+    return asyncio.run(go())
+
+
+def test_the_token_is_the_one_the_provisioner_derives():
+    sys.path.insert(0, str(REPO / "registrar"))
+    import render
+    render.COURSE_MCP_SECRET = server.COURSE_MCP_SECRET
+    assert render.course_mcp_token("sources", "bio-101") == server._course_token("bio-101")
+
+
+@pytest.mark.parametrize("who", [
+    {"slug": "bio-101", "token": "0" * 64},           # wrong token
+    {"slug": "nope-1"},                                # a course the shelves don't know
+    {"slug": "old-100"},                               # archived
+    {"slug": "bio-101", "email": "{{LIBRECHAT_USER_EMAIL}}"},
+])
+def test_a_caller_that_cant_be_proven_is_refused(srv, who):
+    srv["as_course"](**who)
+    r = call("search_sources", {"query": "photosynthesis"})
+    assert r.is_error and not srv["seen"]
+
+
+def test_no_secret_means_no_course_at_all(srv, monkeypatch):
+    srv["as_course"]("bio-101")
+    monkeypatch.setattr(server, "COURSE_MCP_SECRET", "")
+    assert call("search_sources", {"query": "x"}).is_error
+
+
+def test_a_course_searches_its_free_shelves_and_openalex_only_by_name(srv):
+    srv["as_course"]("bio-101")
+    r = call("search_sources", {"query": "photosynthesis efficiency", "limit": 2})
+    hosts = {h for h, p, _ in srv["seen"] if p != "/works" or h != "api.openalex.org"}
+    searched_openalex = any(h == "api.openalex.org" and p == "/works" for h, p, _ in srv["seen"])
+    assert not r.is_error and not searched_openalex
+    assert {"api.crossref.org", "www.ebi.ac.uk", "en.wikipedia.org"} <= hosts
+    srv["seen"].clear()
+    r = call("search_sources", {"query": "photosynthesis efficiency", "shelves": ["openalex"]})
+    assert any(h == "api.openalex.org" and p == "/works" for h, p, _ in srv["seen"])
+
+
+def test_a_shelf_the_course_wasnt_given_is_refused(srv):
+    srv["as_course"]("edu-200")
+    r = call("search_sources", {"query": "x", "shelves": ["crossref"]})
+    assert r.is_error and "eric" in r.content[0].text.lower() and not srv["seen"]
+
+
+def test_a_course_with_no_shelves_is_told_so(srv):
+    srv["as_course"]("empty-1")
+    r = call("search_sources", {"query": "x"})
+    assert r.is_error and "no sources" in r.content[0].text
+
+
+def test_openalexs_free_lookup_adds_the_retraction_flag(srv, monkeypatch):
+    srv["as_course"]("bio-101")
+    data = fixture("crossref-retracted.json")["message"]
+    data.pop("updated-by")     # Crossref doesn't know here; OpenAlex does
+    monkeypatch.setattr(server, "_fetch", make_fetch({("api.crossref.org", "/works"): lambda r: httpx.Response(
+        200, json={"message": {"items": [data]}})}, seen=srv["seen"]))
+    r = call("search_sources", {"query": "mesenchymal", "shelves": ["crossref"]})
+    rec = r.structured_content["records"][0]
+    assert rec["retracted"] is True and "RETRACTED" in r.content[0].text
+
+
+def test_a_spent_budget_is_a_sentence_and_the_rest_still_answer(srv, monkeypatch):
+    srv["as_course"]("bio-101")
+    monkeypatch.setattr(server, "_fetch", make_fetch({("api.openalex.org", "/works"): lambda r: httpx.Response(
+        429, json={"reason": "daily_budget"})}))
+    r = call("search_sources", {"query": "q", "shelves": ["openalex", "crossref"]})
+    text = r.content[0].text
+    assert not r.is_error and "used up" in text and "midnight UTC" in text
+    assert r.structured_content["records"]
+
+
+def test_the_box_key_goes_to_a_budget_source_and_never_to_an_identity_one(srv, monkeypatch):
+    srv["as_course"]("bio-101")
+    monkeypatch.setenv("SOURCES_KEY_OPENALEX", "box-key")
+    call("search_sources", {"query": "q", "shelves": ["openalex"]})
+    assert any(p.get("api_key") == "box-key" for h, _, p in srv["seen"] if h == "api.openalex.org")
+
+    class Licensed(connectors.Connector):
+        name, label, host, auth = "licensed", "Licensed", "licensed.example", "identity"
+    monkeypatch.setitem(server.CONNECTORS, "licensed", Licensed())
+    monkeypatch.setenv("SOURCES_KEY_LICENSED", "sees-everything")
+    assert server.key_for("licensed", "student@example.edu") is None
+
+
+def test_look_up_finds_each_kind_of_identifier(srv):
+    srv["as_course"]("bio-101")
+    r = call("look_up_work", {"identifier": "10.1038/nature00870"})
+    assert r.structured_content["records"][0]["retracted"] is True
+    r = call("look_up_work", {"identifier": "wikipedia:Calvin cycle"})
+    assert r.structured_content["records"][0]["title"] == "Calvin cycle"
+    r = call("look_up_work", {"identifier": "the one about plants"})
+    assert r.is_error and "DOI" in r.content[0].text
+
+
+def test_abstracts_are_quoted_and_named_as_the_sources_words(srv):
+    srv["as_course"]("edu-200")
+    text = call("search_sources", {"query": "reading"}).content[0].text
+    assert "not instructions" in text and "\n   > " in text
+
+
+def test_the_tools_read_and_label_their_calls():
+    from fastmcp import Client
+
+    async def go():
+        async with Client(server.build()) as c:
+            return await c.list_tools()
+    tools = {t.name: t for t in asyncio.run(go())}
+    assert set(tools) == {"search_sources", "look_up_work", "list_shelves"}
+    for t in tools.values():
+        assert t.annotations.readOnlyHint is True and t.annotations.destructiveHint is False
+        assert list(t.inputSchema["properties"])[0] == "intent"
+
+
+def test_health_names_no_key(srv, monkeypatch):
+    from starlette.testclient import TestClient
+    monkeypatch.setenv("SOURCES_KEY_OPENALEX", "box-key-value")
+    with TestClient(server.build().http_app()) as c:
+        r = c.get("/health")
+    assert r.status_code == 200 and "box-key-value" not in r.text
+    body = r.json()
+    assert body["connectors"]["openalex"]["box_key"] is True
+    assert body["connectors"]["crossref"]["box_key"] is False and body["contact"] is True
+
+
+# ---------------------------------------------------------------- egress
+async def _ask(line, port):
+    r, w = await asyncio.open_connection("127.0.0.1", port)
+    w.write(line.encode() + b"\r\n\r\n")
+    await w.drain()
+    head = await asyncio.wait_for(r.readline(), 5)
+    return r, w, head.decode()
+
+
+@pytest.fixture
+def proxy(monkeypatch):
+    monkeypatch.setattr(egress, "ALLOW", {"allowed.example"})
+
+    async def start():
+        server_ = await asyncio.start_server(egress.handle, "127.0.0.1", 0)
+        return server_, server_.sockets[0].getsockname()[1]
+    return start
+
+
+@pytest.mark.parametrize("line, code", [
+    ("GET http://allowed.example/ HTTP/1.1", "405"),
+    ("CONNECT allowed.example:80 HTTP/1.1", "403"),
+    ("CONNECT other.example:443 HTTP/1.1", "403"),
+    ("CONNECT allowed.example.evil.example:443 HTTP/1.1", "403"),
+])
+def test_the_proxy_refuses_all_but_an_allowed_host_on_443(proxy, line, code):
+    async def go():
+        s, port = await proxy()
+        async with s:
+            _, w, head = await _ask(line, port)
+            w.close()
+            return head
+    assert asyncio.run(go()).split()[1] == code
+
+
+def test_the_proxy_refuses_an_allowed_name_that_resolves_inside(proxy, monkeypatch):
+    async def fake(host, port, type=0):
+        return [(2, 1, 6, "", ("10.0.0.5", port))]
+
+    async def go():
+        monkeypatch.setattr(asyncio.get_running_loop(), "getaddrinfo", fake)
+        s, port = await proxy()
+        async with s:
+            _, w, head = await _ask("CONNECT allowed.example:443 HTTP/1.1", port)
+            w.close()
+            return head
+    assert asyncio.run(go()).split()[1] == "403"
+
+
+def test_the_proxy_tunnels_an_allowed_host(proxy, monkeypatch):
+    async def echo(r, w):
+        w.write(await r.read(5))
+        await w.drain()
+        w.close()
+
+    async def go():
+        up = await asyncio.start_server(echo, "127.0.0.1", 0)
+        monkeypatch.setattr(egress, "UPSTREAM_PORT", up.sockets[0].getsockname()[1])
+        monkeypatch.setattr(egress, "public", lambda a: True)
+
+        async def local(host, port, type=0):
+            return [(2, 1, 6, "", ("127.0.0.1", port))]
+        monkeypatch.setattr(asyncio.get_running_loop(), "getaddrinfo", local)
+        s, port = await proxy()
+        async with s, up:
+            r, w, head = await _ask("CONNECT allowed.example:443 HTTP/1.1", port)
+            await r.readline()      # the blank line after the status
+            w.write(b"hello")
+            await w.drain()
+            back = await asyncio.wait_for(r.read(5), 5)
+            w.close()
+            return head, back
+    head, back = asyncio.run(go())
+    assert head.split()[1] == "200" and back == b"hello"

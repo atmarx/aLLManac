@@ -804,6 +804,15 @@ egress-check slug="":
 course-tokens-check:
     {{compose}} exec -T -w /app registrar python - < scripts/course-tokens-probe.py
 
+# The sources service (profile `sources`) against the live services, through
+# its own egress proxy: one small call per connector this box runs (OpenAlex by
+# its free DOI lookup, so no budget is spent), then the wall, which must hold:
+# no direct route out, and the proxy refuses a host that isn't a connector's.
+#
+# Check each scholarly source answers, and the egress wall holds
+sources-check:
+    {{compose}} exec -T sources python - < scripts/sources-probe.py
+
 # Show container status
 ps:
     {{compose}} ps

@@ -1,0 +1,452 @@
+{
+ "version": "6.9",
+ "hitCount": 72768,
+ "nextCursorMark": "AoIIQTD/Gig1MTkzOTY2NQ==",
+ "nextPageUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=photosynthesis+efficiency&cursorMark=AoIIQTD%2FGig1MTkzOTY2NQ%3D%3D&resultType=core&pageSize=2&format=json",
+ "request": {
+  "queryString": "photosynthesis efficiency",
+  "resultType": "core",
+  "cursorMark": "*",
+  "pageSize": 2,
+  "sort": "",
+  "synonym": false
+ },
+ "resultList": {
+  "result": [
+   {
+    "id": "41092460",
+    "source": "MED",
+    "pmid": "41092460",
+    "pmcid": "PMC12586319",
+    "fullTextIdList": {
+     "fullTextId": [
+      "PMC12586319"
+     ]
+    },
+    "doi": "10.1093/plcell/koaf247",
+    "title": "Beyond the PEL surveyance: Genome editing of the OsPEL family enhances photosynthesis efficiency in rice.",
+    "authorString": "Lorenzo CD.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Lorenzo CD",
+       "lastName": "Lorenzo",
+       "firstName": "Christian Damian",
+       "initials": "CD",
+       "authorId": {
+        "type": "ORCID",
+        "value": "0000-0003-3954-0234"
+       },
+       "authorAffiliationDetailsList": {
+        "authorAffiliation": [
+         {
+          "affiliation": "Assistant Features Editor, The Plant Cell, American Society of Plant Biologists."
+         },
+         {
+          "affiliation": "Center for Plant Systems Biology, VIB, Gent 9052, Belgium."
+         },
+         {
+          "affiliation": "Department of Plant Biotechnology and Bioinformatics, Ghent University, Gent 9052, Belgium."
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "authorIdList": {
+     "authorId": [
+      {
+       "type": "ORCID",
+       "value": "0000-0003-3954-0234"
+      }
+     ]
+    },
+    "dataLinksTagsList": {
+     "dataLinkstag": [
+      "altmetrics"
+     ]
+    },
+    "journalInfo": {
+     "issue": "11",
+     "volume": "37",
+     "journalIssueId": 4039759,
+     "dateOfPublication": "2025 Oct",
+     "monthOfPublication": 10,
+     "yearOfPublication": 2025,
+     "journal": {
+      "medlineAbbreviation": "Plant Cell",
+      "title": "The Plant cell",
+      "essn": "1532-298X",
+      "issn": "1040-4651",
+      "nlmid": "9208688",
+      "isoabbreviation": "Plant Cell"
+     },
+     "printPublicationDate": "2025-10-01"
+    },
+    "pubYear": "2025",
+    "pageInfo": "koaf247",
+    "affiliation": "Assistant Features Editor, The Plant Cell, American Society of Plant Biologists.",
+    "publicationStatus": "ppublish",
+    "language": "eng",
+    "pubModel": "Print",
+    "pubTypeList": {
+     "pubType": [
+      "news",
+      "Journal Article"
+     ]
+    },
+    "subsetList": {
+     "subset": [
+      {
+       "code": "IM",
+       "name": "Index Medicus"
+      }
+     ]
+    },
+    "fullTextUrlList": {
+     "fullTextUrl": [
+      {
+       "availability": "Subscription required",
+       "availabilityCode": "S",
+       "documentStyle": "doi",
+       "site": "DOI",
+       "url": "https://doi.org/10.1093/plcell/koaf247"
+      },
+      {
+       "availability": "Open access",
+       "availabilityCode": "OA",
+       "documentStyle": "html",
+       "site": "Europe_PMC",
+       "url": "https://europepmc.org/articles/PMC12586319"
+      },
+      {
+       "availability": "Open access",
+       "availabilityCode": "OA",
+       "documentStyle": "pdf",
+       "site": "Europe_PMC",
+       "url": "https://europepmc.org/articles/PMC12586319?pdf=render"
+      }
+     ]
+    },
+    "isOpenAccess": "Y",
+    "inEPMC": "Y",
+    "inPMC": "Y",
+    "citedByCount": 0,
+    "hasReferences": "Y",
+    "hasTextMinedTerms": "Y",
+    "hasDbCrossReferences": "N",
+    "hasPDF": "Y",
+    "hasBook": "N",
+    "hasSuppl": "N",
+    "hasLabsLinks": "Y",
+    "hasData": "N",
+    "license": "cc by",
+    "authMan": "N",
+    "epmcAuthMan": "N",
+    "nihAuthMan": "N",
+    "hasTMAccessionNumbers": "N",
+    "dateOfCreation": "2025-10-15",
+    "dateOfRevision": "2025-11-07",
+    "firstPublicationDate": "2025-10-01",
+    "firstIndexDate": "2025-10-16",
+    "fullTextReceivedDate": "2025-12-04",
+    "hasEvaluations": "N"
+   },
+   {
+    "id": "39595982",
+    "source": "MED",
+    "pmid": "39595982",
+    "pmcid": "PMC11594162",
+    "fullTextIdList": {
+     "fullTextId": [
+      "PMC11594162"
+     ]
+    },
+    "doi": "10.3390/ijms252211912",
+    "title": "The Roles of RNA Modifications in Regulating Chloroplast Performance and Photosynthesis Efficiency.",
+    "authorString": "Adamiec M, Luciński R.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Adamiec M",
+       "lastName": "Adamiec",
+       "firstName": "Małgorzata",
+       "initials": "M",
+       "authorId": {
+        "type": "ORCID",
+        "value": "0000-0002-4473-049X"
+       },
+       "authorAffiliationDetailsList": {
+        "authorAffiliation": [
+         {
+          "affiliation": "Department of Plant Physiology, Institute of Experimental Biology, Faculty of Biology, Adam Mickiewicz University, ul. Uniwersytetu Poznańskiego 6, 61-614 Poznań, Poland."
+         }
+        ]
+       }
+      },
+      {
+       "fullName": "Luciński R",
+       "lastName": "Luciński",
+       "firstName": "Robert",
+       "initials": "R",
+       "authorAffiliationDetailsList": {
+        "authorAffiliation": [
+         {
+          "affiliation": "Department of Plant Physiology, Institute of Experimental Biology, Faculty of Biology, Adam Mickiewicz University, ul. Uniwersytetu Poznańskiego 6, 61-614 Poznań, Poland."
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "authorIdList": {
+     "authorId": [
+      {
+       "type": "ORCID",
+       "value": "0000-0002-4473-049X"
+      }
+     ]
+    },
+    "journalInfo": {
+     "issue": "22",
+     "volume": "25",
+     "journalIssueId": 3850339,
+     "dateOfPublication": "2024 Nov",
+     "monthOfPublication": 11,
+     "yearOfPublication": 2024,
+     "journal": {
+      "medlineAbbreviation": "Int J Mol Sci",
+      "title": "International journal of molecular sciences",
+      "essn": "1422-0067",
+      "issn": "1422-0067",
+      "nlmid": "101092791",
+      "isoabbreviation": "Int J Mol Sci"
+     },
+     "printPublicationDate": "2024-11-01"
+    },
+    "pubYear": "2024",
+    "pageInfo": "11912",
+    "abstractText": "The regulation of gene expression is crucial for maintaining cellular activities and responding to environmental stimuli. RNA molecules are central to this regulatory network, influencing transcription, post-transcriptional processing, and translation. Recent advancements have expanded our understanding of RNA modifications beyond the nucleus, highlighting their impact on chloroplast function and photosynthesis efficiency. Chloroplasts, essential for photosynthesis, rely on precise genetic regulation to adapt to environmental changes. RNA modifications, such as methylation and pseudouridylation, are critical in regulating chloroplast RNA stability, processing, and translation. This review summarizes current knowledge of how RNA modifications affect chloroplast function and photosynthesis. It discusses the roles of specific RNA modifications occurring in chloroplast RNA, including N6-methyladenosine (m<sup>6</sup>A), 5-methylcytosine (m<sup>5</sup>C), and pseudouridylation, as well as the enzymes which are known to be involved in these processes. This review also explores extrachloroplastic RNA modifications that influence chloroplast function, emphasizing the importance of m<sup>6</sup>A and m<sup>5</sup>C modifications and their associated enzymes.",
+    "affiliation": "Department of Plant Physiology, Institute of Experimental Biology, Faculty of Biology, Adam Mickiewicz University, ul. Uniwersytetu Poznańskiego 6, 61-614 Poznań, Poland.",
+    "publicationStatus": "epublish",
+    "language": "eng",
+    "pubModel": "Electronic",
+    "pubTypeList": {
+     "pubType": [
+      "review-article",
+      "Review",
+      "Journal Article"
+     ]
+    },
+    "meshHeadingList": {
+     "meshHeading": [
+      {
+       "majorTopic_YN": "Y",
+       "descriptorName": "Chloroplasts",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "GE",
+          "qualifierName": "genetics"
+         },
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "ME",
+          "qualifierName": "metabolism"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "5-Methylcytosine",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "AA",
+          "qualifierName": "analogs & derivatives"
+         },
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "ME",
+          "qualifierName": "metabolism"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "RNA, Chloroplast",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "GE",
+          "qualifierName": "genetics"
+         },
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "ME",
+          "qualifierName": "metabolism"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "RNA, Plant",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "GE",
+          "qualifierName": "genetics"
+         },
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "ME",
+          "qualifierName": "metabolism"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Adenosine",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "AA",
+          "qualifierName": "analogs & derivatives"
+         },
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "ME",
+          "qualifierName": "metabolism"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "Y",
+       "descriptorName": "Photosynthesis",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "GE",
+          "qualifierName": "genetics"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Gene Expression Regulation, Plant"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "RNA Processing, Post-Transcriptional"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Methylation"
+      }
+     ]
+    },
+    "keywordList": {
+     "keyword": [
+      "Photosynthesis",
+      "Chloroplast",
+      "Rna Modifications"
+     ]
+    },
+    "chemicalList": {
+     "chemical": [
+      {
+       "name": "RNA, Plant",
+       "registryNumber": "0"
+      },
+      {
+       "name": "RNA, Chloroplast",
+       "registryNumber": "0"
+      },
+      {
+       "name": "Adenosine",
+       "registryNumber": "K72T3FS567"
+      },
+      {
+       "name": "5-Methylcytosine",
+       "registryNumber": "6R795CQT4H"
+      },
+      {
+       "name": "N-methyladenosine",
+       "registryNumber": "CLE6G00625"
+      }
+     ]
+    },
+    "subsetList": {
+     "subset": [
+      {
+       "code": "IM",
+       "name": "Index Medicus"
+      }
+     ]
+    },
+    "fullTextUrlList": {
+     "fullTextUrl": [
+      {
+       "availability": "Subscription required",
+       "availabilityCode": "S",
+       "documentStyle": "doi",
+       "site": "DOI",
+       "url": "https://doi.org/10.3390/ijms252211912"
+      },
+      {
+       "availability": "Open access",
+       "availabilityCode": "OA",
+       "documentStyle": "html",
+       "site": "Europe_PMC",
+       "url": "https://europepmc.org/articles/PMC11594162"
+      },
+      {
+       "availability": "Open access",
+       "availabilityCode": "OA",
+       "documentStyle": "pdf",
+       "site": "Europe_PMC",
+       "url": "https://europepmc.org/articles/PMC11594162?pdf=render"
+      }
+     ]
+    },
+    "isOpenAccess": "Y",
+    "inEPMC": "Y",
+    "inPMC": "Y",
+    "citedByCount": 4,
+    "hasReferences": "Y",
+    "hasTextMinedTerms": "Y",
+    "hasDbCrossReferences": "N",
+    "hasPDF": "Y",
+    "hasBook": "N",
+    "hasSuppl": "N",
+    "hasLabsLinks": "N",
+    "hasData": "N",
+    "license": "cc by",
+    "authMan": "N",
+    "epmcAuthMan": "N",
+    "nihAuthMan": "N",
+    "hasTMAccessionNumbers": "N",
+    "dateOfCompletion": "2024-11-27",
+    "dateOfCreation": "2024-11-27",
+    "dateOfRevision": "2024-12-04",
+    "electronicPublicationDate": "2024-11-06",
+    "firstPublicationDate": "2024-11-06",
+    "firstIndexDate": "2024-11-28",
+    "fullTextReceivedDate": "2024-11-29",
+    "hasEvaluations": "N"
+   }
+  ]
+ }
+}

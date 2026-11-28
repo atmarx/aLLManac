@@ -188,6 +188,12 @@ KNOWN_CAPABILITIES = [
     "execute_code", "web_search", "memory", "context", "chain",
 ]
 
+# The sources service's connectors (sources/connectors.py build()), the only
+# names a course's `sources:` may list.  A shelf name the service doesn't have
+# is an error at validate, not a silent nothing in the chat.  Change it with
+# the connectors.
+KNOWN_SOURCES = ("openalex", "crossref", "europepmc", "eric", "wikipedia")
+
 # Course slugs become hostnames (`<slug>.<domain>`), container names, and the
 # Keycloak clientId.  The hostname is the strictest of the three, so it sets
 # the rule — catching this at validate time beats catching it halfway through

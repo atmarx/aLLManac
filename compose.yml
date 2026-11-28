@@ -452,6 +452,7 @@ services:
       - ./registrar:/state
       - ./fleet:/out/fleet
       - ./usage-mcp:/out/usage-mcp
+      - ./sources:/out/sources        # shelves.yaml, which courses search what
     ports:
       - "127.0.0.1:${REGISTRAR_PORT:-8091}:8080"
     depends_on:
@@ -642,6 +643,69 @@ services:
       retries: 12
       start_period: 5s
     restart: unless-stopped
+
+  # ---- Sources: scholarly records for a course, from named services only ------
+  # Opt in per box: COMPOSE_PROFILES=…,sources.  A course gets the tools when its
+  # record lists `sources:` (its shelves) and it's rendered; staff attach the
+  # server to an agent.  sources/README.md says what it is and what it isn't.
+  # The service has no route out of its own: it's on the internal `sources`
+  # network only, and its one way out is sources-egress, which tunnels to the
+  # connectors' hosts and nothing else (a test checks the list matches them).
+  sources:
+    profiles: ["sources"]
+    build: ./sources
+    container_name: alm-sources
+    mem_limit: ${MEM_SOURCES:-256m}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      COURSE_MCP_SECRET: "${COURSE_MCP_SECRET:-}"   # each course's token is derived from it
+      PLATFORM_NAME: "${PLATFORM_NAME:-aLLManac}"
+      SOURCES_SHELVES: /app/cfg/shelves.yaml
+      SOURCES_PROXY: http://sources-egress:3128
+      # Who a source can reach about this box's traffic: Wikimedia refuses a
+      # bot without it, and Crossref's polite pool takes an email.
+      SOURCES_CONTACT: "${SOURCES_CONTACT:-https://${CHAT_HOST:-localhost}}"
+      SOURCES_CONNECTORS: "${SOURCES_CONNECTORS:-openalex,crossref,europepmc,eric,wikipedia}"
+      # Budget keys: an open source's key only buys more calls.  Empty is keyless.
+      SOURCES_KEY_OPENALEX: "${SOURCES_KEY_OPENALEX:-}"
+    volumes:
+      # DIRECTORY mount: the registrar rewrites shelves.yaml atomically.
+      - ./sources:/app/cfg:ro
+    networks: [sources]
+    depends_on:
+      sources-egress:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  sources-egress:
+    profiles: ["sources"]
+    build: ./sources
+    container_name: alm-sources-egress
+    command: ["python", "egress.py"]
+    mem_limit: ${MEM_SOURCES_EGRESS:-128m}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      # Exactly the connectors' hosts (sources/connectors.py HOSTS).
+      EGRESS_ALLOW: "api.crossref.org,api.ies.ed.gov,api.openalex.org,en.wikipedia.org,www.ebi.ac.uk"
+    networks: [default, sources]
+    restart: unless-stopped
+
+networks:
+  # No route out.  Its members: sources, sources-egress, and the chat of each
+  # course with shelves (the fleet render adds them).  Declared whether or not
+  # the profile is on, so a rendered course never names a missing network.
+  sources:
+    internal: true
 
 volumes:
   hf-cache:

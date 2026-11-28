@@ -32,6 +32,7 @@ from planes.config import CHAT_HOST, DEFAULT_CAPABILITIES, DEFAULT_CONTEXT_TOKEN
 
 OUT_FLEET = os.environ.get("OUT_FLEET", "/out/fleet")
 OUT_USAGE = os.environ.get("OUT_USAGE", "/out/usage-mcp")
+OUT_SOURCES = os.environ.get("OUT_SOURCES", "/out/sources")
 
 ALMANAC_DOMAIN = os.environ.get("ALMANAC_DOMAIN", "localhost")
 AUTH_HOST = os.environ.get("AUTH_HOST", "auth.localhost")
@@ -127,14 +128,15 @@ def _read_env(path: str) -> dict:
 def course_mcp_token(service: str, slug: str) -> str:
     """The bearer token a course presents to one tool server: hex HMAC-SHA256
     of "<service>|<slug>" under COURSE_MCP_SECRET, service "courses" (the
-    registrar) or "usage" (usage-mcp).  "" when the secret is unset — every
+    registrar), "usage" (usage-mcp) or "sources" (the sources service).  "" when the secret is unset — every
     caller treats that as refusal, never as a fallback to the shared token.
 
-    usage-mcp/server.py carries its own copy of this function (separate image,
-    no shared module).  Change one and you must change the other, or every
-    course's usage tools refuse.  See docs/registrar-spec.md, "Service tokens
-    — one per course"."""
-    if not COURSE_MCP_SECRET or service not in ("courses", "usage") or not slug:
+    usage-mcp/server.py and sources/server.py carry their own copies of this
+    function (separate images, no shared module).  Change one and you must
+    change the others, or every course's tools on that service refuse
+    (sources/tests checks its copy against this one).  See
+    docs/registrar-spec.md, "Service tokens — one per course"."""
+    if not COURSE_MCP_SECRET or service not in ("courses", "usage", "sources") or not slug:
         return ""
     return hmac.new(COURSE_MCP_SECRET.encode(), f"{service}|{slug}".encode(),
                     hashlib.sha256).hexdigest()
@@ -226,6 +228,10 @@ def render_course_env(slug: str, course: dict, models: list[str],
         "COURSE_SLUG": slug,
         "COURSE_NAME": course["name"],
     }
+    if course.get("sources"):
+        # Only a course with shelves declares the sources server, so only its
+        # env carries the token; every other course renders as it did.
+        vals["SOURCES_MCP_TOKEN"] = course_mcp_token("sources", slug)
     if EDGE_TLS == "internal":
         # Node must trust the edge's internal CA for its one-shot OIDC
         # discovery (same mount the flagship instance uses):
@@ -238,6 +244,22 @@ def render_course_env(slug: str, course: dict, models: list[str],
 
 
 # ---- fleet/<slug>.librechat.yaml ----------------------------------------------
+
+# The sources service, declared only for a course whose record lists shelves
+# (`sources:`).  Same proof as the other two (decision 32): this course's own
+# token, good only with its own X-Course.  The person rides X-User-Email, for
+# whose key a source uses (sources/server.py key_for), never as an argument.
+# No customUserVars: a person's own key per course would sit in each course's
+# Mongo (2026-11-28, not decided where a person's keys live).
+SOURCES_SERVER = """  {prefix}-sources:
+    type: streamable-http
+    url: http://sources:8080/mcp
+    headers:
+      Authorization: "Bearer ${{SOURCES_MCP_TOKEN}}"
+      X-User-Email: "{{{{LIBRECHAT_USER_EMAIL}}}}"
+      X-Course: "{slug}"
+"""
+
 
 def render_course_librechat(slug: str, course: dict, models: list[str]) -> None:
     name = course["name"]
@@ -265,8 +287,14 @@ def render_course_librechat(slug: str, course: dict, models: list[str]) -> None:
     # closed: a server at any other host is refused at create (403
     # MCP_DOMAIN_NOT_ALLOWED) and at connect.  The hostnames must match the
     # URLs in mcpServers below.
+    # The sources service is declared only for a course with shelves, so its
+    # host joins the lists only then.
+    shelves = list(course.get("sources") or [])
+    platform_hosts = ["usage-mcp", "registrar"] + (["sources"] if shelves else [])
     mcp_domains = "".join(f'    - "{d}"\n' for d in
-                          ["usage-mcp", "registrar", *(course.get("mcp_domains") or [])])
+                          [*platform_hosts, *(course.get("mcp_domains") or [])])
+    sources_address = '    - "sources:8080"\n' if shelves else ""
+    sources_server = SOURCES_SERVER.format(prefix=MCP_SERVER_PREFIX, slug=slug) if shelves else ""
     actions_block = ""
     if domains:
         actions_block = ("\n# Where this course's agent Actions may reach — the wall around\n"
@@ -358,7 +386,7 @@ mcpSettings:
   allowedAddresses:
     - "usage-mcp:8080"
     - "registrar:8080"
-  allowedDomains:
+{sources_address}  allowedDomains:
 {mcp_domains}{actions_block}
 # Identity rides trusted headers; the course rides a rendered literal.
 # Neither is ever a tool argument — see docs/registrar-spec.md.
@@ -385,7 +413,7 @@ mcpServers:
       X-User-Email: "{{{{LIBRECHAT_USER_EMAIL}}}}"
       X-User-Role: "{{{{LIBRECHAT_USER_ROLE}}}}"
       X-Course: "{slug}"
-
+{sources_server}
 endpoints:
   custom:
     - name: "{MODEL_PROVIDER_NAME}"
@@ -580,6 +608,7 @@ def render_fleet(courses: dict) -> None:
     # Before fleet.yml, which is what the fleet watcher fires on: a reload
     # triggered by this render must already see the addresses it carries.
     render_addresses(courses)
+    render_shelves(courses)
     render_panel_api(ready)
     parts = ["# GENERATED by the registrar — the course fleet.",
              "# One LibreChat+Meili+RAG+pgvector+panel set per course; the shared",
@@ -592,6 +621,11 @@ def render_fleet(courses: dict) -> None:
     if not ready:
         parts[-1] = "services: {}"
     for slug in ready:
+        # A course with shelves reaches the sources service on its internal
+        # network (compose.yml).  Naming networks drops the implicit default,
+        # so it is listed too.  Without shelves, nothing changes.
+        networks = ("    networks: [default, sources]\n"
+                    if courses["courses"][slug].get("sources") else "")
         parts.append(f"""
   chat-{slug}:
     image: ${{LIBRECHAT_IMAGE:-ghcr.io/librechat-ai/librechat:v0.8.8@sha256:5b706bcee1ca154a1e2987303aaeca0eb27f97919cccee4bb604226c2f8abf61}}
@@ -629,7 +663,7 @@ def render_fleet(courses: dict) -> None:
       - chat-{slug}-uploads:/app/uploads
       - chat-{slug}-logs:/app/api/logs
       - caddy-data:/caddy-data:ro
-    depends_on:
+{networks}    depends_on:
       mongodb:
         condition: service_healthy
       meili-{slug}:
@@ -726,6 +760,34 @@ def render_fleet(courses: dict) -> None:
                       f"  chat-{slug}-logs:",
                       f"  meili-{slug}-data:", f"  vector-{slug}-data:"]
     _atomic_write(f"{OUT_FLEET}/fleet.yml", "\n".join(parts) + "\n")
+
+
+# ---- sources/shelves.yaml (the render) ----------------------------------------
+
+def render_shelves(courses: dict) -> None:
+    """Which sources each course may search.  The sources service reads only
+    this, so a shelf can't be granted from the chat or by the model; a course
+    missing here, or archived, is refused.  Written on every fleet render,
+    with every course, so archiving one reaches the service at once."""
+    lines = ["# GENERATED by the registrar from registrar/courses.yaml — edits are overwritten.",
+             "# Which sources each course may search.  The sources service re-reads this",
+             "# when it changes; a course that isn't here, or is archived, is refused.",
+             "courses:"]
+    with_shelves = {s: c for s, c in courses["courses"].items() if c.get("sources")}
+    if not with_shelves:
+        lines[-1] = "courses: {}"
+    for slug in sorted(with_shelves):
+        c = with_shelves[slug]
+        lines.append(f"  {slug}:")
+        lines.append(f"    shelves: [{', '.join(c['sources'])}]")
+        lines.append(f"    archived: {'true' if c.get('archived') else 'false'}")
+    path = f"{OUT_SOURCES}/shelves.yaml"
+    # No course has shelves and there's no file yet: nothing to say, so write
+    # nothing.  Every box before the first shelf renders exactly as it did,
+    # and render-check stays green across the deploy that brings this.
+    if not os.path.isdir(OUT_SOURCES) or (not with_shelves and not os.path.exists(path)):
+        return
+    _atomic_write(path, "\n".join(lines) + "\n")
 
 
 # ---- usage-mcp/roster.yaml (the render) ---------------------------------------

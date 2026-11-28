@@ -1,0 +1,45 @@
+{
+ "response": {
+  "numFound": 183879,
+  "start": 0,
+  "numFoundExact": true,
+  "docs": [
+   {
+    "id": "EJ1296630",
+    "title": "The Science of Reading Comprehension Instruction",
+    "author": [
+     "Duke, Nell K.",
+     "Ward, Alessandra E.",
+     "Pearson, P. David"
+    ],
+    "description": "Decades of research offer important understandings about the nature of comprehension and its development. Drawing on both classic and contemporary research, in this article, we identify some key understandings about reading comprehension processes and instruction, including these: Comprehension instruction should begin early, teaching word-reading and bridging skills (including graphophonological semantic cognitive flexibility, morphological awareness, and reading fluency) supports reading comprehension development, reading comprehension is not automatic even when fluency is strong, teaching text structures and features fosters reading comprehension development, comprehension processes vary by what and why we are reading, comprehension strategy instruction improves comprehension, vocabulary and knowledge building support reading comprehension development, supporting engagement with text (volume reading, discussion and analysis of text, and writing) fosters comprehension development, and instructional practices that kindle reading motivation improve comprehension. We present a visual depiction of this model, emphasizing the layered nature of impactful comprehension instruction.",
+    "source": "Reading Teacher",
+    "publicationtype": [
+     "Journal Articles",
+     "Reports - Descriptive"
+    ],
+    "publicationdateyear": 2021,
+    "peerreviewed": "T"
+   },
+   {
+    "id": "EJ1223163",
+    "title": "Examining Sources and Mechanisms of Reading Comprehension Difficulties: Comparing English Learners and Non-English Learners within the Simple View of Reading",
+    "author": [
+     "Cho, Eunsoo",
+     "Capin, Philip",
+     "Roberts, Greg",
+     "Roberts, Garrett J.",
+     "Vaughn, Sharon"
+    ],
+    "description": "In the present study, we compared the extent to which linguistic comprehension (vocabulary and listening comprehension) and word reading explain reading comprehension differentially for English learners (ELs) and non-ELs with reading difficulties. We also investigated whether different mechanisms of reading comprehension failure exist for each group. Using the simple view of reading as our framework, we tested a model in which vocabulary exerts a direct effect on reading comprehension and indirect effects through listening comprehension and word reading. Results from a multigroup structural equation model with a sample of 440 struggling fourth-grade readers (n = 229 for ELs; n = 211 for non-ELs) demonstrated both similarities and differences in the sources and mechanisms of reading comprehension difficulties for ELs and non-ELs with reading problems. Word reading was an important source of reading comprehension difficulty for both groups. For non-ELs, the effect of word reading was larger than the effects of linguistic comprehension (vocabulary and listening comprehension combined); however, for ELs, the effects of linguistic comprehension were greater than the effect of word reading. Vocabulary had indirect effects via both listening comprehension and word reading for ELs, but it demonstrated a direct effect on reading comprehension for non-ELs. These results suggest that developing a range of linguistic comprehension skills (e.g., word-level and sentence-level language skills) may be important for ELs with reading comprehension difficulties in the upper-elementary grades. Educational Impact and Implications Statement: The results from the present study provide evidence that word reading and linguistic comprehension contribute to reading comprehension for English learners (ELs) and non-ELs with reading difficulties in different ways. Although both word reading and linguistic comprehension were associated with reading comprehension for both groups, the relative contribution of these skills differed. Whereas limited word reading skill was a major source of reading comprehension difficulties in non-ELs, linguistic comprehension contributed to reading comprehension more than word reading in ELs. Moreover, the mechanism by which vocabulary was associated with reading comprehension differed for ELs and non-ELs. Specifically, vocabulary had a direct relation to reading comprehension for ELs and non-ELs, but it was completely mediated by listening comprehension for ELs only.",
+    "source": "Journal of Educational Psychology",
+    "publicationtype": [
+     "Journal Articles",
+     "Reports - Research"
+    ],
+    "publicationdateyear": 2019,
+    "peerreviewed": "T"
+   }
+  ]
+ }
+}

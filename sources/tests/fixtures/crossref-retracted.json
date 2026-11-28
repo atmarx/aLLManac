@@ -1,0 +1,454 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message-version": "1.0.0",
+ "message": {
+  "indexed": {
+   "date-parts": [
+    [
+     2026,
+     11,
+     20
+    ]
+   ],
+   "date-time": "2026-11-20T11:52:06Z",
+   "timestamp": 1795175526571,
+   "version": "4.10.3"
+  },
+  "reference-count": 49,
+  "publisher": "Springer Science and Business Media LLC",
+  "issue": "6893",
+  "license": [
+   {
+    "start": {
+     "date-parts": [
+      [
+       2002,
+       6,
+       20
+      ]
+     ],
+     "date-time": "2002-06-20T00:00:00Z",
+     "timestamp": 1024531200000
+    },
+    "content-version": "tdm",
+    "delay-in-days": 0,
+    "URL": "https://www.springernature.com/gp/researchers/text-and-data-mining"
+   },
+   {
+    "start": {
+     "date-parts": [
+      [
+       2002,
+       6,
+       20
+      ]
+     ],
+     "date-time": "2002-06-20T00:00:00Z",
+     "timestamp": 1024531200000
+    },
+    "content-version": "vor",
+    "delay-in-days": 0,
+    "URL": "https://www.springernature.com/gp/researchers/text-and-data-mining"
+   }
+  ],
+  "short-container-title": [
+   "Nature"
+  ],
+  "published-print": {
+   "date-parts": [
+    [
+     2002,
+     7,
+     4
+    ]
+   ]
+  },
+  "DOI": "10.1038/nature00870",
+  "type": "journal-article",
+  "created": {
+   "date-parts": [
+    [
+     2002,
+     7,
+     28
+    ]
+   ],
+   "date-time": "2002-07-28T17:36:01Z",
+   "timestamp": 1027877761000
+  },
+  "page": "41-49",
+  "update-policy": "https://doi.org/10.1007/springer_crossmark_policy",
+  "source": "Crossref",
+  "is-referenced-by-count": 4492,
+  "title": [
+   "RETRACTED ARTICLE: Pluripotency of mesenchymal stem cells derived from adult marrow"
+  ],
+  "prefix": "10.1038",
+  "volume": "418",
+  "author": [
+   {
+    "given": "Yuehua",
+    "family": "Jiang",
+    "sequence": "first",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Balkrishna N.",
+    "family": "Jahagirdar",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "R. Lee",
+    "family": "Reinhardt",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Robert E.",
+    "family": "Schwartz",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "C. Dirk",
+    "family": "Keene",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Xilma R.",
+    "family": "Ortiz-Gonzalez",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Morayma",
+    "family": "Reyes",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Todd",
+    "family": "Lenvik",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Troy",
+    "family": "Lund",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Mark",
+    "family": "Blackstad",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Jingbo",
+    "family": "Du",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Sara",
+    "family": "Aldrich",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Aaron",
+    "family": "Lisberg",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Walter C.",
+    "family": "Low",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "David A.",
+    "family": "Largaespada",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   },
+   {
+    "given": "Catherine M.",
+    "family": "Verfaillie",
+    "sequence": "additional",
+    "affiliation": [],
+    "role": [
+     {
+      "vocabulary": "crossref",
+      "role": "author"
+     }
+    ]
+   }
+  ],
+  "member": "297",
+  "published-online": {
+   "date-parts": [
+    [
+     2002,
+     6,
+     20
+    ]
+   ]
+  },
+  "updated-by": [
+   {
+    "DOI": "10.1038/nature05812",
+    "type": "correction",
+    "label": "Correction",
+    "source": "retraction-watch",
+    "updated": {
+     "date-parts": [
+      [
+       2007,
+       6,
+       14
+      ]
+     ],
+     "date-time": "2007-06-14T00:00:00Z",
+     "timestamp": 1181779200000
+    },
+    "record-id": "54381"
+   },
+   {
+    "DOI": "10.1038/s41586-024-07653-0",
+    "type": "retraction",
+    "label": "Retraction",
+    "source": "retraction-watch",
+    "updated": {
+     "date-parts": [
+      [
+       2024,
+       6,
+       17
+      ]
+     ],
+     "date-time": "2024-06-17T00:00:00Z",
+     "timestamp": 1718582400000
+    },
+    "record-id": "54180"
+   },
+   {
+    "DOI": "10.1038/nature05812",
+    "type": "erratum",
+    "label": "Erratum",
+    "source": "publisher",
+    "updated": {
+     "date-parts": [
+      [
+       2007,
+       6,
+       14
+      ]
+     ],
+     "date-time": "2007-06-14T00:00:00Z",
+     "timestamp": 1181779200000
+    }
+   },
+   {
+    "DOI": "10.1038/s41586-024-07653-0",
+    "type": "retraction",
+    "label": "Retraction",
+    "source": "publisher",
+    "updated": {
+     "date-parts": [
+      [
+       2024,
+       6,
+       17
+      ]
+     ],
+     "date-time": "2024-06-17T00:00:00Z",
+     "timestamp": 1718582400000
+    }
+   }
+  ],
+  "container-title": [
+   "Nature"
+  ],
+  "original-title": [],
+  "language": "en",
+  "deposited": {
+   "date-parts": [
+    [
+     2024,
+     6,
+     26
+    ]
+   ],
+   "date-time": "2024-06-26T08:10:23Z",
+   "timestamp": 1719389423000
+  },
+  "score": 1,
+  "resource": {
+   "primary": {
+    "URL": "https://www.nature.com/articles/nature00870"
+   }
+  },
+  "subtitle": [],
+  "short-title": [],
+  "issued": {
+   "date-parts": [
+    [
+     2002,
+     6,
+     20
+    ]
+   ]
+  },
+  "references-count": 49,
+  "journal-issue": {
+   "issue": "6893",
+   "published-print": {
+    "date-parts": [
+     [
+      2002,
+      7,
+      4
+     ]
+    ]
+   }
+  },
+  "alternative-id": [
+   "BFnature00870"
+  ],
+  "URL": "https://doi.org/10.1038/nature00870",
+  "relation": {
+   "has-review": [
+    {
+     "id-type": "doi",
+     "id": "10.3410/f.1007596.128607",
+     "asserted-by": "object"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.3410/f.1007596.95860",
+     "asserted-by": "object"
+    }
+   ]
+  },
+  "ISSN": [
+   "0028-0836",
+   "1476-4687"
+  ],
+  "issn-type": [
+   {
+    "value": "0028-0836",
+    "type": "print"
+   },
+   {
+    "value": "1476-4687",
+    "type": "electronic"
+   }
+  ],
+  "subject": [],
+  "published": {
+   "date-parts": [
+    [
+     2002,
+     6,
+     20
+    ]
+   ]
+  }
+ }
+}
