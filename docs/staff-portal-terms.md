@@ -14,7 +14,7 @@ tethered_to:
 
 # The staff portal's terms of use: a draft
 
-**Status: proposed, 2026-11-12.  A first draft.  Counsel read it once the same day and asked for one change, which is in.**  On 2026-11-13 @xram asked for the prose to be broken into bullets where it can be.  The words are unchanged and only the breaks moved.  It is the companion of [staff-portal-notice.md](staff-portal-notice.md), which says why the portal has a pair of its own and what had to be true before it was written.
+**Status: proposed, 2026-11-12.  A first draft.  Counsel read it once the same day and asked for one change, which is in.**  On 2026-11-13 @xram asked for the prose to be broken into bullets where it can be.  The words are unchanged and only the breaks moved.  On 2026-11-28 counsel changed two sentences in "What an answer is worth": the deciding body now reads "That is decided by {{REVIEW_ENTITY}}", so it fits any value the slot takes, and the table of dates no longer says a person checks it, which is not true of every box.  It is the companion of [staff-portal-notice.md](staff-portal-notice.md), which says why the portal has a pair of its own and what had to be true before it was written.
 
 This page is generic.  It describes how the platform behaves when it is set up as a portal the way [staff-portal.md](staff-portal.md) describes, and it names no institution.  A deployment's own counsel reads its copy before anyone is shown it.
 
@@ -60,9 +60,9 @@ Using the portal means you agree to what is on this page.  What the portal keeps
 
 An assistant explains.  It does not decide.
 
-- **It cannot tell you whether your work falls under a rule.**  {{REVIEW_ENTITY}} decides that.  Nothing an assistant says is a determination, an approval or a clearance, and "the assistant said it was fine" is not an answer anyone at {{INSTITUTION}} can accept.
+- **It cannot tell you whether your work falls under a rule.**  That is decided by {{REVIEW_ENTITY}}.  Nothing an assistant says is a determination, an approval or a clearance, and "the assistant said it was fine" is not an answer anyone at {{INSTITUTION}} can accept.
 - **It is not legal advice,** and it is not a decision by {{INSTITUTION}}.
-- **It can be wrong.**  A model can be mistaken, out of date, or confident about something untrue.  The explainer answers from the rules' own text and from a table of dates that a person checks, and it tells you when that table was last checked.  A date that has passed since then is a schedule, not a report.
+- **It can be wrong.**  A model can be mistaken, out of date, or confident about something untrue.  The explainer answers from the rules' own text and from a table of dates, and it tells you when that table was last checked.  A date that has passed since then is a schedule, not a report.
 - **It will not fill in a field for you.**  What goes in a submission is your statement.  The explainer records what you say, in your words, and leaves empty what you have not said.
 
 Check what matters with the office that decides it before you rely on it.

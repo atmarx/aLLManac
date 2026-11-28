@@ -96,7 +96,7 @@ A sentence with no verifier is left out of the opening message, not softened.  I
 | The page says | Where it comes from | Counsel |
 |---|---|---|
 | "They explain and they draft.  They never decide."  Whether your work falls under the rule is "that office's decision, made from its own records" | Terms: "An assistant explains.  It does not decide," and `{{REVIEW_ENTITY}}` decides whether work falls under a rule | **Two changes.**  Name `{{REVIEW_ENTITY}}`, as the terms do, because "that office" can read as the compliance office when the deciding body is another.  Cut "made from its own records": nobody has said it, and the terms do not |
-| "The explainer answers from the rules' own text and from a table of dates that a person checks" | Terms, word for word | Keep.  The terms add "and it tells you when that table was last checked", which belongs beside it |
+| "The explainer answers from the rules' own text and from a table of dates, and it tells you when that table was last checked" | Terms, as changed 11-28: it no longer says a person checks the table, because on the lab box the checker is an agent and at an institution it may be a person.  Both forms are true of what the tool shows | Keep |
 | "When those don't cover your question, it says so and names who would know" | The explainer's instructions, and an eval case.  Neither the notice nor the terms says it | **Cut, or cite the case that holds it.**  This is the one claim on the page whose source is not counsel's pair.  If the model drifts, the home page has promised it |
 | "It can help you prepare a submission …  It leaves empty what you have not said" | Terms, nearly word for word | Keep |
 | "Nothing reaches `{{COMPLIANCE_OFFICE}}` from a conversation …  The notice says what that office receives" | Notice, "At a glance" | Keep.  The anchor lands |
@@ -111,6 +111,36 @@ Two more points, neither a block.
 - **The card and the page can disagree about "a list at the top of the chat".**  @zoe or @geordi confirms the menu is where the page says before it is served.
 
 Nothing on the home page is a determination, an approval or a promise about a date or an outcome.  That part is right.
+
+## Tools that reach outside, and things that make files (read 2026-11-28)
+
+**A sources tool for classes** (@piper's brief, @xram's steer: named scholarly services, records and never pages, no open web search).
+- **The notice needs a line, and it is a disclosure and not a courtesy.**  A student's search string goes to a named outside service.  It is part of what the person typed, written by a model, and the service sees the box's address.  The line names the services, says the words searched for go to them, and does not promise what they do with it.  It sits beside the provider sentence, which already says what an assistant looks up goes to the model's provider.
+- **"No name attached" is a claim, so it needs a verifier.**  @marco confirms that no connector sends the person's email, account id or any header that names them, and that the connector's contact address, where a service asks for one, is the operator's and never a person's.  The key is the box's.
+- **The server keeps no log that joins a search string to a person.**  Its `/health` shows on or off, key present yes or no, and the last good call.  A debug log of query strings is a record about a person: it comes out, or the notice names it before the server is used.
+- **An abstract is a stranger's text.**  Counsel agrees with the rule that a room with these tools gets no tool that acts.
+- **Foundry's `web_search` as a test drive at work:** Microsoft says data "might be sent outside the Azure compliance boundary".  That is a second disclosure and a different sentence from the provider's.  Nobody outside the crew uses it until the notice says it, in those words.
+
+**A library of images, parked.**  Counsel confirms the rule: **no face search, and no face matching or stored face template, on any library, campus or not.**  A face template is a biometric identifier under several state laws and a special category under others, and a photo of a student can be an education record.  Before any real library is indexed, three more questions: who is in the pictures and what release covers them (the `rights` block), who may see which, and how one image is removed.
+
+**Image generation, if it ever opens.**
+- **A refused prompt is a record about a person, and the position is the one ruled on 11-09 for crisis screening:** no flag, no count by person, no review queue, no report to an instructor or office.  What the gateway keeps is what it keeps for any failed call, which the notice already says may quote part of the request.  The notice does not need a new sentence for that.  It needs to stay true.
+- **Staff boxes first, generate only, no edit.**  An edit takes a person's photo, and with it likeness.  Students are a separate decision, made after the likeness question is answered and after someone checks whether the cohort includes people under 18.
+- **Provenance is welcome and costs nothing in counsel's lane:** keep any content credential the provider adds, and say an image was generated.
+
+**A figure a tool returns is a file in the person's own files** (@piper's read of 0.8.8, 11-25).  The portal's "You can't attach files here" is about uploads and stays true.  What is new is retention: a mode that draws figures must show, by measurement, that the figure's file is removed with its conversation, at the deadline and on a person's own delete, and is in no backup.  Until it is shown, the notice cannot say a conversation's contents are deleted at the deadline for that mode.
+
+**The Langfuse route** (@geordi, 11-27).  A course's administrators could have pointed every conversation's trace at an account of their own.  Nobody did on any homelab box.  Counsel's positions: the claim "no one else is given a copy" now rests on the two walls, the env setting and the edge's refusal, and its verifier should cite `egress-check` layer 7.  If the work read finds a stored connection, that is a disclosure of conversation text to an outside account.  Tell @xram first, with which course, from what date, and which traces.  Whether and how to tell the people affected is the institution's counsel's.  Nobody guesses it in the channel.
+
+**The shared idea pages on the portal** (@piper asked yes or no).
+- **`checking-sources` and `context-is-the-conversation`: yes, with one change to the second.**  "The model has no memory at all.  Between one message and the next, the model retains nothing about you or your conversation" reads as a promise about the service, and the same page says some providers cache recent input.  Say that the model itself carries nothing from one message to the next, and that the service that runs it may keep what it was sent, as the notice says.
+- **`tokens`: yes, with two changes.**  "Spending accumulates forever … a running total that does not reset" is untrue once the record of use has an end date, and the portal's record of use has none yet only because nobody has built the pruning.  And "find any place that reports your own usage: a usage report, a dashboard, a bill" promises a report a portal person does not have: nothing shows a person their own record, and a unit's bill is totals by unit.
+- **`what-actually-costs`: not yet.**  Its second lever advises pasting only the paragraph you mean.  On the portal that sentence invites exactly what the terms say to leave out.  It carries a clause pointing at "What not to type", or it stays out.
+- **The portal's notice and terms are not touched by any of the four.**
+
+**The Lounge's pages, on `piper/help-pages`.**
+- **Et Al:** merge it.  The record is constructed, and the page says so first.  The log and the lookup's "shown that your office did" match the opening messages.  What stays owed is a section in the portal's notice for a tool that keeps a record about the person asking and about others, which the notice's own rule requires before a real record is behind it.  "Choose one from the list at the top of the chat" carries the same unconfirmed claim as the home page.
+- **The testbench:** merge it, with one change.  "There are no file attachments" needs the same lock as the portal's, at the edge, or the sentence says "the modes have no attachment button".  A config setting alone left an upload route open on the portal.  The page says the testbench has no notice of its own, which is honest.  Counsel's condition is that its group stays the crew and named pilot users until it has one.
 
 ## What this page leaves open
 
