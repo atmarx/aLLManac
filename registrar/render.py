@@ -315,6 +315,17 @@ def render_course_librechat(slug: str, course: dict, models: list[str]) -> None:
 version: 1.2.8
 cache: true
 
+# LibreChat's built-in tools, the Tool Library in the agent builder.  Without
+# this list every course gets all of them, and most (Google, Tavily, Wolfram,
+# OpenAI and Gemini images, Flux, OpenWeather, Traversaal, Azure AI Search,
+# GitHub) call an outside service straight from the chat, on a key the person
+# types in or on none: around the gateway's metering and guardrails, the path
+# `actions` is kept off for (the spec's "The floor").  An empty list means
+# ALL, so the list names one tool that never leaves the box.  The image
+# description tool stays regardless; it runs on the course's own model.
+# Course MCP servers are a separate list, untouched by this.
+includedTools: ["calculator"]
+
 registration:
   socialLogins: ["openid"]
 
