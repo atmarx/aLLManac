@@ -334,7 +334,9 @@ def build():
             "A few subject words, not a sentence.  Leave out names and anything private "
             "about the person asking: these words go to the outside services searched."))],
         shelves: Annotated[list[str] | None, Field(description="Some of this course's sources, by name.")] = None,
-        limit: Annotated[int, Field(description=f"Records per source, 1 to {LIMIT_MAX}.")] = 5,
+        limit: Annotated[int, Field(description=(
+            f"Records from each source searched, 1 to {LIMIT_MAX}: four sources at 5 return 20.  "
+            "Leave it at 5 unless the person asks for a longer list."))] = 5,
     ) -> ToolResult:
         email, _course, course_shelves = caller()
         return result(*await search(email, course_shelves, query, shelves, limit))
