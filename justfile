@@ -764,20 +764,23 @@ egress-check slug="":
         # panel's API_SERVER_URL is read by name — the template picks that one
         # variable, so no other line of the panel's env (its course's secrets)
         # ever reaches this shell.
-        course_host=""; panel_api=""
+        # Layer 8 (every instance): the edge's img-src CSP, read off the
+        # public host this instance answers on.
+        course_host=""; panel_api=""; public_host="${CHAT_HOST:-}"
         case "$c" in alm-chat-*)
             slug="${c#alm-chat-}"
-            course_host="$slug.${ALMANAC_DOMAIN:-localhost}"
+            course_host="$slug.${ALMANAC_DOMAIN:-localhost}"; public_host="$course_host"
             panel_api=$(docker inspect "alm-panel-$slug" --format '{{{{range .Config.Env}}{{{{if eq (index (split . "=") 0) "API_SERVER_URL"}}{{{{index (split . "=") 1}}{{{{end}}{{{{end}}' 2>/dev/null || true)
         esac
         docker exec -i -w /app -e ALM_STARTED_AT="$started" -e ALM_HOST_INO="$ino" \
-            -e ALM_COURSE_HOST="$course_host" -e ALM_PANEL_API="$panel_api" \
+            -e ALM_COURSE_HOST="$course_host" -e ALM_PANEL_API="$panel_api" -e ALM_PUBLIC_HOST="$public_host" \
             "$c" node < scripts/egress-probe.js || fail=1
     done
     echo
     if [ "$fail" = 0 ]; then
         echo "  every aLLManac instance checked: the allowlists are enforced, and every"
-        echo "  course's edge refuses admin-config writes on both ways in, and Insights is off."
+        echo "  course's edge refuses admin-config writes on both ways in, Insights is off,"
+        echo "  and every chat host refuses an answer's image from anywhere else."
         echo "  (Scope is this stack — containers named alm-librechat / alm-chat-*."
         echo "   A LibreChat on this box that isn't ours is not ours to vouch for.)"
     else
