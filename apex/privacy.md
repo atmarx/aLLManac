@@ -100,6 +100,7 @@ We do not use your conversations to train or tune a model.  We do not sell what 
 - **People you share with.**  An agent or a conversation is private until you share it, and you can share only inside your own course.
 - **A model provider, if your course uses a hosted model.**  A model on the institution's own hardware adds no outside recipient.  A hosted one receives the prompts and files it needs to answer.  {{MODEL_NOTICE}}
 - **An outside service an agent calls**, only in a course whose instructor has turned agent actions on.
+- **The scholarly sources a course searches**, only in a course whose instructor has chosen some.  The words searched for go to the services searched, which are among OpenAlex, Crossref, Europe PMC, ERIC and Wikipedia.  An assistant writes those words from what you typed.  They go from the platform's own address, without your name or your email address.  What each service does with them is under its own terms.  More: [Searching your course's sources](searching-sources.md).
 
 More: [Who can see it](your-data/who-can-see-it.md).
 

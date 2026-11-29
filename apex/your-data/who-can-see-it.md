@@ -70,7 +70,9 @@ Sharing an agent, step by step, is in [Using it in a course](../user-guide.md).
 
 ## Paths that can leave the building
 
-The platform has two intentional outbound routes: hosted inference and agent actions.  If the selected model is hosted, the request goes to that provider so it can answer.  The deployment's model notice should name that provider and its data terms.
+The platform has three intentional outbound routes: hosted inference, a course's source search, and agent actions.  If the selected model is hosted, the request goes to that provider so it can answer.  The deployment's model notice should name that provider and its data terms.
+
+A course whose instructor has chosen sources to search sends the words searched for to those services, and nothing else: no name, no email address, no conversation.  [Searching your course's sources](../searching-sources.md) names the services.
 
 Agents can be given **actions**, the ability to call an outside web service as part of answering.  An agent with actions can send whatever it is working with to whatever address it was pointed at.  Sending data out is what the feature is for: an agent that looks up live data has to send its query somewhere.
 

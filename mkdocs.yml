@@ -70,6 +70,7 @@ nav:
       - When it breaks: building-with-code/when-it-breaks.md
       - Supervising an agent: building-with-code/supervising-an-agent.md
   - Checking a source: checking-sources.md
+  - Searching your course's sources: searching-sources.md
   - Teaching with AI:
       - teaching-with-ai/index.md
       - Designing assignments: teaching-with-ai/designing-assignments.md
