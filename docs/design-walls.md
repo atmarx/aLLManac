@@ -247,7 +247,7 @@ Semantics — *re-verified 2026-08-11 by calling the pinned image's own `isActio
 
 ### Capability names are not validated by anything
 
-A typo in `endpoints.agents.capabilities` (`file_serach`) is accepted by the schema and simply never grants the power.  It **fails closed and silent** — the professor believes they enabled a thing they didn't.  The registrar keeps `KNOWN_CAPABILITIES` and *warns*; it deliberately does not block, because the legal set is LibreChat's and moves per version.  Bump that list when the image pin moves.
+A typo in `endpoints.agents.capabilities` (`file_serach`) is accepted by the schema and simply never grants the power.  It **fails closed and silent** — the professor believes they enabled a thing they didn't.  The registrar keeps `KNOWN_CAPABILITIES` and *warns*; it deliberately does not block, because the legal set is LibreChat's and moves per version.  Bump that list when the image pin moves, from the `AgentCapabilities` enum in the image's `packages/data-provider/dist/types/config.d.ts`: twenty names in both 0.8.8 and 0.8.9, where the list had stopped at ten.  A name the enum keeps but marks retired (0.8.9's `chain`, "Chain authoring is retired") is in `RETIRED_CAPABILITIES` and warns as retired, not as a typo.
 
 ### MCP gotchas
 

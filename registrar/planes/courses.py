@@ -24,6 +24,7 @@ from .config import (
     EXPORT_WINDOW_DAYS,
     KNOWN_CAPABILITIES,
     KNOWN_SOURCES,
+    RETIRED_CAPABILITIES,
     MAX_FUSE,
     SLUG_RE,
     ALMANAC_DOMAIN,
@@ -550,6 +551,10 @@ def validate_courses() -> tuple[list[str], list[str]]:
                 f"recognized on this LibreChat pin — a typo fails CLOSED and "
                 f"silently, so the power you meant to grant simply won't appear.  "
                 f"Known: {', '.join(KNOWN_CAPABILITIES)}")
+        for x in caps:
+            if x in RETIRED_CAPABILITIES:
+                warnings.append(f"{where}.capabilities: {x!r} is retired: "
+                                f"{RETIRED_CAPABILITIES[x]}")
         domains = [str(x).strip() for x in (c.get("allowed_domains") or []) if str(x).strip()]
         if "actions" in caps and not domains:
             warnings.append(

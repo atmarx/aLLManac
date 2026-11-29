@@ -182,11 +182,24 @@ DEFAULT_CAPABILITIES = ["file_search", "tools", "artifacts"]
 # It exists so `course_admin validate` can SAY "file_serach isn't a thing."
 # A typo fails closed (the capability simply doesn't appear), which is safe
 # and completely silent — silence is the bug this list fixes, not
-# permissiveness.  Bump it when the LIBRECHAT_IMAGE pin moves.
+# permissiveness.  Bump it when the LIBRECHAT_IMAGE pin moves: the names are
+# the `AgentCapabilities` enum in the image's
+# packages/data-provider/dist/types/config.d.ts.  Read 2026-11-28, the same
+# twenty in 0.8.8 and 0.8.9 (the list here had stopped at ten before 0.8.8).
 KNOWN_CAPABILITIES = [
     "file_search", "tools", "artifacts", "actions", "ocr",
     "execute_code", "web_search", "memory", "context", "chain",
+    "hide_sequential_outputs", "programmatic_tools", "end_after_tools",
+    "deferred_tools", "stateful_code_sessions", "subagents", "skills",
+    "ask_user_question", "run_in_background", "tool_intents",
 ]
+
+# Names the pin still accepts and has retired.  Validate says so, as a
+# warning: the name isn't a typo, but granting it grants nothing new.
+RETIRED_CAPABILITIES = {
+    "chain": "0.8.9 keeps it only for old configs (\"Chain authoring is "
+             "retired\"), so no one can build a new agent chain with it",
+}
 
 # The sources service's connectors (sources/connectors.py build()), the only
 # names a course's `sources:` may list.  A shelf name the service doesn't have
