@@ -975,6 +975,8 @@ LibreChat discovers its OpenID issuer **once, at boot**, and never retries.  If 
 
 The family is "a one-shot at boot with no retry": the escrow's seal was the first one, this is the second.  **Any dependency that is read once at start is a reboot hazard that `up` hides**, because `up` is the only path that respects the ordering.
 
+**The audit log was the third, 2026-11-28.**  `just audit-install` put a watch on `/run/containerd/containerd.sock` in the rules file.  At boot the rules load before containerd starts and `/run` is empty, and a watch whose directory doesn't exist fails the whole load: `audit-rules.service` fails, auditd `Requires` it and never starts, and the box records nothing at all until someone reruns the install.  The portal and labs both rebooted that afternoon and ran unrecorded until `audit-check` turned the next deploy red.  The rules file now watches only paths that exist at boot.  The containerd watch comes from a unit of its own, `almanac-audit-containerd`, which runs after containerd, plus a drop-in on `audit-rules` that puts it back after every rules reload.  That reload happens more often than it looks: `audit-rules` is a oneshot that doesn't stay active, so starting auditd, even a running one, runs it again and its `-D` wipes every rule it didn't load.  `audit-check` now names the containerd watch, and a reboot of labs came back green.
+
 ## A course made in chat is rendered, not running *(2026-09-22)*
 
 `course_create` and `course_approve` provision everything the registrar can reach — the gateway team and service key, the Keycloak client and roles, the escrow, and the render under `fleet/` — and stop there.  **The containers start when something on the host runs `just course-up`**, and the tool says so in its reply.
