@@ -73,29 +73,30 @@ CONNECTORS = connectors.build(CONTACT if "@" in CONTACT else "")
 
 SAY = {
     "spent": "{source}'s shared daily allowance on this service is used up, and it starts "
-             "again at midnight UTC.  The course's other sources still answer.",
+             "again at midnight UTC.  The other sources here still answer.",
     "busy": "{source} is answering too many requests right now.  Try again in a minute.",
     "down": "{source} didn't answer just now, so it wasn't checked.",
-    "not-a-shelf": "This course doesn't search {names}.  Its sources are: {shelves}.  "
-                   "The instructor chooses them.",
-    "no-shelves": "This course has no sources to search yet.  Its instructor chooses them.",
+    "not-a-shelf": "This chat doesn't search {names}.  Its sources are: {shelves}.  "
+                   "In a course, the instructor chooses them.",
+    "no-shelves": "This chat has no sources to search yet.  In a course, the instructor "
+                  "chooses them.",
     "bad-id": "I can't tell what kind of identifier that is.  Give a DOI (10.…), a PubMed "
               "ID (PMID 123), a PMC ID (PMC123), an ERIC ID (EJ123 or ED123), an OpenAlex "
               "ID (W123), an arXiv ID (2207.03638), or wikipedia: and a page title.",
-    "not-found": "None of this course's sources has a record for {ident}.  Check it for a "
+    "not-found": "None of the sources this chat searches has a record for {ident}.  Check it for a "
                  "typing mistake first.  A work can exist and be missing from these sources, "
                  "but don't cite a reference until someone has found the work itself.",
-    "token": "This service answers only a course's own {platform} chat, and this call "
-             "didn't show it came from one.  If you are in a course's chat, tell the people "
-             "who run {platform}.",
+    "token": "This service answers only a {platform} chat that was set up to search, "
+             "and this call didn't show it came from one.  If you are in such a chat, tell "
+             "the people who run {platform}.",
     "who": "I couldn't tell who's asking.  These tools work only inside the {platform} "
            "chat, where signing in says who you are.",
 }
 
 DESCRIPTIONS = {
     "search_sources": (
-        "Searches the scholarly sources this course's instructor chose and returns records, "
-        "never web pages.  A record has the title, authors, year, where it was published, "
+        "Searches the scholarly sources chosen for this chat and returns records, never web "
+        "pages.  In a course, the instructor chose them.  A record has the title, authors, year, where it was published, "
         "its identifiers, a link, and the abstract as quoted text.  Use it when someone "
         "needs sources on a topic.\n\n"
         "Reading a record.  \"peer reviewed\", \"not peer reviewed\", \"RETRACTED\" and "
@@ -103,10 +104,12 @@ DESCRIPTIONS = {
         "source didn't say: report that as unknown, never as no.  Don't offer a RETRACTED "
         "work as support for anything, and say that it was retracted.  \"Cited by\" counts "
         "citations and doesn't measure quality.  An entry from Wikipedia is a place to start "
-        "reading, and scholarly work doesn't cite it.  An abstract is the source's own "
+        "reading, and scholarly work doesn't cite it.  A preprint has not been peer "
+        "reviewed, and everything from arXiv is a preprint, even when a later version "
+        "appeared in a journal.  An abstract is the source's own "
         "summary: report what it says, and tell the person to read the work before relying "
         "on it.  Cite only works these tools returned, with their identifiers as given.\n\n"
-        "`shelves` narrows the search to some of the course's sources; leave it out to "
+        "`shelves` narrows the search to some of this chat's sources; leave it out to "
         "search them all.  OpenAlex is searched only when named in `shelves`, because each "
         "search spends a daily allowance the whole service shares."),
     "look_up": (
@@ -115,10 +118,10 @@ DESCRIPTIONS = {
         "match, and whether it has been retracted.  Takes a DOI, a PubMed ID, a PMC ID, an "
         "ERIC ID, an OpenAlex ID, an arXiv ID, or wikipedia: and a page title.  When nothing is found, "
         "say so plainly and don't describe the work from memory.  A reference no source can "
-        "find may be mistyped or invented, and it may be real and outside this course's "
+        "find may be mistyped or invented, and it may be real and outside this chat's "
         "sources."),
     "list_shelves": (
-        "Lists the sources this course can search.  Use it when someone asks where results "
+        "Lists the sources this chat can search.  Use it when someone asks where results "
         "come from, or before telling them a source isn't available."),
 }
 INTENT = ("A few plain words, for the person watching, on what this call does, such as "
@@ -352,7 +355,7 @@ def build():
         query: Annotated[str, Field(description=(
             "A few subject words, not a sentence.  Leave out names and anything private "
             "about the person asking: these words go to the outside services searched."))],
-        shelves: Annotated[list[str] | None, Field(description="Some of this course's sources, by name.")] = None,
+        shelves: Annotated[list[str] | None, Field(description="Some of this chat's sources, by name.")] = None,
         limit: Annotated[int, Field(description=(
             f"Records from each source searched, 1 to {LIMIT_MAX}: four sources at 5 return 20.  "
             "Leave it at 5 unless the person asks for a longer list."))] = 5,
@@ -374,7 +377,7 @@ def build():
         _email, _course, course_shelves = caller()
         if not course_shelves:
             return SAY["no-shelves"]
-        return "This course searches: " + ", ".join(
+        return "This chat searches: " + ", ".join(
             CONNECTORS[s].label + (" (by name only; each search spends a shared allowance)"
                                    if CONNECTORS[s].search_costs else "")
             for s in course_shelves) + "."
