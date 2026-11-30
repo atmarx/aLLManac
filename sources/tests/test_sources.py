@@ -396,6 +396,50 @@ def test_a_caller_that_cant_be_proven_is_refused(srv, who):
     assert r.is_error and not srv["seen"]
 
 
+DOOR = "d" * 40
+
+
+@pytest.fixture
+def door(srv, monkeypatch):
+    monkeypatch.setattr(server, "DOOR_TOKEN", DOOR)
+    monkeypatch.setattr(server, "DOOR_SHELVES", ["arxiv", "crossref", "nonesuch"])
+
+    def at_door(token=DOOR, email="someone@example.edu", **extra):
+        srv["headers"] = {"authorization": f"Bearer {token}", "x-user-email": email, **extra}
+    srv["at_door"] = at_door
+    return srv
+
+
+def test_the_door_searches_its_own_shelves_and_no_others(door):
+    door["at_door"]()
+    r = call("list_shelves", {})
+    assert not r.is_error and "arXiv" in r.content[0].text and "Crossref" in r.content[0].text
+    assert "nonesuch" not in r.content[0].text.lower()
+    r = call("search_sources", {"query": "photosynthesis", "limit": 1})
+    assert not r.is_error and {h for h, _, _ in door["seen"]} == {"export.arxiv.org", "api.crossref.org"}
+    assert call("search_sources", {"query": "x", "shelves": ["wikipedia"]}).is_error
+
+
+@pytest.mark.parametrize("who", [
+    {"token": "0" * 40},                                         # wrong token
+    {"token": server._course_token("bio-101")},                  # a course's token, no X-Course
+    {"x-course": "bio-101"},                                     # the door's token as a course
+    {"email": "{{LIBRECHAT_USER_EMAIL}}"},                       # nobody signed in
+])
+def test_the_door_and_a_course_never_open_each_other(door, who):
+    door["at_door"](**who)
+    assert call("search_sources", {"query": "x"}).is_error and not door["seen"]
+
+
+@pytest.mark.parametrize("token", ["", "short-token", "x" * 31])
+def test_no_door_token_or_a_short_one_is_no_door(srv, monkeypatch, token):
+    assert server._door_token(token) == "" and server._door_token("x" * 32) == "x" * 32
+    monkeypatch.setattr(server, "DOOR_TOKEN", server._door_token(token))
+    monkeypatch.setattr(server, "DOOR_SHELVES", ["crossref"])
+    srv["headers"] = {"authorization": f"Bearer {token}", "x-user-email": "someone@example.edu"}
+    assert call("search_sources", {"query": "x"}).is_error and not srv["seen"]
+
+
 def test_no_secret_means_no_course_at_all(srv, monkeypatch):
     srv["as_course"]("bio-101")
     monkeypatch.setattr(server, "COURSE_MCP_SECRET", "")
@@ -534,6 +578,7 @@ def test_health_names_no_key(srv, monkeypatch):
         r = c.get("/health")
     assert r.status_code == 200 and "box-key-value" not in r.text
     body = r.json()
+    assert body["door"] == {"open": False, "shelves": []}
     assert body["connectors"]["openalex"]["box_key"] is True
     assert body["connectors"]["crossref"]["box_key"] is False and body["contact"] is True
 

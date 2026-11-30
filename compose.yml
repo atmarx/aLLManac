@@ -670,6 +670,10 @@ services:
       SOURCES_CONNECTORS: "${SOURCES_CONNECTORS:-openalex,crossref,europepmc,eric,wikipedia,arxiv}"
       # Budget keys: an open source's key only buys more calls.  Empty is keyless.
       SOURCES_KEY_OPENALEX: "${SOURCES_KEY_OPENALEX:-}"
+      # The door: one chat that isn't a course (the testbench) gets in with this
+      # token and these shelves.  Empty, or under 32 characters: no door.
+      SOURCES_DOOR_TOKEN: "${SOURCES_DOOR_TOKEN:-}"
+      SOURCES_DOOR_SHELVES: "${SOURCES_DOOR_SHELVES:-}"
     volumes:
       # DIRECTORY mount: the registrar rewrites shelves.yaml atomically.
       - ./sources:/app/cfg:ro

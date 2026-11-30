@@ -33,7 +33,7 @@ It came from xram's steer of 2026-11-28 for classes: "search tools that go to tr
 
 ## Who's asking, and what they may search
 
-A course's chat proves itself the way it does to usage-mcp and the course service (decision 32): `X-Course` plus that course's own token, derived from `COURSE_MCP_SECRET` for `sources|<slug>`.  There's no front-door token; only courses search.
+A course's chat proves itself the way it does to usage-mcp and the course service (decision 32): `X-Course` plus that course's own token, derived from `COURSE_MCP_SECRET` for `sources|<slug>`.  A chat that isn't a course can have one door (below); without it, only courses search.
 
 Which shelves a course has comes from `shelves.yaml`, which the provisioner renders from the course record's `sources:` list on every fleet render.  The service reads nothing else for it, so a shelf can't be granted from the chat or by the model, and an archived course is refused.
 
@@ -45,6 +45,24 @@ courses:
 ```
 
 Then `just render`.  The course's `librechat.yaml` gets a `{prefix}-sources` server and its chat joins the `sources` network.  Staff attach the server to an agent, as with the other two.  A course without `sources:` gets none of this.
+
+## The door: a chat that isn't a course
+
+One chat that isn't a course, such as the testbench, can search too.  It sends no `X-Course`, its bearer is `SOURCES_DOOR_TOKEN`, and it searches only `SOURCES_DOOR_SHELVES` (comma-separated), both in the box's `.env`.  Empty, or a token under 32 characters, and there's no door: a call without `X-Course` is refused, as before.  A course's token never opens the door, and the door's token never opens a course.  `/health` says whether the door is open and with which shelves, never the token.
+
+The chat that holds it declares the server with the token and the person, and joins the `sources` network:
+
+```yaml
+mcpServers:
+  sources:
+    type: streamable-http
+    url: http://sources:8080/mcp
+    headers:
+      Authorization: "Bearer ${SOURCES_DOOR_TOKEN}"
+      X-User-Email: "{{LIBRECHAT_USER_EMAIL}}"
+```
+
+Everything else is the same as a course's: the person rides `X-User-Email`, nothing that leaves names them, and no search is logged.
 
 ## Keys: whose, and for what
 

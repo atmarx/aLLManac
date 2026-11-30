@@ -10,6 +10,11 @@ Which shelves a course has comes from shelves.yaml, which the provisioner
 renders from courses.yaml, never from the model or the chat: a course can't
 search a shelf it wasn't given.  The person is X-User-Email, from the chat.
 
+One chat that isn't a course can have a door too (the testbench): no X-Course,
+the bearer SOURCES_DOOR_TOKEN, and the shelves SOURCES_DOOR_SHELVES, both from
+this container's environment.  Unset, or a token under 32 characters, and
+there is no door: a call without X-Course is refused, as it always was.
+
 The reader-facing words (DESCRIPTIONS, the refusals in SAY) are @piper's:
 they teach the model how to read a record, and a change to a record's flags
 or to what a refusal means goes to her with the code.
@@ -45,6 +50,14 @@ PROXY = os.environ.get("SOURCES_PROXY", "") or None
 # Connectors this box runs at all; a shelf for one that's off is refused.
 ENABLED = [c.strip() for c in os.environ.get(
     "SOURCES_CONNECTORS", "openalex,crossref,europepmc,eric,wikipedia,arxiv").split(",") if c.strip()]
+# The door: one chat that isn't a course (see the docstring).
+def _door_token(value):
+    """Under 32 characters is no token, and so no door: unset never means open."""
+    return value if len(value or "") >= 32 else ""
+
+
+DOOR_TOKEN = _door_token(os.environ.get("SOURCES_DOOR_TOKEN", ""))
+DOOR_SHELVES = [s.strip().lower() for s in os.environ.get("SOURCES_DOOR_SHELVES", "").split(",") if s.strip()]
 LIMIT_MAX = 10
 ENRICH_MAX = 10       # free OpenAlex lookups per search, for the retraction and OA flags
 TIMEOUT = 15.0
@@ -151,22 +164,28 @@ def _course_token(slug):
 
 
 def caller():
-    """(email, course slug, the course's shelves that this box runs).  Refuses
-    with one sentence for any failure of the token, so no message says which
-    half was wrong.  There is no front-door token: only courses search."""
+    """(email, course slug or "" at the door, its shelves that this box runs).
+    Refuses with one sentence for any failure of the token, so no message
+    says which half was wrong.  X-Course: that course's derived token, and a
+    course shelves.yaml knows and hasn't archived.  No X-Course: the door's
+    token, when this box has a door."""
     h = get_http_headers(include={"authorization"})
     auth = h.get("authorization", "")
     supplied = auth[7:] if auth[:7].lower() == "bearer " else ""
     course = h.get("x-course", "").strip().lower()
-    expected = _course_token(course)
+    expected = _course_token(course) if course else DOOR_TOKEN
     ok = bool(expected) and hmac.compare_digest(supplied.encode(), expected.encode())
-    c = _shelves_file().get(course) if ok else None
-    if not c or c["archived"]:
+    if ok and course:
+        c = _shelves_file().get(course)
+        shelves = c["shelves"] if c and not c["archived"] else None
+    else:
+        shelves = DOOR_SHELVES if ok else None
+    if shelves is None:
         raise ToolError(SAY["token"].format(platform=PLATFORM))
     email = h.get("x-user-email", "").strip().lower()
     if not email or email.startswith("{{"):
         raise ToolError(SAY["who"].format(platform=PLATFORM))
-    return email, course, [s for s in c["shelves"] if s in CONNECTORS and s in ENABLED]
+    return email, course, [s for s in shelves if s in CONNECTORS and s in ENABLED]
 
 
 def key_for(source, email):
@@ -367,7 +386,9 @@ def build():
         f = fetch()
         _shelves_file()
         body = {"status": "ok", "shelves_file": _shelves_cache["error"] or "ok",
-                "contact": bool(CONTACT), "connectors": {
+                "contact": bool(CONTACT),
+                "door": {"open": bool(DOOR_TOKEN), "shelves": DOOR_SHELVES if DOOR_TOKEN else []},
+                "connectors": {
             name: {"on": name in ENABLED, "auth": c.auth,
                    "box_key": bool(os.environ.get(f"SOURCES_KEY_{name.upper()}")),
                    "last_ok": (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(f.last_ok[name]))
