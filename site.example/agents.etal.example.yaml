@@ -16,8 +16,8 @@
 # And mcpSettings.allowedDomains in that same file lists the realm's host
 # (auth.<box>) beside the two doors.  Leave it off and the room never asks
 # anyone to sign in: it says no tools are available, and the chat's log says
-# only "Failed to initiate OAuth flow".  Nothing checks for this one.  It cost
-# the homelab portal eleven days (2026-11-19 to 11-30).
+# only "Failed to initiate OAuth flow".  It cost the homelab portal eleven
+# days (2026-11-19 to 11-30); agents-check goes red on it now.
 
 agents:
   - slug: etal

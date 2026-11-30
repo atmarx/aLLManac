@@ -62,11 +62,14 @@ the config loaded — ask the file the container is actually reading.
 Read-only.  Nothing here writes, mints, or restarts.
 """
 import hashlib
+import ipaddress
 import json
 import pathlib
 import re
+import socket
 import subprocess
 import sys
+from urllib.parse import urlsplit
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -112,6 +115,95 @@ def chat_config() -> dict:
         return json.loads(out)
     except json.JSONDecodeError:
         sys.exit(f"{BAD}the flagship's config is not valid YAML: {out[:200]}")
+
+
+# ---- an OAuth door's sign-in hosts ------------------------------------------
+# Before the chat makes a door's sign-in link it checks the pinned
+# authorization_url and token_url (validateOAuthUrl, 0.8.8 and 0.8.9).  With
+# mcpSettings.allowedDomains set, a URL whose host isn't on it passes only if
+# it resolves to a public address, and our realms don't.  The failure is
+# silent: the room says no tools are available, nobody is asked to sign in,
+# and the log says "Failed to initiate OAuth flow" with no reason.  It held
+# Et Al's check 1 on the homelab portal from 2026-11-19 to 11-30.
+# _listed() mirrors isOAuthUrlAllowed (packages/api/src/auth/domain.ts).
+
+def _spec(text: str):
+    """(hostname, protocol or None, port or None, wildcard) — parseDomainSpec's
+    reading of a URL or an allowedDomains entry."""
+    t = (text or "").strip().lower()
+    if not t:
+        return None
+    wild = t.startswith("*.")
+    proto = re.match(r"^(https?|wss?)://", t)
+    port = re.search(r":(\d+)(/|$|\?)", t)
+    u = urlsplit(t if proto else "https://" + t)
+    host = (u.hostname or "")
+    if host.startswith("www."):
+        host = host[4:]
+    if not host:
+        return None
+    return host, (proto.group(1) if proto else None), (port.group(1) if port else None), wild
+
+
+def _listed(url: str, allowed: list) -> bool:
+    got = _spec(url)
+    if not got or not re.match(r"^[a-z][a-z0-9+.-]*://", url.strip().lower()):
+        return False
+    host, proto, port, _ = got
+    for entry in allowed or []:
+        a = _spec(str(entry))
+        if not a:
+            continue
+        ahost, aproto, aport, wild = a
+        if wild:
+            base = ahost[2:] if ahost.startswith("*.") else ahost
+            if not (host == base or host.endswith("." + base)):
+                continue
+        elif host != ahost:
+            continue
+        if aproto and aproto != proto:
+            continue
+        if aport and aport != port:
+            continue
+        return True
+    return False
+
+
+def _public(host: str) -> bool:
+    """True only if every address the host resolves to is public."""
+    try:
+        addrs = {i[4][0] for i in socket.getaddrinfo(host, None)}
+    except OSError:
+        return False
+    return bool(addrs) and all(ipaddress.ip_address(a.split("%")[0]).is_global for a in addrs)
+
+
+def _fill(text: str, env: dict) -> str:
+    return re.sub(r"\$\{(\w+)\}", lambda m: env.get(m.group(1), m.group(0)), text)
+
+
+def oauth_gaps(cfg: dict, env: dict, public=_public) -> list[tuple[str, str, str]]:
+    """(server, url, verdict) for each pinned OAuth URL the chat would refuse
+    to make a sign-in link from.  verdict is "refused" (not listed and not
+    public), "public" (not listed, allowed only because it resolves public),
+    or "unfilled" (a ${VAR} the chat's env doesn't carry)."""
+    allowed = (cfg.get("mcpSettings") or {}).get("allowedDomains") or []
+    if not allowed:
+        return []
+    out = []
+    for name, srv in sorted((cfg.get("mcpServers") or {}).items()):
+        oauth = (srv or {}).get("oauth") or {}
+        for key in ("authorization_url", "token_url"):
+            raw = oauth.get(key)
+            if not raw:
+                continue
+            url = _fill(str(raw), env)
+            if "${" in url:
+                out.append((name, url, "unfilled"))
+            elif not _listed(url, allowed):
+                host = (_spec(url) or ("",))[0]
+                out.append((name, url, "public" if host and public(host) else "refused"))
+    return out
 
 
 def agents() -> dict:
@@ -348,6 +440,26 @@ def main() -> int:
               f"{', '.join(sorted(map(str, endpoints))) or 'none'}) — the guides are pinned to it.  "
               f"The endpoint's name must equal MODEL_PROVIDER_NAME (docs/customizing.md).")
         bad += 1
+
+    # An OAuth door whose sign-in hosts aren't listed never asks anyone to
+    # sign in (oauth_gaps, above).  Only on a box that declares such a door.
+    if any(((v or {}).get("oauth") or {}) for v in (cfg.get("mcpServers") or {}).values()):
+        env = dict(l.split("=", 1) for l in dc("librechat", "env").splitlines() if "=" in l)
+        gaps = oauth_gaps(cfg, env)
+        for name, url, verdict in gaps:
+            if verdict == "public":
+                print(f"{MEH}mcpServers.{name}: {url} isn't on mcpSettings.allowedDomains; "
+                      f"the chat allows it only because it resolves to a public address")
+            elif verdict == "unfilled":
+                print(f"{BAD}mcpServers.{name}: {url} names a variable the chat's env doesn't carry")
+                bad += 1
+            else:
+                print(f"{BAD}mcpServers.{name}: {url}'s host isn't on mcpSettings.allowedDomains, so "
+                      f"nobody is ever asked to sign in to it.  List it beside the door "
+                      f"(et-al's docs/remote-mcp-contract.md, \"The platform's half\")")
+                bad += 1
+        if not gaps:
+            print(f"{OK}every OAuth door's sign-in hosts are on mcpSettings.allowedDomains")
 
     # Under a deadline on every chat, an agent's knowledge files take the
     # same deadline unless the config keeps them: the hourly sweep would empty
