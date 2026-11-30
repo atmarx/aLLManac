@@ -324,6 +324,20 @@ The hashes live in `site/agents-state.json` — per box, gitignored.  Delete it 
 
 While iterating on the prompts, `just agents-seed --skip-files` refreshes only the instructions and touches no files at all.
 
+### The help-page librarian (off until a box sets `HELP_LIBRARIAN=on`)
+
+The help pages' question box asks one front-office agent, the **Help Librarian**, through LibreChat's Agents API on a key, so nobody signs in to ask (`docs/agent-contract.md`, "The help-page librarian").  With `HELP_LIBRARIAN=on` in `.env`, `just agents-seed` seeds it after the guides, from `corpus/librarian/` (the help site's own pages, rendered by `just docs-corpus`).  It is seeded differently from a guide in three ways, because a key reaches every agent its owner authored or holds SHARE on, plus each agent it holds a `REMOTE_AGENT` grant for (design-walls.md, "An API key into a course"):
+
+- **It isn't shared with the realm and isn't in the `modelSpecs` block.**  Every run sets its share to not-public.  Nobody finds it in the picker.
+- **Its account is `librarian@almanac.invalid`,** which the seeder creates like the guides' owner: no password, no identity-provider link, and its own role, `ALMANAC_LIBRARIAN`, made from USER's shape with remote agents use, agents use and file search on, and nothing to create or share with.  The seeder grants that account `remoteAgent_viewer` on the librarian, and on nothing else.
+- **It carries `file_search` and no other tool.**  Every anonymous question runs as that one account, so a tool that acts or reads a course would be open to anyone.
+
+After every seed, the seeder reads the ACL and fails the run if the account authors an agent, holds any grant but the one, or the librarian is shared with the public, a role or a group.  `just agents-check` asks the same question under "the help-page librarian".  `LIBRARIAN_MODEL` puts it on a model other than the guides'.  Its first seed is another fifty or so pages (49 on classroom), so it usually ends paced.
+
+**The key is minted separately, with an `expiresAt`:** `POST /api/api-keys` as that account, which its role allows.  The key never expires unless it's given a date, and disabling anything in Keycloak doesn't stop it, because the account isn't in Keycloak.  Deleting the key stops it, at once.  The `/help/ask` edge route holds the key, and any rate limit is the edge's too: the `/v1` routes skip LibreChat's ban check, its User-Agent check and its message limiters (design-walls.md, "What a key passes, and what it skips").
+
+**Roles are cached with no expiry.**  The seeder writes `ALMANAC_LIBRARIAN` into Mongo, which a running chat reads the first time and then never again.  A new role is picked up as it's made.  A change to an existing one (a grant edited in `_LIBRARIAN_GRANTS`) waits for the chat to restart.
+
 ### A box's own agents (a deployment that carries no guides)
 
 A box with **`site/agents.yaml`** gets exactly the agents that file lists, and none of the classroom's guides.  The staff portal is the first such box.  Without the file nothing changes.  [`site.example/agents.example.yaml`](../site.example/agents.example.yaml) is the portal's pair, commented, and inert under that name until it's copied to `site/agents.yaml`.

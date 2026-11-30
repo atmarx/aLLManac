@@ -271,6 +271,40 @@ def _check_guides() -> None:
 
 _check_guides()
 
+# The help-page librarian (docs/agent-contract.md, "The help-page librarian").
+# Not a guide in the picker: nobody opens it in the chat.  The help pages ask
+# it through the front office's Agents API (/api/agents/v1), on a key that
+# belongs to an account of its own, so it is seeded differently in three ways:
+#   * never shared with the realm, and never in the paste-me modelSpecs block;
+#   * a `remoteAgent_viewer` grant to LIBRARIAN_ACCOUNT, and to nobody else;
+#   * file_search and nothing more.  Every anonymous question runs as that one
+#     account, so a tool that acts or reads a course would be anyone's.
+# A key reaches every agent its owner holds SHARE on, plus each REMOTE_AGENT
+# grant (design-walls.md, "An API key into a course"), so the account owns no
+# agent and holds one grant.  librarian_reach() checks that after every seed.
+#
+# Off unless the box says HELP_LIBRARIAN=on: Vex's probes and a Luna pass come
+# before the first seed (2026-11-30), and every deploy runs this script.
+LIBRARIAN = ("librarian", "Help Librarian",
+             "Points a reader of the help pages to the page that answers them.")
+LIBRARIAN_ON = os.environ.get("HELP_LIBRARIAN", "").strip().lower() in ("1", "on", "true", "yes")
+# Unset: the guides' model.  Setting it re-points the librarian on the next seed.
+LIBRARIAN_MODEL = os.environ.get("LIBRARIAN_MODEL", "").strip() or None
+LIBRARIAN_ACCOUNT = {"email": "librarian@almanac.invalid", "username": "almanac-librarian",
+                     "name": f"{PLATFORM} help librarian"}
+LIBRARIAN_ROLE = "ALMANAC_LIBRARIAN"
+# USER's shape, with these forced.  REMOTE_AGENTS.USE is what /api/api-keys and
+# /api/agents/v1 ask for; FILE_SEARCH.USE is what lets a search through the
+# key reach the librarian's files, which the front office's lockdown takes
+# from USER and ADMIN at every boot (design-walls.md, "A guide that answers
+# without searching its files") and never visits on a role of its own.
+# Nothing to create or share with: the account must stay owning nothing.
+_LIBRARIAN_GRANTS = {
+    "AGENTS": {"USE": True, "CREATE": False, "SHARE": False, "SHARE_PUBLIC": False},
+    "REMOTE_AGENTS": {"USE": True, "CREATE": False, "SHARE": False, "SHARE_PUBLIC": False},
+    "FILE_SEARCH": {"USE": True}, "FILE_CITATIONS": {"USE": True},
+}
+
 
 JS = r"""
 const fs = require('fs');
@@ -283,6 +317,7 @@ const OWNER_ID = '__OWNER__';
 const MODEL = '__MODEL__';
 const MODEL_EXPLICIT = __MODEL_EXPLICIT__;
 const PROVIDER = '__PROVIDER__';
+const LIBRARIAN = '__LIBRARIAN__';
 const SKIP_FILES = __SKIP_FILES__;
 const CORPUS = '/app/api/.seed-corpus';
 const OUT = '/app/api/.seed-agents.json';
@@ -446,7 +481,9 @@ async function seedAll() {
                     + `model; falling back to ${MODEL}`);
       }
     }
-    const model = (MODEL_EXPLICIT || !prevModel) ? MODEL : prevModel;
+    // An agent that names its own model (the librarian's LIBRARIAN_MODEL)
+    // is on it every run; that setting is the deliberate act.
+    const model = a.model || ((MODEL_EXPLICIT || !prevModel) ? MODEL : prevModel);
     const body = JSON.stringify({
       name: a.name, description: a.description, instructions: a.instructions,
       provider: PROVIDER, model,
@@ -526,6 +563,35 @@ async function seedAll() {
                   + `in the agent response, so the permissions route cannot `
                   + `be addressed`);
       failed++;
+    } else if (a.remote) {
+      // The help-page librarian: called only through the Agents API, on
+      // the key of an account that holds this one grant.  public:false
+      // every run, so a share someone added by hand doesn't survive it.
+      // The grant is `remoteAgent_viewer` because a REMOTE_AGENT VIEW is
+      // what /api/agents/v1 checks (apiKeys/service.ts, checkRemoteAgent
+      // Access); an ordinary agent_viewer share wouldn't let the key in.
+      // Same route as the guides' share, same ObjectId rule, on 0.8.8 and
+      // 0.8.9 alike.
+      const steps = [
+        ['agent', { public: false }],
+        ['remoteAgent', { public: false, updated: [
+          { type: 'user', id: LIBRARIAN, accessRoleId: 'remoteAgent_viewer' }] }],
+      ];
+      for (const [kind, body] of steps) {
+        const sh = await fetch(`${BASE}/api/permissions/${kind}/${oid}`, {
+          method: 'PUT', headers: H, body: JSON.stringify(body),
+        });
+        if (!sh.ok) {
+          // A 403 here on a box that has run before is most likely the
+          // role cache: the guides' role gained REMOTE_AGENTS share in
+          // Mongo, and a running chat holds roles with no expiry.
+          console.log(`  ${String(sh.status).padEnd(6)} ${a.name.padEnd(18)} `
+                      + `NOT GRANTED (${kind}): ${(await sh.text()).slice(0, 160)}`
+                      + (sh.status === 403 ? '  (roles are cached: restart the chat if a role just changed)' : ''));
+          failed++;
+          break;
+        }
+      }
     } else {
       const sh = await fetch(`${BASE}/api/permissions/agent/${oid}`, {
         method: 'PUT', headers: H,
@@ -538,7 +604,8 @@ async function seedAll() {
       }
     }
 
-    seeded.push({ slug: a.slug, name: a.name, id: out, model });
+    seeded.push({ slug: a.slug, name: a.name, id: out, model,
+                  ...(a.remote ? { remote: true } : {}) });
     if (!SKIP_FILES && a.want && a.want.length && limited) {
       // The window is spent.  Every 429 logs a violation against the owner,
       // so the guides after the first refusal don't knock at all — they keep
@@ -640,39 +707,97 @@ SERVICE_ROLE = "ALMANAC_GUIDES"
 # What the seeder needs, and nothing a person could use — the account has
 # no way to sign in anyway.
 _SERVICE_GRANTS = {"AGENTS": {"USE": True, "CREATE": True, "SHARE": True, "SHARE_PUBLIC": True},
-                   "FILE_SEARCH": {"USE": True}, "FILE_CITATIONS": {"USE": True}}
+                   "FILE_SEARCH": {"USE": True}, "FILE_CITATIONS": {"USE": True},
+                   # The librarian's grant goes through the share route for
+                   # `remoteAgent`, which checks REMOTE_AGENTS.SHARE on the
+                   # granter's role (packages/api/src/middleware/share.ts).
+                   "REMOTE_AGENTS": {"USE": True, "SHARE": True}}
 
 
-def service_owner_id() -> str:
-    q = (f'var u = db.users.findOne({{email:"{SERVICE_OWNER["email"]}"}}, {{_id:1}}); '
-         f'if (!u) {{ var r = db.users.insertOne({{email:"{SERVICE_OWNER["email"]}", '
-         f'username:"{SERVICE_OWNER["username"]}", name:"{SERVICE_OWNER["name"]}", '
-         f'provider:"local", role:"ADMIN", emailVerified:true, '
+def _account(acct: dict, role: str, grants: dict, base: str) -> str:
+    """A user document nobody can sign in as, on a role of its own: `base`'s
+    permissions (so every type this LibreChat version knows is present) with
+    `grants` forced on top.  Upserted and re-asserted every run, so the
+    grants self-heal in Mongo.  A running chat caches roles with no expiry,
+    so a change to an existing role reaches it only at the next restart
+    (design-walls.md, "What a key passes, and what it skips").  Returns the
+    account's id."""
+    q = (f'var u = db.users.findOne({{email:"{acct["email"]}"}}, {{_id:1}}); '
+         f'if (!u) {{ var r = db.users.insertOne({{email:"{acct["email"]}", '
+         f'username:"{acct["username"]}", name:"{acct["name"]}", '
+         f'provider:"local", role:"{base}", emailVerified:true, '
          f'createdAt:new Date(), updatedAt:new Date()}}); '
          f'print("CREATED " + String(r.insertedId)); }} else {{ print(String(u._id)); }}')
     out = _mongo(q)
     if out.startswith("CREATED "):
-        print(f"service owner created: {SERVICE_OWNER['email']} (no credentials — cannot sign in)")
+        print(f"account created: {acct['email']} (no credentials — cannot sign in)")
         out = out[len("CREATED "):]
     if not out:
-        sys.exit("could not find or create the service owner in LibreChat's users")
-    # The role: ADMIN's shape (so every permission type LibreChat knows on
-    # this version is present) with the seeder's grants forced on.  Upserted
-    # and re-asserted every run — the grants self-heal, the rest is left as
-    # whatever ADMIN carries, which the lockdown already decided.
-    grants = json.dumps(_SERVICE_GRANTS)
-    q = (f'var g = {grants}; var base = (db.roles.findOne({{name:"ADMIN"}})||{{}}).permissions || {{}}; '
-         f'var cur = db.roles.findOne({{name:"{SERVICE_ROLE}"}}); var p = cur ? cur.permissions : base; '
+        sys.exit(f"could not find or create {acct['email']} in LibreChat's users")
+    g = json.dumps(grants)
+    q = (f'var g = {g}; var base = (db.roles.findOne({{name:"{base}"}})||{{}}).permissions || {{}}; '
+         f'var cur = db.roles.findOne({{name:"{role}"}}); var p = cur ? cur.permissions : base; '
          f'Object.keys(base).forEach(function(k){{ if (!p[k]) p[k] = base[k]; }}); '
          f'Object.keys(g).forEach(function(k){{ p[k] = Object.assign({{}}, p[k]||{{}}, g[k]); }}); '
-         f'db.roles.updateOne({{name:"{SERVICE_ROLE}"}}, {{$set:{{permissions:p, updatedAt:new Date()}}, '
-         f'$setOnInsert:{{name:"{SERVICE_ROLE}", createdAt:new Date()}}}}, {{upsert:true}}); '
-         f'var u = db.users.updateOne({{_id:new ObjectId("{out}"), role:{{$ne:"{SERVICE_ROLE}"}}}}, {{$set:{{role:"{SERVICE_ROLE}"}}}}); '
+         f'db.roles.updateOne({{name:"{role}"}}, {{$set:{{permissions:p, updatedAt:new Date()}}, '
+         f'$setOnInsert:{{name:"{role}", createdAt:new Date()}}}}, {{upsert:true}}); '
+         f'var u = db.users.updateOne({{_id:new ObjectId("{out}"), role:{{$ne:"{role}"}}}}, {{$set:{{role:"{role}"}}}}); '
          f'print(cur ? "role ok" : "role created"); print(u.modifiedCount ? "user moved to role" : "")')
     for line in _mongo(q).splitlines():
         if line.strip() and line.strip() != "role ok":
-            print(f"service role {SERVICE_ROLE}: {line.strip()}")
+            print(f"role {role}: {line.strip()}")
     return out
+
+
+def service_owner_id() -> str:
+    return _account(SERVICE_OWNER, SERVICE_ROLE, _SERVICE_GRANTS, "ADMIN")
+
+
+def librarian_account_id() -> str:
+    """The account the help pages' key belongs to.  USER's shape, not ADMIN's:
+    an ADMIN is an agent admin in LibreChat's share routes."""
+    return _account(LIBRARIAN_ACCOUNT, LIBRARIAN_ROLE, _LIBRARIAN_GRANTS, "USER")
+
+
+def librarian_reach(agent_id: str) -> list[str]:
+    """What a key on the librarian's account could reach beyond the
+    librarian, and what of the librarian reaches past that key.  Empty is
+    the only good answer.  Read from Mongo, not the API: the question is
+    what the ACL holds, and no route lists a principal's grants.
+
+    A key reaches an agent its owner authored or holds SHARE on, and any
+    agent it holds a REMOTE_AGENT grant on (apiKeys/service.ts).  So the
+    account must author nothing, and its only user-level entry must be the
+    remoteAgent grant on this agent.  And the librarian must not be shared
+    with the realm, or it is in everyone's picker."""
+    q = (f'var u = db.users.findOne({{email:"{LIBRARIAN_ACCOUNT["email"]}"}}, {{_id:1}}); '
+         f'var a = db.agents.findOne({{id:"{agent_id}"}}, {{_id:1}}); '
+         f'if (!u || !a) {{ print(JSON.stringify({{missing: !u ? "account" : "agent"}})); }} else {{ '
+         f'var m = {{}}; db.agents.find({{}}, {{_id:1, id:1}}).forEach(function(x){{ m[String(x._id)] = x.id; }}); '
+         f'print(JSON.stringify({{'
+         f'authored: db.agents.countDocuments({{author:u._id}}), '
+         f'grants: db.aclentries.find({{principalType:"user", principalId:u._id}}, '
+         f'{{resourceType:1, resourceId:1, _id:0}}).toArray().map(function(e){{ '
+         f'return e.resourceType + " " + (m[String(e.resourceId)] || String(e.resourceId)); }}), '
+         f'realm: db.aclentries.find({{resourceId:a._id, principalType:{{$in:["public","role","group"]}}}}, '
+         f'{{resourceType:1, principalType:1, _id:0}}).toArray().map(function(e){{ '
+         f'return e.resourceType + " to " + e.principalType; }}) }})); }}')
+    got = json.loads(_mongo(q) or "{}")
+    if got.get("missing"):
+        return [f"no {got['missing']} to check — seed the librarian first"]
+    bad = []
+    if got.get("authored"):
+        bad.append(f"{LIBRARIAN_ACCOUNT['email']} authors {got['authored']} agent(s), "
+                   f"and its key reaches every one")
+    extra = [g for g in got.get("grants") or [] if g != f"remoteAgent {agent_id}"]
+    if extra:
+        bad.append(f"{LIBRARIAN_ACCOUNT['email']} holds more than the librarian: {', '.join(extra)}")
+    if f"remoteAgent {agent_id}" not in (got.get("grants") or []):
+        bad.append(f"{LIBRARIAN_ACCOUNT['email']} holds no remoteAgent grant on the librarian, "
+                   f"so the help pages' key reaches nothing")
+    if got.get("realm"):
+        bad.append(f"the librarian is shared beyond its account: {', '.join(got['realm'])}")
+    return bad
 
 
 def owner_id(email: str) -> str:
@@ -795,6 +920,17 @@ def agent_specs(parse=None) -> list[dict]:
         out.append({"slug": slug, "name": name, "description": desc,
                     "instructions": prompt_text(p), "knowledge": knowledge(slug),
                     "mcp": mcp, "servers": {REGISTRAR_MCP, USAGE_MCP}})
+    # Last, so a first seed's 49 pages queue behind the guides' changes and
+    # not in front of them.  The pillar rule above applies to it too.
+    slug, name, desc = LIBRARIAN
+    p = CORPUS / slug / "SYSTEM-PROMPT.md"
+    if LIBRARIAN_ON and ((CORPUS / slug).is_dir() or not (CORPUS / "README.md").exists()):
+        if not p.exists():
+            sys.exit(f"{p} missing — run `just docs-corpus` first.")
+        out.append({"slug": slug, "name": name, "description": desc,
+                    "instructions": prompt_text(p), "knowledge": knowledge(slug),
+                    "mcp": [], "servers": set(), "remote": True,
+                    "model": LIBRARIAN_MODEL})
     return out
 
 
@@ -828,6 +964,9 @@ def main() -> int:
         # whether the agent gets file_search at all.
         a["want"] = [{"name": f.name, "sha": sha(f)} for f in s["knowledge"]]
         a["mcp"] = s["mcp"]
+        if s.get("remote"):
+            a["remote"] = True
+            a["model"] = s.get("model")
         a["known"] = (state.get(slug) or {}).get("files") or {}
         # The id this box minted for the slug last time — the identity the
         # seeder updates in place, whatever the display name is now.
@@ -835,6 +974,7 @@ def main() -> int:
         agents.append(a)
 
     owner = owner_id(email) if email else service_owner_id()
+    librarian = librarian_account_id() if any(a.get("remote") for a in agents) else ""
     adopt(owner, [v["id"] for v in state.values() if isinstance(v, dict) and v.get("id")])
 
     js = (JS.replace("__AGENTS__", json.dumps(agents, indent=2))
@@ -842,6 +982,7 @@ def main() -> int:
             .replace("__HUMAN_OWNER__", "true" if email else "false")
             .replace("__MODEL__", model)
             .replace("__PROVIDER__", provider)
+            .replace("__LIBRARIAN__", librarian)
             .replace("__SKIP_FILES__", "true" if skip_files else "false")
             .replace("__MODEL_EXPLICIT__", "true" if model_explicit else "false"))
 
@@ -914,14 +1055,29 @@ def main() -> int:
     # runs this now (`just agents-refresh`), and a block printed on every run
     # reads as an instruction on every run — to someone who already pasted it.
     # `a["id"]` is what the state file held BEFORE this run.
+    #
+    # The librarian is no spec: it is never in the picker.  It is checked
+    # here instead, since what decides its safety is who else it reaches.
     before = {a["slug"]: a["id"] for a in agents}
-    if rows and all(before.get(row["slug"]) == row["id"] for row in rows):
+    picked = [row for row in rows if not row.get("remote")]
+    if picked and all(before.get(row["slug"]) == row["id"] for row in picked):
         print("\nagent ids unchanged — nothing to paste into librechat.yaml")
-    elif rows:
+    elif picked:
         print("\n--- paste into this box's librechat.yaml "
               "(docs/admin-guide.md, \"The guide agents\") ---\n")
-        print(model_specs(rows, model, {s["slug"]: s["summary"] for s in specs if s.get("summary")}))
-    return r.returncode
+        print(model_specs(picked, model, {s["slug"]: s["summary"] for s in specs if s.get("summary")}))
+    rc = r.returncode
+    for row in rows:
+        if row.get("remote"):
+            bad = librarian_reach(row["id"])
+            for b in bad:
+                print(f"LIBRARIAN: {b}")
+            if not bad:
+                print(f"\nthe librarian ({row['id']}) is reachable by "
+                      f"{LIBRARIAN_ACCOUNT['email']} alone, which owns nothing")
+            elif rc in (0, 75):
+                rc = 1
+    return rc
 
 
 if __name__ == "__main__":

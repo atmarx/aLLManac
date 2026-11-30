@@ -74,7 +74,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # two copies of this string drifting apart.
 sys.path.insert(0, str(ROOT / "scripts"))
 from seed_agents import (  # noqa: E402
-    AGENT_PROVIDER, REGISTRAR_MCP, agent_specs, pushed_sha, sha, site_agents,
+    AGENT_PROVIDER, LIBRARIAN_ACCOUNT, REGISTRAR_MCP, agent_specs, librarian_reach,
+    pushed_sha, sha, site_agents,
 )
 
 OK, BAD, MEH = "  ok   ", "  FAIL ", "  warn "
@@ -600,6 +601,41 @@ def main() -> int:
     else:
         print(f"{OK}all {len(claimed)} reachable realm-wide "
               f"({', '.join(sorted(set().union(*(acl.get(a, set()) for a in claimed)) & REACHES_EVERYONE))})")
+
+    # The help-page librarian (HELP_LIBRARIAN=on): no spec, never in the
+    # picker, so nothing above looks at it.  What decides whether it is safe
+    # is who else its account's key reaches, and the seeder's own question
+    # answers that (seed_agents.librarian_reach).
+    remote = [m for m in meant.values() if m.get("remote")]
+    if remote:
+        print("\nthe help-page librarian")
+        try:
+            recorded = json.loads((ROOT / "site" / "agents-state.json").read_text())
+        except (OSError, json.JSONDecodeError):
+            recorded = {}
+    for m in remote:
+        aid = (recorded.get(m["slug"]) or {}).get("id")
+        a = live.get(aid) if aid else None
+        if not a:
+            print(f"{BAD}{m['name']:20} HELP_LIBRARIAN is on and it isn't seeded — `just agents-seed`")
+            bad += 1
+            continue
+        claimed.add(aid)
+        problems = librarian_reach(aid)
+        for b in problems:
+            print(f"{BAD}{m['name']:20} {b}")
+        bad += len(problems)
+        n, want = len(a["files"]), len(m["knowledge"])
+        if "file_search" not in a["tools"] or set(a["tools"]) - {"file_search"}:
+            print(f"{BAD}{m['name']:20} tools {sorted(a['tools'])} — it carries file_search and nothing else")
+            bad += 1
+        elif n < want:
+            print(f"{MEH if paced else BAD}{m['name']:20} {n} of {want} pages attached"
+                  f"{' — a paced seed is filling it' if paced else ''}")
+            bad += 0 if paced else 1
+        elif not problems:
+            print(f"{OK}{m['name']:20} {aid}  {n} pages; reachable by "
+                  f"{LIBRARIAN_ACCOUNT['email']} alone, which owns nothing")
 
     loose = [a for i, a in live.items() if i not in claimed]
     if loose:
