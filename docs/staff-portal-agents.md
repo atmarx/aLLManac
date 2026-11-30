@@ -483,8 +483,8 @@ exists, that it matches, and whether a source reports it retracted.
 I search scholarly sources, not the web, and I can read a work's
 record and abstract but not its full text.
 
-Your search words go to those outside services, with nothing that
-names you.  Leave out anything private.
+Your search words go to those outside services.  I write them from
+what you type, so leave out names and anything private.
 
 {{CHAT_RETENTION_CARD}}
 ```
@@ -494,8 +494,8 @@ names you.  Leave out anything private.
 | "check that each work exists, that it matches, and whether a source reports it retracted" | `look_up_work` returns the record a source holds, and a retraction appears only when that source reports one.  The message says "whether a source reports it", because a record with no flag is unknown, and "hasn't been retracted" would promise more than any source asserts | @marco, `sources/` |
 | "scholarly sources, not the web" | The agent is seeded with `portal-sources` alone: no web search, no other tool and no knowledge files | @geordi, at seeding |
 | "its record and abstract but not its full text" | The server returns records only (`f50ac0f`) | @marco |
-| "with nothing that names you" | No email, name or header of the person's reaches a connector; only the search words leave.  A test holds it, and @vex read it on 2026-11-30 | @marco; @vex |
-| "Leave out anything private" | The search words are the one thing that leaves, so this is the person's half of the line above | Counsel reads the sentence before the portal opens past the crew: @nora |
+| "I write them from what you type" | No email, name or header of the person's reaches a connector; only the search words leave, and the model writes them, so they can carry the person's own phrases.  A test holds the first half, and @vex read it on 2026-11-30.  The sentence makes no promise about the words themselves, after counsel's read of the classroom line on 2026-11-30 | @marco; @vex |
+| "leave out names and anything private" | The search words are the one thing that leaves, so this is the person's half of the line above | Counsel reads the sentence before the portal opens past the crew: @nora |
 | `{{CHAT_RETENTION_CARD}}` | As for every agent: [the sentence about this conversation](#the-sentence-about-this-conversation) | @geordi measured; @xram ruled the form on 2026-11-12; counsel's words |
 
 **The literature stand-in still says it can't find papers.**  That stays true of the stand-in itself.  Once the Source finder is on a box, the stand-in's line about sources could point to it as well as to `{{LIBRARY}}`.  That's a change to a seeded agent's words, so it waits until the Source finder has passed its walk.
