@@ -163,6 +163,8 @@ Tags are an index, so they only work if the same idea always gets the same word.
 
 **Stack and backends** `openbao` · `keycloak` · `litellm` · `librechat` · `mongodb` · `caddy` · `docker-compose` · `kubernetes` · `azure` · `aws` · `globus` · `vllm`
 
+**Computing beyond the platform** `research-computing` · `allocation` · `national-cyberinfrastructure` · `national-lab` · `testbed` · `bare-metal` · `high-throughput-computing` · `hands-on-training` — the outside-resources library in `apex/free-computing/`: free programs run by others that a guide points people to.  Not a cross-cut.  These pages state facts about services we don't run, so each carries `checked:` with the date its facts were last read on the service's own site, and no `tethered_to:`.
+
 **Teaching and learning** `assessment-design` · `academic-integrity` · `syllabus-policy` · `detection` · `disclosure` · `ai-literacy` · `critical-evaluation` · `hallucination` · `equity` · `accountability` · `source-verification`
 
 `accountability` is the section's spine — *a model cannot accept blame, only a person can*.  Tag anything that turns on who answers for an output, including the build-track pages where it is a design principle rather than a course policy.

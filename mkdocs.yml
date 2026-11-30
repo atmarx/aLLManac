@@ -71,6 +71,15 @@ nav:
       - Supervising an agent: building-with-code/supervising-an-agent.md
   - Checking a source: checking-sources.md
   - Searching your course's sources: searching-sources.md
+  - Free computing beyond the platform:
+      - free-computing/index.md
+      - Free places to learn: free-computing/learning.md
+      - ACCESS credits: free-computing/access-credits.md
+      - The NAIRR Pilot: free-computing/nairr.md
+      - The Open Science Pool: free-computing/ospool.md
+      - The National Research Platform: free-computing/nautilus.md
+      - Testbeds: free-computing/testbeds.md
+      - National lab supercomputers: free-computing/national-labs.md
   - Teaching with AI:
       - teaching-with-ai/index.md
       - Designing assignments: teaching-with-ai/designing-assignments.md
