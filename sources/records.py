@@ -152,6 +152,8 @@ def record(*, kind, title, source, url, authors=(), year=None, venue=None, ids=N
         "source": source,
         "peer_reviewed": _tri(peer_reviewed),
         "retracted": _tri(retracted),
+        # Who said so: a flag folded in from another source's lookup names it.
+        "retracted_from": source if retracted is not None else None,
         "open_access": {"is_oa": _tri(is_oa), "license": lic, "url": _url(oa_url)},
         "cited_by": _count(cited_by),
         "abstract": {"text": text, "cut": cut, "quoted_from": source} if text else None,
@@ -161,12 +163,14 @@ def record(*, kind, title, source, url, authors=(), year=None, venue=None, ids=N
     }
 
 
-def merge_flags(rec, flags):
+def merge_flags(rec, flags, source=None):
     """Fold another source's flags into a record: retraction and open access
     from a DOI lookup.  A source that says yes wins over one that doesn't
-    know; a known value is never overwritten with unknown."""
+    know; a known value is never overwritten with unknown.  `source` is
+    whose lookup it was, so the record can say who reported the flag."""
     if flags.get("retracted") is not None and rec["retracted"] is not True:
         rec["retracted"] = flags["retracted"]
+        rec["retracted_from"] = source
     oa = rec["open_access"]
     if flags.get("is_oa") is not None and oa["is_oa"] is not True:
         oa["is_oa"] = flags["is_oa"]

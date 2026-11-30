@@ -25,7 +25,9 @@ It came from xram's steer of 2026-11-28 for classes: "search tools that go to tr
 | `openalex` | OpenAlex | `api.openalex.org` | $0.001 a search; lookups free | retracted (yes or no), open access, preprint |
 | `arxiv` | arXiv (preprints) | `export.arxiv.org` | nothing, but one request at a time (below) | every record a preprint, not peer reviewed; free to read |
 
-`peer_reviewed` and `retracted` are three-valued: yes, no, or the source doesn't say.  Unknown never reads as no.
+`peer_reviewed` and `retracted` are three-valued: yes, no, or the source doesn't say.  Unknown never reads as no.  A retraction flag folded in from another source's lookup names that source on the record line (`not retracted (OpenAlex) · from Crossref`), so a source is never credited with a flag it doesn't give.
+
+**A search's text stays under 24,000 characters** (`SOURCES_RESULT_CHARS`).  LibreChat cuts a longer tool result out of its middle (below), so the service makes it fit first.  Records come shelf by shelf in turn (each shelf's best, then each one's second), abstracts are shortened to 600 characters, then cut further or left out, and only then are the last records dropped.  The text says which of those happened, and `look_up_work` always gives the whole abstract.
 
 **OpenAlex is searched only when it's named,** because each search spends a shared daily budget (keyless: $0.10 a day, about 100 searches).  A course with `openalex` on its shelves still gets its free lookups: every record with a DOI from another source is looked up there, which adds the retraction and open-access flags Crossref doesn't assert.  A spent budget comes back as a sentence the model can pass on, and the other shelves still answer.
 

@@ -496,7 +496,61 @@ def test_openalexs_free_lookup_adds_the_retraction_flag(srv, monkeypatch):
         200, json={"message": {"items": [data]}})}, seen=srv["seen"]))
     r = call("search_sources", {"query": "mesenchymal", "shelves": ["crossref"]})
     rec = r.structured_content["records"][0]
-    assert rec["retracted"] is True and "RETRACTED" in r.content[0].text
+    assert rec["retracted"] is True and rec["retracted_from"] == "OpenAlex"
+    # The record line credits the flag to OpenAlex, not to Crossref, whose
+    # flag is yes-only (Geordi's Source finder walk, 2026-11-30).
+    assert "RETRACTED (OpenAlex) · " in r.content[0].text and "· from Crossref" in r.content[0].text
+
+
+def test_a_sources_own_flag_needs_no_name_beside_it(srv):
+    srv["as_course"]("bio-101")
+    r = call("look_up_work", {"identifier": "10.1038/nature00870"})
+    rec = r.structured_content["records"][0]
+    assert rec["retracted_from"] == rec["source"]
+    assert "RETRACTED · " in r.content[0].text and "RETRACTED (" not in r.content[0].text
+
+
+def _rec(source, n, abstract=1500):
+    return records.record(kind="article", title=f"{source} work {n}", source=source,
+                          url=f"https://example.edu/{source}/{n}", authors=["A. Author"],
+                          year=2020, abstract=("word " * (abstract // 5)).strip())
+
+
+def test_a_search_never_reaches_librechats_middle_cut():
+    # Five shelves at the most each will give: what LibreChat cut from the
+    # middle on the portal, dropping whole shelves.
+    shelves = ["Crossref", "Europe PMC", "ERIC", "Wikipedia", "arXiv"]
+    recs = server._interleave([[_rec(s, i) for i in range(server.LIMIT_MAX)] for s in shelves])
+    text = server.words(recs, [], "Searched.", server.RESULT_CHARS)
+    assert len(text) <= server.RESULT_CHARS
+    # 0.8.8's cut, at the 20,000-token context the budget is written for.
+    assert server.RESULT_CHARS <= int(20000 * 0.3) * 4
+    for s in shelves:
+        assert f"{s} work 0" in text
+    assert "look_up_work" in text
+
+
+def test_a_search_interleaves_its_shelves_and_keeps_short_abstracts():
+    recs = server._interleave([[_rec("Crossref", i, 400) for i in range(2)], [_rec("arXiv", 0, 400)]])
+    assert [r["title"] for r in recs] == ["Crossref work 0", "arXiv work 0", "Crossref work 1"]
+    text = server.words(recs, [], "Searched.", server.RESULT_CHARS)
+    assert "shortened" not in text and "left out" not in text
+    assert text == server.words(recs, [], "Searched.")
+
+
+def test_a_long_abstract_is_shortened_in_a_search_and_whole_in_a_lookup():
+    rec = _rec("Crossref", 0)
+    short = server.words([rec], [], "Searched.", server.RESULT_CHARS)
+    whole = server.words([rec], [], "Found.")
+    assert rec["abstract"]["text"] in whole and rec["abstract"]["text"] not in short
+    assert "shortened" in short
+
+
+def test_a_list_too_long_even_bare_says_how_many_it_left_out():
+    recs = [_rec("Crossref", i) for i in range(40)]
+    text = server.words(recs, [], "Searched.", 4000)
+    assert len(text) <= 4000 and "more records were found and left out" in text
+    assert "Crossref work 0" in text and "Crossref work 39" not in text
 
 
 def test_openalex_flags_an_arxiv_preprints_retracted_journal_version(srv, monkeypatch):
