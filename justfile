@@ -243,7 +243,7 @@ _status-dir:
 docs-build:
     @mkdir -p site-dist
     docker run --rm --user "$(id -u):$(id -g)" \
-      --env PLATFORM_NAME --env CHAT_MODEL --env DOCS_SITE_NAME --env DOCS_SITE_URL --env DOCS_PRODUCT_NAME --env DOCS_COPYRIGHT --env DOCS_PILLAR \
+      --env PLATFORM_NAME --env CHAT_MODEL --env DOCS_SITE_NAME --env DOCS_SITE_URL --env DOCS_PRODUCT_NAME --env DOCS_COPYRIGHT --env DOCS_PILLAR --env DOCS_LIBRARIAN_AGENT \
       --env OPERATOR_NAME --env OPERATOR_CONTACT --env POLICY_DATE --env MODEL_NOTICE \
       --volume "$PWD:/docs" {{mkdocs}} build --clean --strict
 

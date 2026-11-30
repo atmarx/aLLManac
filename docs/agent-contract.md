@@ -401,6 +401,12 @@ A reader can type a page line of their own, and the worst it does is point the a
 
 **It never writes an address.**  The Agents API returns text and no list of what was searched, so the box can't draw links from the sources.  It can draw them from the answer: the site's own `search/search_index.json` has every page title and its location, so the box links a title it finds in the answer and leaves everything else as text.  A model that can't write a link can't be talked into writing someone else's.
 
+**The box is `docs/librarian/`,** one script and one stylesheet, added to every page by the site's hooks only when the box sets `DOCS_LIBRARIAN_AGENT` to the librarian's agent id.  Unset, the site carries neither, byte for byte what it built before.  *(Built 2026-11-30.)*
+- **What it sends:** one POST to `<site>/ask`, which is `/help/ask` on the chat host, with the OpenAI body `{"model": <agent id>, "stream": false, "messages": [<one user message>]}`.  The edge adds the key.  No cookie goes with it (`credentials: "omit"`), so a reader who is signed in to the chat on the same host never sends their session alongside the key, and nothing is stored in the browser.  No history either: each question stands alone, and the panel shows one exchange at a time so it never looks like it remembers.
+- **What it draws:** the answer as text, never HTML.  Markdown it wasn't asked for is read as its words (a link keeps its text and loses its address).  It links a page title from `search/search_index.json` that appears in the answer, longest first, and a section heading of those pages or of the one the reader is on.  The home page is never linked, because its title is the platform's name, which every "Sign in to" sentence says.  A URL in the answer stays text.
+- **What the reader sees when it fails:** 413 asks for a sentence or two, 429 says to try again in a few minutes, a two-minute wait stops itself, and anything else says the librarian isn't answering and the site search still works.  A Stop button ends a slow one.
+- **Tried** in headless Chromium against a stand-in for the route: the body and page line came out as above, no cookie went even with one set, and only the site's own pages were linked.  Not yet tried against a real front office, since there's no route or seeded librarian to send to.
+
 ```text
 You are the librarian on {{PLATFORM}}'s help pages.  Someone reading one of
 those pages has typed a question into the box on it.  Your whole job is to

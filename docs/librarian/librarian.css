@@ -1,0 +1,67 @@
+/* The help-page librarian's box (docs/librarian/librarian.js).  Material's
+   own colours, so it follows the reader's light or dark scheme. */
+.librarian-open {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 4;
+  font: inherit; font-size: 0.75rem; font-weight: 700;
+  padding: 0.6em 1.1em; border: 0; border-radius: 2em; cursor: pointer;
+  color: var(--md-primary-bg-color); background: var(--md-primary-fg-color);
+  box-shadow: var(--md-shadow-z2);
+}
+.librarian-open:hover, .librarian-open:focus-visible { background: var(--md-accent-fg-color); }
+.librarian-open[hidden] { display: none; }
+
+.librarian {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 4;
+  width: min(26rem, calc(100vw - 2rem)); max-height: calc(100vh - 6rem); overflow-y: auto;
+  padding: 0.8rem 1rem 0.6rem; border-radius: 0.4rem;
+  color: var(--md-default-fg-color); background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  box-shadow: var(--md-shadow-z3);
+  font-size: 0.75rem; line-height: 1.5;
+}
+.librarian[hidden] { display: none; }
+.librarian-head { display: flex; align-items: center; justify-content: space-between; }
+.librarian-head h2 { margin: 0; font-size: 0.85rem; font-weight: 700; }
+.librarian-close {
+  font: inherit; font-size: 1.2rem; line-height: 1; padding: 0.1em 0.35em;
+  border: 0; background: none; color: var(--md-default-fg-color--light); cursor: pointer;
+}
+.librarian-hint { margin: 0.3rem 0 0.6rem; color: var(--md-default-fg-color--light); }
+.librarian-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.librarian textarea {
+  display: block; width: 100%; box-sizing: border-box; resize: vertical;
+  font: inherit; padding: 0.4em 0.5em; border-radius: 0.2rem;
+  color: var(--md-default-fg-color); background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lighter);
+}
+.librarian textarea:focus { outline: 2px solid var(--md-accent-fg-color); outline-offset: -1px; }
+.librarian-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+/* Material styles .md-button only inside .md-typeset, which this isn't. */
+.librarian-row button {
+  font: inherit; font-weight: 700; padding: 0.35em 1.3em; border-radius: 0.2rem; cursor: pointer;
+  border: 0.1rem solid var(--md-primary-fg-color);
+}
+.librarian-ask { color: var(--md-primary-bg-color); background: var(--md-primary-fg-color); }
+.librarian-stop { color: var(--md-primary-fg-color); background: transparent; }
+.librarian-row button:hover, .librarian-row button:focus-visible {
+  border-color: var(--md-accent-fg-color);
+}
+.librarian-ask:hover, .librarian-ask:focus-visible { background: var(--md-accent-fg-color); }
+.librarian-ask[disabled] { opacity: 0.5; cursor: wait; }
+.librarian-row [hidden] { display: none; }
+.librarian-out:empty { display: none; }
+.librarian-out { margin-top: 0.7rem; padding-top: 0.6rem; border-top: 1px solid var(--md-default-fg-color--lightest); }
+.librarian-out p { margin: 0 0 0.5rem; white-space: pre-line; }
+.librarian-asked { font-weight: 700; }
+.librarian-wait, .librarian-error { color: var(--md-default-fg-color--light); }
+.librarian-answer a { color: var(--md-typeset-a-color); text-decoration: underline; text-underline-offset: 2px; }
+.librarian-notice { margin: 0.6rem 0 0; font-size: 0.65rem; color: var(--md-default-fg-color--light); }
+
+@media (max-width: 30em) {
+  .librarian { right: 0.5rem; left: 0.5rem; bottom: 0.5rem; width: auto; }
+}
+@media print {
+  .librarian, .librarian-open { display: none !important; }
+}

@@ -79,7 +79,44 @@ def on_config(config, **_kwargs):
     menu = res.nav if res.nav is not None else config.get("nav")
     if menu or res.add_nav:
         config["nav"] = _prune(menu or [], _LEFT_OUT - set(_OWN)) + list(res.add_nav)
+    if librarian_agent() and _LIBRARIAN_JS not in config["extra_javascript"]:
+        config["extra_css"].append(_LIBRARIAN_CSS)
+        config["extra_javascript"].append(_LIBRARIAN_JS)
     return config
+
+
+# The help-page librarian's box (docs/agent-contract.md).  It goes on every
+# page only when the box names the librarian's agent, which is when its edge
+# has a /help/ask route to send to.  Unset, the site has no box and no script.
+_LIBRARIAN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "librarian")
+_LIBRARIAN_JS = "javascripts/librarian.js"
+_LIBRARIAN_CSS = "stylesheets/librarian.css"
+_AGENT_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
+
+
+def librarian_agent() -> str:
+    """The librarian's agent id in the front office, from DOCS_LIBRARIAN_AGENT,
+    or empty.  Anything but an id stops the build: it is written into a
+    script."""
+    agent = os.environ.get("DOCS_LIBRARIAN_AGENT", "").strip()
+    if agent and not _AGENT_ID.fullmatch(agent):
+        raise SystemExit(f"DOCS_LIBRARIAN_AGENT is {agent!r}; it must be an agent id like agent_abc123")
+    return agent
+
+
+def _librarian_files(config) -> list:
+    agent = librarian_agent()
+    if not agent:
+        return []
+    with open(os.path.join(_LIBRARIAN_DIR, "librarian.js"), encoding="utf-8") as f:
+        js = f.read()
+    if js.count("__AGENT__") != 1:
+        raise SystemExit("docs/librarian/librarian.js must say __AGENT__ exactly once")
+    js = js.replace("__AGENT__", json.dumps(agent))
+    with open(os.path.join(_LIBRARIAN_DIR, "librarian.css"), encoding="utf-8") as f:
+        css = f.read()
+    return [File.generated(config, _LIBRARIAN_JS, content=js),
+            File.generated(config, _LIBRARIAN_CSS, content=css)]
 
 
 # What this build served and where each page came from, written beside the
@@ -104,6 +141,8 @@ def on_files(files, config, **_kwargs):
             files.remove(f)
     for path, page in sorted(_OWN.items()):
         files.append(File.generated(config, path, content=page.text()))
+    for f in _librarian_files(config):
+        files.append(f)
     return files
 
 
