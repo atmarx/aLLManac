@@ -14,7 +14,53 @@ let failed = 0;
 const bad = (m) => { failed++; console.log(`  FAIL  ${m}`); };
 const ok = (m) => console.log(`  ok    ${m}`);
 
+// ---- Layer 8: no image from anywhere but the chat's own host --------------
+// LibreChat renders any remote image a model writes, so outside text in a
+// turn can make the answer carry the conversation out in an image URL.  The
+// edge's no_remote_images snippet (caddy/Caddyfile) sends an img-src CSP on
+// the public host; this reads it back through the edge, by name, the same
+// way Layer 5 does.  A GET with no credential: it changes nothing.
+//
+// A function, because the testbench's host is read with this layer alone
+// (ALM_ONLY_LAYER8=1): the testbench is a LibreChat this probe doesn't run
+// inside, and its config's other layers are the testbench's own business.
+async function layer8(publicHost) {
+  if (!publicHost) return;
+  console.log(`\nLayer 8 — no image from anywhere but the chat's own host (${publicHost})`);
+  const https = require('https');
+  const csp = await new Promise((resolve) => {
+    const req = https.request({ method: 'GET', path: '/', host: process.env.ALM_EDGE || 'edge',
+      port: 443, servername: publicHost, rejectUnauthorized: false, timeout: 8000,
+      headers: { Host: publicHost } }, (res) => {
+      res.resume();
+      const h = res.headers['content-security-policy'];
+      resolve({ status: res.statusCode, policies: Array.isArray(h) ? h : (h ? [h] : []) });
+    });
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.on('error', (e) => resolve({ status: `ERR ${e.code || e.message}`, policies: [] }));
+    req.end();
+  });
+  // Browsers enforce every CSP header a response carries, so one policy
+  // whose img-src is exactly the chat's own sources is enough.
+  const imgSrc = (p) => (p.split(';').map((d) => d.trim().split(/\s+/))
+    .find((d) => d[0] === 'img-src') || []).slice(1);
+  const closed = csp.policies.some((p) => {
+    const s = imgSrc(p);
+    return s.length > 0 && s.every((x) => ["'self'", 'data:', 'blob:'].includes(x));
+  });
+  if (typeof csp.status !== 'number') bad(`GET / -> ${csp.status}   (no answer from the edge)`);
+  else if (closed) ok(`GET / -> ${csp.status}, img-src is the chat's own host, data: and blob: only`);
+  else bad(`GET / -> ${csp.status}, no CSP limits img-src — an answer's image can reach any host.  `
+    + 'Import no_remote_images in this host\'s block (a course: `just render`; the testbench: '
+    + 'copy its caddy/testbench.caddy into site/caddy/hosts/ again and reload the edge).');
+}
+
 (async () => {
+  if (process.env.ALM_ONLY_LAYER8 === '1') {
+    await layer8(process.env.ALM_PUBLIC_HOST || '');
+    console.log('');
+    process.exit(failed ? 1 : 0);
+  }
   const cfg = yaml.load(fs.readFileSync(CONFIG, 'utf8')) || {};
 
   // ---- Layer 0: is this file what the RUNNING process is holding? ------------
@@ -295,41 +341,7 @@ const ok = (m) => console.log(`  ok    ${m}`);
     }
   }
 
-  // ---- Layer 8: no image from anywhere but the chat's own host --------------
-  // LibreChat renders any remote image a model writes, so outside text in a
-  // turn can make the answer carry the conversation out in an image URL.  The
-  // edge's no_remote_images snippet (caddy/Caddyfile) sends an img-src CSP on
-  // the public host; this reads it back through the edge, by name, the same
-  // way Layer 5 does.  A GET with no credential: it changes nothing.
-  const publicHost = process.env.ALM_PUBLIC_HOST || '';
-  if (publicHost) {
-    console.log(`\nLayer 8 — no image from anywhere but the chat's own host (${publicHost})`);
-    const https = require('https');
-    const csp = await new Promise((resolve) => {
-      const req = https.request({ method: 'GET', path: '/', host: process.env.ALM_EDGE || 'edge',
-        port: 443, servername: publicHost, rejectUnauthorized: false, timeout: 8000,
-        headers: { Host: publicHost } }, (res) => {
-        res.resume();
-        const h = res.headers['content-security-policy'];
-        resolve({ status: res.statusCode, policies: Array.isArray(h) ? h : (h ? [h] : []) });
-      });
-      req.on('timeout', () => req.destroy(new Error('timeout')));
-      req.on('error', (e) => resolve({ status: `ERR ${e.code || e.message}`, policies: [] }));
-      req.end();
-    });
-    // Browsers enforce every CSP header a response carries, so one policy
-    // whose img-src is exactly the chat's own sources is enough.
-    const imgSrc = (p) => (p.split(';').map((d) => d.trim().split(/\s+/))
-      .find((d) => d[0] === 'img-src') || []).slice(1);
-    const closed = csp.policies.some((p) => {
-      const s = imgSrc(p);
-      return s.length > 0 && s.every((x) => ["'self'", 'data:', 'blob:'].includes(x));
-    });
-    if (typeof csp.status !== 'number') bad(`GET / -> ${csp.status}   (no answer from the edge)`);
-    else if (closed) ok(`GET / -> ${csp.status}, img-src is the chat's own host, data: and blob: only`);
-    else bad(`GET / -> ${csp.status}, no CSP limits img-src — an answer's image can reach any host.  `
-      + 'Import no_remote_images in this host\'s block (a course: `just render`).');
-  }
+  await layer8(process.env.ALM_PUBLIC_HOST || '');
 
   console.log('');
   process.exit(failed ? 1 : 0);

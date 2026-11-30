@@ -776,6 +776,16 @@ egress-check slug="":
             -e ALM_COURSE_HOST="$course_host" -e ALM_PANEL_API="$panel_api" -e ALM_PUBLIC_HOST="$public_host" \
             "$c" node < scripts/egress-probe.js || fail=1
     done
+    # Layer 8 for the testbench (a portal box's second LibreChat, its own repo):
+    # a box that serves TESTBENCH_HOST must send the same img-src wall there,
+    # since its turns carry outside text too.  Read through the edge from the
+    # front office's container; the testbench's other layers aren't ours.
+    if [ -z "{{slug}}" ] && [ -n "${TESTBENCH_HOST:-}" ]; then
+        echo
+        echo "######## testbench ($TESTBENCH_HOST) ########"
+        docker exec -i -w /app -e ALM_ONLY_LAYER8=1 -e ALM_PUBLIC_HOST="$TESTBENCH_HOST" \
+            alm-librechat node < scripts/egress-probe.js || fail=1
+    fi
     echo
     if [ "$fail" = 0 ]; then
         echo "  every aLLManac instance checked: the allowlists are enforced, and every"
