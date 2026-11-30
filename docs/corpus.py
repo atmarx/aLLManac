@@ -373,6 +373,20 @@ def welcome(body: str) -> str:
         raise SystemExit(f"{CONTRACT}: no ```text fence under '## The front desk'")
 
 
+def librarian(body: str) -> str:
+    """The help-page librarian's prompt: its own fence, like the front desk's.
+
+    It answers someone on the help site who may not have signed in, so the
+    shared preamble's guides to switch to and hatches to file through are not
+    there to point at.  See "The help-page librarian" in docs/agent-contract.md.
+    """
+    try:
+        section = body.split("## The help-page librarian", 1)[1]
+        return section.split("```text", 1)[1].split("```", 1)[0].strip()
+    except IndexError:
+        raise SystemExit(f"{CONTRACT}: no ```text fence under '## The help-page librarian'")
+
+
 def contract() -> tuple[str, str]:
     """(preamble, evals, body) pulled out of docs/agent-contract.md.
 
@@ -545,6 +559,10 @@ def vocab_block(terms: list[str], entries, tags: set) -> tuple[str, set]:
 # to the voice rules; docs/ is the operators' shelf.
 READER = ("apex", "help")
 
+# The help-page librarian (docs/agent-contract.md): not a guide in the chat's
+# selector, and not an audience.  Its shelf is the whole help site.
+LIBRARIAN = "librarian"
+
 
 def load(path: pathlib.Path):
     text = path.read_text()
@@ -611,6 +629,7 @@ def main() -> int:
     # same list as the pages.
     told += tells("docs/agent-contract.md (preamble)", preamble)
     told += tells("docs/agent-contract.md (front desk)", welcome(contract_body))
+    told += tells("docs/agent-contract.md (librarian)", librarian(contract_body))
     told += tells("docs/corpus.py (SCOPE, DIRECTORY)",
                   "\n".join([*SCOPE.values(), DIRECTORY]))
     told += [hit for rel, fm, body in pages if rel.parts[0] in READER
@@ -618,6 +637,7 @@ def main() -> int:
                                                      str(fm.get("description", "")), body]))]
     told += dashes("docs/agent-contract.md (preamble)", preamble)
     told += dashes("docs/agent-contract.md (front desk)", welcome(contract_body))
+    told += dashes("docs/agent-contract.md (librarian)", librarian(contract_body))
     told += dashes("docs/corpus.py (SCOPE, DIRECTORY)",
                    "\n".join([*SCOPE.values(), DIRECTORY]))
     told += service_hits(tells)
@@ -684,6 +704,10 @@ def main() -> int:
         if status in WITHHOLD:
             withheld.append((rel, status))
             continue
+        # The help-page librarian's shelf is the help site itself: every page
+        # it serves on this box, whatever its audience, and no docs/ page.
+        if rel.parts[0] in READER or rel in SERVED:
+            corpora.setdefault(LIBRARIAN, []).append((rel, fm, body))
         reach = {fm.get("audience")} | set(fm.get("also_reaches") or [])
         for guide, audience in GUIDES.items():
             if audience in reach:
@@ -750,6 +774,15 @@ def main() -> int:
         "— edit the source, not this -->\n\n"
         + fill(welcome(contract_body)) + "\n\n" + CLOCK + "\n")
 
+    # The help-page librarian: its pages went out with the guides' above, and
+    # its prompt is its own fence.  Nothing seeds it yet (scripts/seed_agents.py),
+    # so this is the render alone.  The cases it takes are the ones scoped to it.
+    if LIBRARIAN in corpora:
+        (OUT / LIBRARIAN / "SYSTEM-PROMPT.md").write_text(
+            "<!-- rendered from docs/agent-contract.md by `just docs-corpus` "
+            "— edit the source, not this -->\n\n"
+            + fill(librarian(contract_body)) + "\n\n" + CLOCK + "\n")
+
     # A term no corpus page uses anywhere is a name the platform has stopped
     # using — or never had.  Six agents reciting it is the doc-drift failure
     # this list would otherwise cause, so it is a build error, not a warning.
@@ -774,7 +807,9 @@ def main() -> int:
                 if pillar != pillars.DEFAULT else []),
               "## Corpora", "", "| guide | query | pages |", "|---|---|---|"]
     for guide, entries in sorted(corpora.items()):
-        if guide in GUIDES:
+        if guide == LIBRARIAN:
+            q = "every page the help site serves on this box"
+        elif guide in GUIDES:
             q = f"`audience: {GUIDES[guide]}` or `also_reaches` contains it"
         else:
             cut = CROSS_CUTS[guide]

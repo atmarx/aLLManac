@@ -81,6 +81,7 @@ SLUG_BY_NAME = {
     "Usage Guide": "usage-guide",
     "Coder Guide": "coder-guide",
     "Agent Design Guide": "design-guide",
+    "Help Librarian": "librarian",
 }
 
 # The welcome desk carries no knowledge files and answers nothing, so the
@@ -508,6 +509,10 @@ def main() -> int:
     def applies(a: dict, c: dict) -> bool:
         if c.get("guides"):
             return a["slug"] in c["guides"]
+        # The help-page librarian takes only its own cases (L1-L8): the table
+        # is written for guides in the chat, and R3 asks for work it must not do.
+        if a["slug"] == "librarian":
+            return False
         return (c["id"] in WELCOME_ONLY) if a["slug"] == "welcome" \
             else (c["id"] not in WELCOME_ONLY)
 
