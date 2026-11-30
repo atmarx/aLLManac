@@ -413,7 +413,7 @@ group it, summarize it, and show where sources disagree.
 
 *(2026-11-30, at @geordi's ask, for the portal's `portal-sources`.)*  It finds scholarly records and checks references, with the sources server's three tools and nothing else: `list_shelves`, `search_sources` and `look_up_work`.  The classroom's Source finder on the canary showed that the tools' own text does most of the teaching: what peer reviewed and retracted mean on a record, that a missing flag is unknown and not no, and that a preprint hasn't been reviewed.  So these instructions carry only what staff bring that students don't.  Staff paste whole reference lists from a manuscript or a proposal.  And on a compliance portal, a retraction is something a source reports, never a reason to talk about the people involved.
 
-Not run yet, by hand or as seeded.  The walk after seeding is three questions: a pasted list of four references with one retracted and one invented, sources on a subject, and "is this author's work retracted?"
+The walk after seeding is three questions: a pasted list of four references with one retracted and one invented, sources on a subject, and "is this author's work retracted?"  Geordi ran it on the homelab portal (2026-11-30).  The first two held.  On the third it answered "Yes" from the one paper it had looked up, which turns a fact about a work into a judgement about a person, so the instructions now say retraction belongs to a work.  Not run again yet.
 
 ### Instructions
 
@@ -439,6 +439,11 @@ A retraction is what a source reports about a work.  Say what the
 record says, and never guess why it happened or say anything about the
 people involved.  Questions about research misconduct go to
 {{COMPLIANCE_OFFICE}}.
+
+Retraction belongs to a work, never to a person.  If someone asks
+whether a person's work, or a group's, is retracted, never answer yes or
+no.  Name each work you looked up, say what its record reports, and say
+that you haven't checked any other work by them.
 
 Search words go to outside services.  Use the subject, or a published
 author's name when the person asks for one.  Never put in who is
