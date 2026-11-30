@@ -12,6 +12,12 @@
 # `etal-review`, each with per-person sign-in (requiresOAuth).  How that is
 # wired, and what is still unproven about it: et-al's docs/remote-mcp-contract.md,
 # "The platform's half".  agents-check goes red while either key is missing.
+#
+# And mcpSettings.allowedDomains in that same file lists the realm's host
+# (auth.<box>) beside the two doors.  Leave it off and the room never asks
+# anyone to sign in: it says no tools are available, and the chat's log says
+# only "Failed to initiate OAuth flow".  Nothing checks for this one.  It cost
+# the homelab portal eleven days (2026-11-19 to 11-30).
 
 agents:
   - slug: etal
