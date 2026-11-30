@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/7fdVMvOo0kno5VSxQvuKXn9Ge7E</id>
+  <title>arXiv Query: search_query=all:"photosynthesis efficiency"&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-11-30T00:13:48Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:%22photosynthesis+efficiency%22&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1611.02921v1</id>
+    <title>High Spatio-Temporal-Resolution Detection of Chlorophyll Fluorescence Dynamics from a Single Chloroplast with Confocal Imaging Fluorometer</title>
+    <updated>2016-11-09T13:31:57Z</updated>
+    <link href="https://arxiv.org/abs/1611.02921v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1611.02921v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Chlorophyll fluorescence (CF) is a key indicator to study plant physiology or photosynthesis efficiency. Conventionally, CF is characterized by fluorometers, which only allows ensemble measurement through wide-field detection. For imaging fluorometers, the typical spatial and temporal resolutions are on the order of millimeter and second, far from enough to study cellular/sub-cellular CF dynamics. In addition, due to the lack of optical sectioning capability, conventional imaging fluorometers cannot identify CF from a single cell or even a single chloroplast. Here we demonstrated a novel fluorometer based on confocal imaging, that not only provides high contrast images, but also allows CF measurement with spatiotemporal resolution as high as micrometer and millisecond. CF transient (the Kautsky curve) from a single chloroplast is successfully obtained, with both the temporal dynamics and the intensity dependences corresponding well to the ensemble measurement from conventional studies. The significance of confocal imaging fluorometer is to identify the variation among individual chloroplasts, e.g. the half-life period of the slow decay in the Kautsky curve, that is not possible to analyze with wide-field techniques. A linear relationship is found between excitation Intensity and the temporal positions of peaks/valleys in the Kautsky curve. In addition, an interesting 6-order increase in excitation intensity is found between wide-field and confocal fluorometers, whose pixel integration time and optical sectioning may account for this substantial difference. Confocal imaging fluorometers provide micrometer and millisecond CF characterization, opening up unprecedented possibilities toward detailed spatiotemporal analysis of CF transients and its propagation dynamics, as well as photosynthesis efficiency analysis, on the scale of organelles, in a living plant.</summary>
+    <category term="physics.bio-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2016-11-09T13:31:57Z</published>
+    <arxiv:comment>18 pages, 6 figures</arxiv:comment>
+    <arxiv:primary_category term="physics.bio-ph"/>
+    <author>
+      <name>Yi-Chin Tseng</name>
+    </author>
+    <author>
+      <name>Shi-Wei Chu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2207.03638v1</id>
+    <title>A Support Vector Model of Pruning Trees Evaluation Based on OTSU Algorithm</title>
+    <updated>2022-07-08T01:24:51Z</updated>
+    <link href="https://arxiv.org/abs/2207.03638v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2207.03638v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The tree pruning process is the key to promoting fruits' growth and improving their productions due to effects on the photosynthesis efficiency of fruits and nutrition transportation in branches. Currently, pruning is still highly dependent on human labor. The workers' experience will strongly affect the robustness of the performance of the tree pruning. Thus, it is a challenge for workers and farmers to evaluate the pruning performance. Intended for a better solution to the problem, this paper presents a novel pruning classification strategy model called "OTSU-SVM" to evaluate the pruning performance based on the shadows of branches and leaves. This model considers not only the available illuminated area of the tree but also the uniformity of the illuminated area of the tree. More importantly, our group implements OTSU algorithm into the model, which highly reinforces robustness of the evaluation of this model. In addition, the data from the pear trees in the Yuhang District, Hangzhou is also used in the experiment. In this experiment, we prove that the OTSU-SVM has good accuracy with 80% and high performance in the evaluation of the pruning for the pear trees. It can provide more successful pruning if applied into the orchard. A successful pruning can broaden the illuminated area of individual fruit, and increase nutrition transportation from the target branch, dramatically elevating the weights and production of the fruits.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-07-08T01:24:51Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Yuefei Chen</name>
+    </author>
+    <author>
+      <name>Xinli Zheng</name>
+    </author>
+    <author>
+      <name>Chunhua Ju</name>
+    </author>
+    <author>
+      <name>Fuguang Bao</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1602.03353v1</id>
+    <title>Are leaves optimally designed for self-support? An investigation on giant monocots</title>
+    <updated>2016-02-10T12:38:14Z</updated>
+    <link href="https://arxiv.org/abs/1602.03353v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1602.03353v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Leaves are the organs that intercept light and create photosynthesis. Efficient light interception is provided by leaves oriented orthogonal to most of the sun rays. Except in the polar regions, this means orthogonal to the direction of acceleration due to gravity, or simply horizontal. The leaves of almost all terrestrial plants grow in a gravity field that tends to bend them downward and therefore may counteract light interception. Plants thus allocate biomass for self-support in order to maintain their leaves horizontal. To compete with other species (inter-species competition), as well as other individuals within the same species (intra-species competition), self-support must be achieved with the least biomass produced. This study examines to what extent leaves are designed to self-support. We show here that a basic mechanical model provides the optimal dimensions of a leaf for light interception and self-support. These results are compared to measurements made on leaves of various giant monocot species,especially palm trees and banana trees. The comparison between experiments and model predictions shows that the longer palms are optimally designed for self-support whereas shorter leaves are shaped predominantly by other parameters of selection.</summary>
+    <category term="cond-mat.soft" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="physics.bio-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-bio.TO" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2016-02-10T12:38:14Z</published>
+    <arxiv:primary_category term="cond-mat.soft"/>
+    <author>
+      <name>Loic Tadrist</name>
+    </author>
+    <author>
+      <name>Baptiste Darbois Texier</name>
+    </author>
+  </entry>
+</feed>

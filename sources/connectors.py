@@ -19,12 +19,18 @@ Which flags each source asserts, so a reader knows what None means:
 - Europe PMC: retracted (yes only), open access (yes/no), preprint.
 - ERIC: peer reviewed (yes/no).
 - Wikipedia: not peer reviewed; open access under CC BY-SA.
+- arXiv: every record a preprint, not peer reviewed, free to read.  Where the
+  authors gave the journal version's DOI, the free OpenAlex lookup adds that
+  version's retraction flag.  A withdrawal is only free text, so it isn't one.
 """
 
 import asyncio
-import json
+import contextlib
+import copy
 import re
 import time
+import xml.etree.ElementTree as ET
+from collections import OrderedDict
 from urllib.parse import quote, urlsplit
 
 import httpx
@@ -43,8 +49,10 @@ class SourceError(Exception):
 
 
 class Fetch:
-    """The one way out.  GET only, to the connector's own host, JSON back.
-    A redirect is followed (at most three) only if it stays on that host."""
+    """The one way out.  GET only, to the connector's own host, JSON back (or
+    what the connector's `decode` makes of the body).  A redirect is followed
+    (at most three) only if it stays on that host.  A connector with a `turn`
+    (arXiv) waits for it first and holds it for the whole request."""
 
     def __init__(self, client: httpx.AsyncClient, user_agent: str):
         self.client = client
@@ -53,6 +61,10 @@ class Fetch:
         self.last_error: dict[str, str] = {}
 
     async def get(self, conn, path, params=None):
+        async with conn.turn():
+            return await self._get(conn, path, params)
+
+    async def _get(self, conn, path, params):
         url = f"https://{conn.host}{path}"
         for _ in range(4):
             if urlsplit(url).hostname != conn.host or not url.startswith("https://"):
@@ -60,7 +72,7 @@ class Fetch:
                 raise SourceError(conn.label, "down", "a redirect left the source's host")
             try:
                 r = await self.client.get(url, params=params, headers={
-                    "User-Agent": self.ua, "Accept": "application/json"})
+                    "User-Agent": self.ua, "Accept": conn.accept})
             except httpx.HTTPError as e:
                 self.last_error[conn.name] = type(e).__name__
                 raise SourceError(conn.label, "down", type(e).__name__) from None
@@ -74,18 +86,18 @@ class Fetch:
         if r.status_code == 404:
             self.last_ok[conn.name] = time.time()
             return None
-        if r.status_code == 429:
-            spent = conn.spent(r)
+        if r.status_code == 429 or r.status_code in conn.busy_codes:
+            spent = r.status_code == 429 and conn.spent(r)
             self.last_error[conn.name] = "spent" if spent else "busy"
             raise SourceError(conn.label, "spent" if spent else "busy")
         if r.status_code != 200:
             self.last_error[conn.name] = f"http-{r.status_code}"
             raise SourceError(conn.label, "down", f"HTTP {r.status_code}")
         try:
-            data = r.json()
-        except (json.JSONDecodeError, UnicodeDecodeError):
-            self.last_error[conn.name] = "not-json"
-            raise SourceError(conn.label, "down", "not JSON") from None
+            data = conn.decode(r)
+        except (ValueError, ET.ParseError):
+            self.last_error[conn.name] = "not-" + conn.shape
+            raise SourceError(conn.label, "down", "not " + conn.shape) from None
         self.last_ok[conn.name] = time.time()
         self.last_error.pop(conn.name, None)
         return data
@@ -108,9 +120,19 @@ class Connector:
     host = ""
     auth = "budget"
     search_costs = False   # True: searching spends the shared budget
+    accept = "application/json"
+    shape = "json"         # what a body that won't decode wasn't, for /health
+    busy_codes = ()        # statuses besides 429 that mean "slow down"
 
     def spent(self, response) -> bool:
         return False
+
+    def decode(self, response):
+        return response.json()
+
+    def turn(self):
+        """Held for the length of each request.  Most sources need none."""
+        return contextlib.nullcontext()
 
     async def search(self, fetch, query, limit, key=None):
         raise NotImplementedError
@@ -356,8 +378,143 @@ class Wikipedia(Connector):
         return await self._summary(fetch, ident[1])
 
 
+# ---------------------------------------------------------------- arXiv
+class Gate:
+    """arXiv's API terms: one request every three seconds, on one connection
+    at a time, from everything we run.  One gate per process, and every arXiv
+    request holds it.  A request that can't get its turn within `wait` seconds
+    is refused as busy, so one course's search never queues behind another's
+    for long: the other sources answer and arXiv says it was busy."""
+
+    def __init__(self, every=3.0, wait=6.0):
+        self.every, self.wait = every, wait
+        self._lock, self._loop = None, None
+        self._next = 0.0
+
+    def _the_lock(self):
+        loop = asyncio.get_running_loop()
+        if self._loop is not loop:          # a lock belongs to one event loop
+            self._lock, self._loop = asyncio.Lock(), loop
+        return self._lock
+
+    @contextlib.asynccontextmanager
+    async def __call__(self, source):
+        lock = self._the_lock()
+        deadline = time.monotonic() + self.wait
+        try:
+            await asyncio.wait_for(lock.acquire(), self.wait)
+        except asyncio.TimeoutError:
+            raise SourceError(source, "busy", "queue") from None
+        try:
+            delay = self._next - time.monotonic()
+            if delay > 0:
+                if time.monotonic() + delay > deadline:
+                    raise SourceError(source, "busy", "queue")
+                await asyncio.sleep(delay)
+            try:
+                yield
+            finally:
+                self._next = time.monotonic() + self.every
+        finally:
+            lock.release()
+
+
+class Arxiv(Connector):
+    name, label, host = "arxiv", "arXiv (preprints)", "export.arxiv.org"
+    accept = "application/atom+xml"
+    shape = "atom"
+    busy_codes = (503,)        # arXiv's own "slow down"
+    BODY_MAX = 2_000_000       # ten entries are about 30 kB
+    CACHE_SECONDS = 600
+    CACHE_MAX = 200
+    NS = {"a": "http://www.w3.org/2005/Atom", "x": "http://arxiv.org/schemas/atom"}
+    # The new form (2207.03638) and the old (hep-th/9711200, math.GT/0309136).
+    ID = r"(\d{4}\.\d{4,5}|[a-z-]{2,20}(?:\.[A-Z]{2})?/\d{7})"
+    ABS = re.compile(r"^https?://arxiv\.org/abs/" + ID + r"(?:v\d{1,3})?$")
+
+    def __init__(self):
+        self.gate = Gate()
+        self._cache = OrderedDict()
+
+    def turn(self):
+        return self.gate(self.label)
+
+    def decode(self, response):
+        """Atom, parsed hardened: a body over BODY_MAX, or one that declares
+        a DTD or an entity, is refused before the parser sees it.  Without a
+        DTD the parser can't expand anything or reach a file or a host."""
+        body = response.content
+        if len(body) > self.BODY_MAX or re.search(rb"<!(?:DOCTYPE|ENTITY)", body, re.I):
+            raise ValueError("not a plain Atom feed")
+        root = ET.fromstring(body)
+        if root.tag != "{%s}feed" % self.NS["a"]:
+            raise ValueError("not an Atom feed")
+        return root
+
+    def _text(self, el, path):
+        found = el.find(path, self.NS)
+        return found.text if found is not None else None
+
+    def _record(self, e):
+        m = self.ABS.match((self._text(e, "a:id") or "").strip())
+        if not m:                                   # arXiv's error entries land here
+            raise OutOfShape("arxiv id")
+        aid = m.group(1)
+        published = self._text(e, "a:published") or ""
+        primary = e.find("x:primary_category", self.NS)
+        cat = primary.get("term") if primary is not None else None
+        journal = self._text(e, "x:journal_ref")
+        venue = " · ".join(x for x in (
+            "arXiv", cat, f"journal version: {journal.strip()}" if journal and journal.strip() else None) if x)
+        page = f"https://arxiv.org/abs/{aid}"
+        return record(
+            kind="preprint", title=self._text(e, "a:title"), source=self.label, url=page,
+            authors=[self._text(a, "a:name") for a in e.findall("a:author", self.NS)],
+            year=published[:4] if re.match(r"\d{4}-", published) else None, venue=venue,
+            ids={"arxiv": aid, "doi": self._text(e, "x:doi")}, peer_reviewed=False,
+            is_oa=True, oa_url=page, abstract=self._text(e, "a:summary"))
+
+    async def _query(self, fetch, params, limit):
+        key = tuple(sorted(params.items()))
+        hit = self._cache.get(key)
+        if hit and time.monotonic() - hit[0] < self.CACHE_SECONDS:
+            self._cache.move_to_end(key)
+            return copy.deepcopy(hit[1])
+        root = await fetch.get(self, "/api/query", params)
+        recs = [] if root is None else _keep(
+            lambda e=e: self._record(e) for e in root.findall("a:entry", self.NS)[:limit])
+        self._cache[key] = (time.monotonic(), recs)
+        while len(self._cache) > self.CACHE_MAX:
+            self._cache.popitem(last=False)
+        return copy.deepcopy(recs)
+
+    @staticmethod
+    def terms(query):
+        """Plain words only, each one required: nothing a reader types can
+        become arXiv's own syntax (a field, a boolean, a bracket)."""
+        words = re.findall(r"[^\W_]+(?:-[^\W_]+)*", query)[:12]
+        return " AND ".join(f"all:{w}" for w in words if w.upper() not in ("AND", "OR", "ANDNOT"))
+
+    async def search(self, fetch, query, limit, key=None):
+        q = self.terms(query)
+        if not q:
+            return []
+        return await self._query(fetch, {"search_query": q, "start": 0, "max_results": limit,
+                                         "sortBy": "relevance"}, limit)
+
+    async def look_up(self, fetch, ident, key=None):
+        scheme, value = ident
+        if scheme == "doi" and value.startswith("10.48550/arxiv."):   # arXiv's own DOI
+            value, scheme = value[len("10.48550/arxiv."):], "arxiv"
+        if scheme != "arxiv" or not re.fullmatch(self.ID, value):
+            return None
+        recs = await self._query(fetch, {"id_list": value, "max_results": 1}, 1)
+        return recs[0] if recs else None
+
+
 def build(contact=""):
-    return {c.name: c for c in (OpenAlex(), Crossref(contact), EuropePMC(), ERIC(), Wikipedia())}
+    return {c.name: c for c in (OpenAlex(), Crossref(contact), EuropePMC(), ERIC(), Wikipedia(),
+                                Arxiv())}
 
 
 HOSTS = sorted({c.host for c in build().values()})
@@ -365,7 +522,8 @@ HOSTS = sorted({c.host for c in build().values()})
 
 def parse_id(text):
     """What kind of identifier a reader gave: ("doi", "10.…"), ("pmid", …),
-    ("pmcid", …), ("eric", …), ("openalex", …), ("wikipedia", title), or None."""
+    ("pmcid", …), ("eric", …), ("openalex", …), ("arxiv", …), ("wikipedia",
+    title), or None."""
     t = (text or "").strip()
     if d := as_doi(t):
         return ("doi", d)
@@ -377,6 +535,9 @@ def parse_id(text):
         return ("eric", m.group(1).upper())
     if m := re.fullmatch(r"(?:https://openalex\.org/)?(W\d{1,12})", t):
         return ("openalex", m.group(1))
+    if m := re.fullmatch(r"(?:(?i:arxiv):\s*|https?://(?:export\.)?arxiv\.org/(?:abs|pdf)/)?"
+                         + Arxiv.ID + r"(?:v\d{1,3})?(?:\.pdf)?", t):
+        return ("arxiv", m.group(1))
     if m := re.fullmatch(r"(?i)wikipedia:\s*(.{1,200})", t):
         return ("wikipedia", m.group(1).strip())
     if m := re.fullmatch(r"https://en\.wikipedia\.org/wiki/([^?#]{1,200})", t):

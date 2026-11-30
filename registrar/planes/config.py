@@ -205,7 +205,7 @@ RETIRED_CAPABILITIES = {
 # names a course's `sources:` may list.  A shelf name the service doesn't have
 # is an error at validate, not a silent nothing in the chat.  Change it with
 # the connectors.
-KNOWN_SOURCES = ("openalex", "crossref", "europepmc", "eric", "wikipedia")
+KNOWN_SOURCES = ("openalex", "crossref", "europepmc", "eric", "wikipedia", "arxiv")
 
 # Course slugs become hostnames (`<slug>.<domain>`), container names, and the
 # Keycloak clientId.  The hostname is the strictest of the three, so it sets

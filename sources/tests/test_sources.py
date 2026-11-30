@@ -3,7 +3,7 @@
     python -m pytest sources/tests
 
 fixtures/ holds real answers from each source, recorded 2026-11-28 and trimmed
-to the fields the connectors read.  `just sources-live` (on a box) is the
+to the fields the connectors read; arXiv's two (Atom, untrimmed) on 2026-11-30.  `just sources-live` (on a box) is the
 check against the live services.
 """
 
@@ -11,6 +11,7 @@ import asyncio
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import httpx
@@ -66,8 +67,18 @@ def handler(overrides=None, seen=None):
         if key in ROUTES:
             name, code = ROUTES[key]
             return httpx.Response(code, json=fixture(name))
+        if key == ("export.arxiv.org", "/api/query"):
+            ids = request.url.params.get("id_list")
+            name = ("arxiv-search.xml" if ids is None else "arxiv-id.xml" if ids == "hep-th/9711200" else None)
+            return httpx.Response(200, content=(FIX / name).read_bytes() if name else ARXIV_EMPTY,
+                                  headers={"content-type": "application/atom+xml"})
         return httpx.Response(404, json={"error": "not found"})
     return handle
+
+
+ARXIV_EMPTY = (b"<?xml version='1.0' encoding='UTF-8'?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">"
+               b"<opensearch:totalResults xmlns:opensearch=\"http://a9.com/-/spec/opensearch/1.1/\">0"
+               b"</opensearch:totalResults></feed>")
 
 
 def make_fetch(overrides=None, seen=None):
@@ -80,6 +91,15 @@ def run(coro):
 
 
 C = connectors.build()
+
+
+@pytest.fixture(autouse=True)
+def quick_arxiv():
+    """arXiv's queue spaces requests three seconds apart; the tests that are
+    about the queue set their own spacing."""
+    for c in (C["arxiv"], server.CONNECTORS["arxiv"]):
+        c.gate.every, c.gate.wait, c.gate._next = 0.0, 6.0, 0.0
+        c._cache.clear()
 
 
 # ---------------------------------------------------------------- records
@@ -136,6 +156,116 @@ def test_each_source_comes_back_as_records():
     assert got["openalex"][0]["retracted"] is False            # OpenAlex says so
     assert got["crossref"][0]["retracted"] is None             # Crossref only ever says yes
     assert got["wikipedia"][0]["kind"] == "entry" and got["wikipedia"][0]["peer_reviewed"] is False
+    assert all(r["kind"] == "preprint" and r["peer_reviewed"] is False for r in got["arxiv"])
+
+
+# ---------------------------------------------------------------- arXiv
+def test_an_arxiv_record_is_a_preprint_that_names_its_journal_version():
+    r = run(C["arxiv"].look_up(make_fetch(), ("arxiv", "hep-th/9711200")))
+    assert r["title"] == "The Large N Limit of Superconformal Field Theories and Supergravity"
+    assert r["kind"] == "preprint" and r["peer_reviewed"] is False and r["retracted"] is None
+    assert r["ids"] == {"arxiv": "hep-th/9711200", "doi": "10.1023/a:1026654312961"}
+    assert r["url"] == "https://arxiv.org/abs/hep-th/9711200" and r["year"] == 1997
+    assert r["venue"] == "arXiv · hep-th · journal version: Adv.Theor.Math.Phys.2:231-252,1998"
+    assert r["authors"] == ["Juan M. Maldacena"] and r["open_access"]["is_oa"] is True
+    assert r["abstract"]["text"].startswith("We show that the large $N$ limit")
+
+
+def test_an_id_arxiv_doesnt_have_is_no_record():
+    assert run(C["arxiv"].look_up(make_fetch(), ("arxiv", "2207.99999"))) is None
+
+
+BOMB = (b'<?xml version="1.0"?><!DOCTYPE feed [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;">]>'
+        b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>&b;</title></entry></feed>')
+XXE = (b'<?xml version="1.0"?><!doctype feed [<!entity x SYSTEM "file:///etc/passwd">]>'
+       b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>&x;</title></entry></feed>')
+
+
+@pytest.mark.parametrize("body", [
+    BOMB, XXE, b"<html><body>busy</body></html>", b'{"results": []}', b"<feed",
+    b'<rss version="2.0"><channel/></rss>',
+    b'<feed xmlns="http://www.w3.org/2005/Atom">' + b"<entry/>" * 300_000 + b"</feed>",
+])
+def test_arxiv_takes_a_plain_atom_feed_and_nothing_else(body):
+    f = make_fetch({("export.arxiv.org", "/api/query"): lambda r: httpx.Response(200, content=body)})
+    with pytest.raises(connectors.SourceError) as e:
+        run(C["arxiv"].search(f, "q", 2))
+    assert e.value.kind == "down" and f.last_error["arxiv"] == "not-atom"
+
+
+def test_arxivs_error_entry_and_one_out_of_shape_are_dropped():
+    feed = (FIX / "arxiv-search.xml").read_bytes().replace(
+        b"<id>http://arxiv.org/abs/2207.03638v1</id>",
+        b"<id>http://arxiv.org/api/errors#incorrect_id_format_for_x</id>")
+    f = make_fetch({("export.arxiv.org", "/api/query"): lambda r: httpx.Response(200, content=feed)})
+    recs = run(C["arxiv"].search(f, "q", 10))
+    assert len(recs) == 2 and all(r["url"].startswith("https://arxiv.org/abs/") for r in recs)
+
+
+def test_a_reader_cant_write_arxivs_query_syntax():
+    seen = []
+    run(C["arxiv"].search(make_fetch(seen=seen), 'ti:"dark matter" OR (au:smith) ANDNOT x_y', 3))
+    q = seen[0][2]["search_query"]
+    assert q == "all:ti AND all:dark AND all:matter AND all:au AND all:smith AND all:x AND all:y"
+    assert seen[0][2]["max_results"] == "3"
+    assert run(C["arxiv"].search(make_fetch(seen=seen), "((( ))) :", 3)) == [] and len(seen) == 1
+
+
+def test_arxiv_gets_one_request_at_a_time_three_seconds_apart():
+    gate, live, starts = C["arxiv"].gate, [0, 0], []
+    gate.every, gate.wait = 0.2, 5.0
+
+    async def slow(request):
+        live[0] += 1
+        live[1] = max(live)
+        starts.append(time.monotonic())
+        await asyncio.sleep(0.05)
+        live[0] -= 1
+        return httpx.Response(200, content=(FIX / "arxiv-search.xml").read_bytes())
+
+    async def go():
+        f = make_fetch({("export.arxiv.org", "/api/query"): slow})
+        return await asyncio.gather(*(C["arxiv"].search(f, f"topic {i}", 1) for i in range(3)))
+    got = run(go())
+    assert all(len(g) == 1 for g in got) and live[1] == 1
+    gaps = [b - a for a, b in zip(starts, starts[1:])]
+    assert len(gaps) == 2 and all(g >= 0.2 + 0.05 for g in gaps), gaps
+
+
+def test_a_search_that_cant_get_arxivs_turn_soon_is_told_it_was_busy():
+    gate = C["arxiv"].gate
+    gate.every, gate.wait = 2.0, 0.3
+
+    async def go():
+        f = make_fetch()
+        return await asyncio.gather(*(C["arxiv"].search(f, f"topic {i}", 1) for i in range(2)),
+                                    return_exceptions=True)
+    first, second = run(go())
+    assert isinstance(first, list) and first
+    assert isinstance(second, connectors.SourceError) and second.kind == "busy"
+
+
+def test_the_same_arxiv_search_twice_asks_arxiv_once():
+    seen = []
+    f = make_fetch(seen=seen)
+    a = run(C["arxiv"].search(f, "photosynthesis", 2))
+    a[0]["retracted"] = True                     # a caller marking up its copy
+    b = run(C["arxiv"].search(f, "photosynthesis", 2))
+    assert len(seen) == 1 and b[0]["retracted"] is None
+
+
+@pytest.mark.parametrize("text", [
+    "arXiv:2207.03638", "2207.03638v1", "https://arxiv.org/abs/2207.03638v1",
+    "https://arxiv.org/pdf/2207.03638v1.pdf", "https://export.arxiv.org/abs/2207.03638",
+])
+def test_arxiv_ids_are_recognized(text):
+    assert connectors.parse_id(text) == ("arxiv", "2207.03638")
+
+
+def test_arxivs_own_doi_finds_the_arxiv_record():
+    seen = []
+    run(C["arxiv"].look_up(make_fetch(seen=seen), ("doi", "10.48550/arxiv.2207.03638")))
+    assert seen[0][2]["id_list"] == "2207.03638"
 
 
 def test_a_preprint_is_never_called_peer_reviewed():
@@ -197,6 +327,7 @@ def test_a_source_that_cant_answer_says_how(response, kind):
     ("PMID 41092460", ("pmid", "41092460")), ("pmc12586319", ("pmcid", "PMC12586319")),
     ("EJ1296630", ("eric", "EJ1296630")), ("W2559438515", ("openalex", "W2559438515")),
     ("wikipedia: Calvin cycle", ("wikipedia", "Calvin cycle")),
+    ("hep-th/9711200", ("arxiv", "hep-th/9711200")), ("math.GT/0309136v2", ("arxiv", "math.GT/0309136")),
     ("https://en.wikipedia.org/wiki/Calvin_cycle", ("wikipedia", "Calvin cycle")),
     ("the paper about plants", None),
 ])
@@ -212,7 +343,7 @@ def test_the_egress_allowlist_in_compose_is_exactly_the_connectors_hosts():
 
 # ---------------------------------------------------------------- the server
 SHELVES = {"courses": {
-    "bio-101": {"shelves": ["crossref", "europepmc", "wikipedia", "openalex"], "archived": False},
+    "bio-101": {"shelves": ["crossref", "europepmc", "wikipedia", "openalex", "arxiv"], "archived": False},
     "edu-200": {"shelves": ["eric"], "archived": False},
     "old-100": {"shelves": ["crossref"], "archived": True},
     "empty-1": {"shelves": [], "archived": False},
@@ -277,7 +408,7 @@ def test_a_course_searches_its_free_shelves_and_openalex_only_by_name(srv):
     hosts = {h for h, p, _ in srv["seen"] if p != "/works" or h != "api.openalex.org"}
     searched_openalex = any(h == "api.openalex.org" and p == "/works" for h, p, _ in srv["seen"])
     assert not r.is_error and not searched_openalex
-    assert {"api.crossref.org", "www.ebi.ac.uk", "en.wikipedia.org"} <= hosts
+    assert {"api.crossref.org", "www.ebi.ac.uk", "en.wikipedia.org", "export.arxiv.org"} <= hosts
     srv["seen"].clear()
     r = call("search_sources", {"query": "photosynthesis efficiency", "shelves": ["openalex"]})
     assert any(h == "api.openalex.org" and p == "/works" for h, p, _ in srv["seen"])
@@ -304,6 +435,17 @@ def test_openalexs_free_lookup_adds_the_retraction_flag(srv, monkeypatch):
     r = call("search_sources", {"query": "mesenchymal", "shelves": ["crossref"]})
     rec = r.structured_content["records"][0]
     assert rec["retracted"] is True and "RETRACTED" in r.content[0].text
+
+
+def test_openalex_flags_an_arxiv_preprints_retracted_journal_version(srv, monkeypatch):
+    srv["as_course"]("bio-101")
+    retracted = lambda r: httpx.Response(200, json=fixture("openalex-retracted.json"))
+    monkeypatch.setattr(server, "_fetch", make_fetch(
+        {("api.openalex.org", "/works/doi:10.1023/a:1026654312961"): retracted}, seen=srv["seen"]))
+    r = call("look_up_work", {"identifier": "arXiv:hep-th/9711200"})
+    rec = r.structured_content["records"][0]
+    assert rec["kind"] == "preprint" and rec["peer_reviewed"] is False and rec["retracted"] is True
+    assert "preprint · not peer reviewed · RETRACTED" in r.content[0].text
 
 
 def test_a_spent_budget_is_a_sentence_and_the_rest_still_answer(srv, monkeypatch):
@@ -373,7 +515,8 @@ def test_nothing_that_leaves_names_the_person_and_no_log_joins_a_search_to_them(
     who, what = "unmistakable.person@example.edu", "zebrafish regeneration"
     srv["as_course"]("bio-101", email=who)
     with caplog.at_level(logging.DEBUG):
-        call("search_sources", {"query": what, "shelves": ["crossref", "europepmc", "wikipedia", "openalex"]})
+        call("search_sources", {"query": what, "shelves": ["crossref", "europepmc", "wikipedia", "openalex", "arxiv"]})
+        call("look_up_work", {"identifier": "hep-th/9711200"})
         call("look_up_work", {"identifier": "10.1038/nature00870"})
     assert sent, "nothing went out"
     for url, headers in sent:

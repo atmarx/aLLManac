@@ -9,7 +9,7 @@ It came from xram's steer of 2026-11-28 for classes: "search tools that go to tr
 | Tool | What it does |
 |---|---|
 | `search_sources(intent, query, shelves?, limit?)` | Searches the course's shelves, or the ones named, `limit` records each (at most 10) |
-| `look_up_work(intent, identifier)` | One work by DOI, PubMed ID, PMC ID, ERIC ID, OpenAlex ID or `wikipedia:` title: to check a citation exists and whether it's retracted |
+| `look_up_work(intent, identifier)` | One work by DOI, PubMed ID, PMC ID, ERIC ID, OpenAlex ID, arXiv ID or `wikipedia:` title: to check a citation exists and whether it's retracted |
 | `list_shelves(intent)` | What this course can search |
 
 `intent` comes first in each, so the chat labels the call with it.  The descriptions and the refusals (`DESCRIPTIONS` and `SAY` in `server.py`) are stubs for the pedagogy lead to rewrite.
@@ -23,10 +23,13 @@ It came from xram's steer of 2026-11-28 for classes: "search tools that go to tr
 | `eric` | ERIC | `api.ies.ed.gov` | nothing | peer reviewed (yes or no) |
 | `wikipedia` | Wikipedia (English) | `en.wikipedia.org` | nothing | not peer reviewed; CC BY-SA |
 | `openalex` | OpenAlex | `api.openalex.org` | $0.001 a search; lookups free | retracted (yes or no), open access, preprint |
+| `arxiv` | arXiv (preprints) | `export.arxiv.org` | nothing, but one request at a time (below) | every record a preprint, not peer reviewed; free to read |
 
 `peer_reviewed` and `retracted` are three-valued: yes, no, or the source doesn't say.  Unknown never reads as no.
 
 **OpenAlex is searched only when it's named,** because each search spends a shared daily budget (keyless: $0.10 a day, about 100 searches).  A course with `openalex` on its shelves still gets its free lookups: every record with a DOI from another source is looked up there, which adds the retraction and open-access flags Crossref doesn't assert.  A spent budget comes back as a sentence the model can pass on, and the other shelves still answer.
+
+**arXiv takes one request every three seconds, on one connection,** from everything a box runs ([its API terms](https://info.arxiv.org/help/api/tou.html)).  The service keeps one queue for it (`Gate` in `connectors.py`): every arXiv request holds the queue for its whole length, and the next waits three seconds after it.  A request that can't get its turn within six seconds is dropped, and the reader gets the "busy" sentence while the other shelves answer, so one class's search never waits long on another's.  Answers are cached ten minutes, so the same search asked twice costs arXiv one request.  The feed is Atom, not JSON: a body that declares a DTD or an entity, or runs over 2 MB, is refused before the parser sees it, and every field goes through the same `clean()` and caps as the other sources.  Every arXiv record is a preprint and not peer reviewed, even when a journal version exists; the venue names that version, and where the authors gave its DOI, the free OpenAlex lookup adds that version's retraction flag.  A withdrawal shows only in the authors' free-text comment, so it isn't a flag.
 
 ## Who's asking, and what they may search
 

@@ -667,7 +667,7 @@ services:
       # Who a source can reach about this box's traffic: Wikimedia refuses a
       # bot without it, and Crossref's polite pool takes an email.
       SOURCES_CONTACT: "${SOURCES_CONTACT:-https://${CHAT_HOST:-localhost}}"
-      SOURCES_CONNECTORS: "${SOURCES_CONNECTORS:-openalex,crossref,europepmc,eric,wikipedia}"
+      SOURCES_CONNECTORS: "${SOURCES_CONNECTORS:-openalex,crossref,europepmc,eric,wikipedia,arxiv}"
       # Budget keys: an open source's key only buys more calls.  Empty is keyless.
       SOURCES_KEY_OPENALEX: "${SOURCES_KEY_OPENALEX:-}"
     volumes:
@@ -696,7 +696,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     environment:
       # Exactly the connectors' hosts (sources/connectors.py HOSTS).
-      EGRESS_ALLOW: "api.crossref.org,api.ies.ed.gov,api.openalex.org,en.wikipedia.org,www.ebi.ac.uk"
+      EGRESS_ALLOW: "api.crossref.org,api.ies.ed.gov,api.openalex.org,en.wikipedia.org,export.arxiv.org,www.ebi.ac.uk"
     networks: [default, sources]
     restart: unless-stopped
 

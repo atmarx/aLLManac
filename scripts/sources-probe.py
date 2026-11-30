@@ -21,6 +21,7 @@ CALLS = {
     "europepmc": lambda c, f: c.search(f, "photosynthesis", 1),
     "eric": lambda c, f: c.search(f, "reading comprehension", 1),
     "wikipedia": lambda c, f: c.search(f, "photosynthesis", 1),
+    "arxiv": lambda c, f: c.search(f, "photosynthesis", 1),
 }
 red = 0
 

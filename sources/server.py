@@ -44,7 +44,7 @@ CONTACT = os.environ.get("SOURCES_CONTACT", "").strip()
 PROXY = os.environ.get("SOURCES_PROXY", "") or None
 # Connectors this box runs at all; a shelf for one that's off is refused.
 ENABLED = [c.strip() for c in os.environ.get(
-    "SOURCES_CONNECTORS", "openalex,crossref,europepmc,eric,wikipedia").split(",") if c.strip()]
+    "SOURCES_CONNECTORS", "openalex,crossref,europepmc,eric,wikipedia,arxiv").split(",") if c.strip()]
 LIMIT_MAX = 10
 ENRICH_MAX = 10       # free OpenAlex lookups per search, for the retraction and OA flags
 TIMEOUT = 15.0
@@ -68,7 +68,7 @@ SAY = {
     "no-shelves": "This course has no sources to search yet.  Its instructor chooses them.",
     "bad-id": "I can't tell what kind of identifier that is.  Give a DOI (10.…), a PubMed "
               "ID (PMID 123), a PMC ID (PMC123), an ERIC ID (EJ123 or ED123), an OpenAlex "
-              "ID (W123), or wikipedia: and a page title.",
+              "ID (W123), an arXiv ID (2207.03638), or wikipedia: and a page title.",
     "not-found": "None of this course's sources has a record for {ident}.  Check it for a "
                  "typing mistake first.  A work can exist and be missing from these sources, "
                  "but don't cite a reference until someone has found the work itself.",
@@ -100,7 +100,7 @@ DESCRIPTIONS = {
         "Looks up one work by its identifier and returns its record.  Use it to check a "
         "reference someone already has: that the work exists, that its title and authors "
         "match, and whether it has been retracted.  Takes a DOI, a PubMed ID, a PMC ID, an "
-        "ERIC ID, an OpenAlex ID, or wikipedia: and a page title.  When nothing is found, "
+        "ERIC ID, an OpenAlex ID, an arXiv ID, or wikipedia: and a page title.  When nothing is found, "
         "say so plainly and don't describe the work from memory.  A reference no source can "
         "find may be mistyped or invented, and it may be real and outside this course's "
         "sources."),
@@ -345,7 +345,7 @@ def build():
     async def look_up_work(
         intent: Annotated[str, Field(description=INTENT)] = "",
         *,
-        identifier: Annotated[str, Field(description="A DOI, PMID, PMC ID, ERIC ID, OpenAlex ID, or wikipedia:Title.")],
+        identifier: Annotated[str, Field(description="A DOI, PMID, PMC ID, ERIC ID, OpenAlex ID, arXiv ID, or wikipedia:Title.")],
     ) -> ToolResult:
         email, _course, course_shelves = caller()
         return result(*await look_up(email, course_shelves, identifier))
