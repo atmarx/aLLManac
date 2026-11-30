@@ -451,6 +451,16 @@ endpoints:
   # spec's "The floor" section before enabling:
   agents:
     capabilities: [{caps}]
+    # No API key runs this course's agents.  On 0.8.8 and 0.8.9 every ADMIN
+    # (each instructor and TA) can mint a key at /api/api-keys that runs
+    # their agents, course tools included, as them, from anything that can
+    # reach this host, with no sign-in, until they delete it; disabling them
+    # in Keycloak doesn't stop it.  Off here, /api/agents/v1/* answers 401
+    # whatever a role grants (design-walls.md, "An API key into a course").
+    remoteApi:
+      auth:
+        apiKey:
+          enabled: false
 """
     _atomic_write(f"{OUT_FLEET}/conf/{slug}/librechat.yaml", content)
 
