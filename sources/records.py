@@ -26,7 +26,9 @@ AUTHORS_MAX = 12
 VENUE_MAX = 300
 ID_KEYS = ("doi", "pmid", "pmcid", "eric", "openalex", "wikidata", "arxiv")
 
-_TAG = re.compile(r"<[^>]{0,200}>")
+# A tag opens with a name (or / ! ?) right after the "<", so "x < y and z > w"
+# in an abstract is text, not a tag.
+_TAG = re.compile(r"<[/!?]?[A-Za-z][^<>]{0,200}>|<!--.{0,2000}?-->", re.S)
 _SPACE = re.compile(r"\s+")
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f​-‏‪-‮⁦-⁩]")
 _DOI = re.compile(r"^10\.\d{4,9}/\S{1,300}$")
@@ -45,7 +47,17 @@ def clean(text, limit):
         return None, False
     if not isinstance(text, str):
         raise OutOfShape("text field isn't text")
-    t = html.unescape(_TAG.sub(" ", text))
+    # Unescape, then strip, until neither changes anything: stripping first
+    # let "&lt;img src=…&gt;" through as a live tag (Vex, 2026-11-30), and an
+    # entity encoded twice takes two rounds.
+    t = text
+    for _ in range(5):
+        u = _TAG.sub(" ", html.unescape(t))
+        if u == t:
+            break
+        t = u
+    else:
+        t = _TAG.sub(" ", t)
     t = _CONTROL.sub("", t)
     t = _SPACE.sub(" ", t).strip().replace("![", "! [")
     if not t:

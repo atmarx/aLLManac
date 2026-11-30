@@ -110,6 +110,24 @@ def test_outside_text_is_made_plain_and_capped():
     assert cut and len(t) <= records.ABSTRACT_MAX + 1 and t.endswith("…")
 
 
+@pytest.mark.parametrize("raw", [
+    'result &lt;img src="https://tracker.example/x.png"&gt; done',
+    'result &amp;lt;img src="https://tracker.example/x.png"&amp;gt; done',
+    'result &#60;img src=x onerror=alert(1)&#62; done',
+    'result <scr&lt;b&gt;ipt>alert(1)</script> done',
+    'result <!-- <img src="https://tracker.example/x.png"> --> done',
+])
+def test_an_encoded_tag_comes_out_as_no_tag_at_all(raw):
+    t, _ = records.clean(raw, 1500)
+    assert t.startswith("result") and t.endswith("done")
+    assert "<img" not in t and "<script" not in t.lower() and "<scr" not in t and "tracker" not in t, t
+
+
+def test_a_less_than_in_an_abstract_is_text():
+    t, _ = records.clean("when x < y and z > w, and 3<4", 1500)
+    assert t == "when x < y and z > w, and 3<4"
+
+
 @pytest.mark.parametrize("raw, want", [
     ("https://doi.org/10.1038/Nature00870", "10.1038/nature00870"),
     ("doi:10.1000/xyz", "10.1000/xyz"), ("10.1000/xyz", "10.1000/xyz"),
