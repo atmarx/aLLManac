@@ -131,6 +131,7 @@ It covers the portal and the assistants on it.  The course chats that run on the
 - **No one else at {{INSTITUTION}} is given a copy of a conversation.**  That includes the person you report to, and it includes {{COMPLIANCE_OFFICE}}.
 - **{{COMPLIANCE_OFFICE}}** sees what you send it, and nothing before that.
 - **The model's provider** receives what you type, and what an assistant looks up to answer you, in order to produce the answer.  {{PROVIDER_SENTENCE}}
+- **The scholarly sources an assistant searches,** on a portal that has one that does.  The words it searches for go to the services searched, which are among OpenAlex, Crossref, Europe PMC, ERIC, Wikipedia and arXiv.  The assistant writes those words from what you typed, so they can contain your own phrases.  They go from the portal's own address, without your name or your email address.  What each service does with them is under its own terms.
 
 No assistant on the portal is set up so that someone else can read your conversations with it.
 
@@ -206,8 +207,9 @@ The date at the top changes when the notice does, and the current notice is alwa
 | Kept under the office's records schedule | The office has one and applies it | Research compliance | Not stated by any office |
 | The administrators' number, roles and the page of names | All three exist | Research compliance; @zoe | The number and the roles are written for the first box.  The page is drawn and not built, so the box takes the first block of `{{ADMIN_PAGE_SENTENCE}}`, which says so.  Counsel: the notice never points at a page that does not exist |
 | The administration screens show no one's conversations | Measured on the pinned version, with the Insights view off | @geordi | Measured 11-11.  Off on the box |
-| No one else is given a copy | People read only their own chats, no assistant is shared for transcript review, no job exports chats | @geordi, for the box as a whole | **Yes for the first box, 11-12.**  A conversation's text is in the chat's database until its deadline and nowhere else on the box, and it leaves only to the model's provider.  Dictation, while it was on, was a second way out |
+| No one else is given a copy | People read only their own chats, no assistant is shared for transcript review, no job exports chats | @geordi, for the box as a whole | **Yes for the first box, 11-12.**  A conversation's text is in the chat's database until its deadline and nowhere else on the box, and it leaves only to the model's provider.  Dictation, while it was on, was a second way out.  **Since 11-30 the Source finder is another:** its search words, written from what was typed, go to the scholarly sources (the bullet after the provider's) |
 | The provider receives what you type and what an assistant looks up | That is how a hosted model answers | @geordi | True of any hosted model |
+| The scholarly sources get the search words, from the portal's address, with no name or email | The sources server sends the query and nothing about the person; the connectors send no identity, and a shared key or contact address is the box's, never the person's | @marco; counsel for the wording | Added 11-30, for the Source finder seeded on the homelab portal.  The same facts as the coursework notice's sources bullet, which @nora read.  Not read by counsel in this notice |
 | `{{PROVIDER_SENTENCE}}` | Counsel's unverified form, until the agreement is read | Whoever holds the agreement | Unverified form |
 | No training, no advertising, nothing sold, no keystrokes | The platform has no such feature | @geordi | True of the platform as it ships |
 | `{{BACKUP_NOTICE}}`, first block: no backup runs yet | None is installed | @geordi | True of the first box today |
