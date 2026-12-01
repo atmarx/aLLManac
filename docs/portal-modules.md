@@ -1,6 +1,6 @@
 ---
 title: Putting Et Al, the testbench and the sources door on a portal box
-description: The sequence for a staff portal box that carries the platform's modules — Et Al, the testbench with its Python sandbox, and the scholarly sources service through its door — in the order they have to happen, with the check after each and what red means.  Written for whoever (or whatever) has a shell on the box.
+description: The sequence for a staff portal box that carries the platform's modules — Et Al, the testbench with the Errands tools it mounts (the Python sandbox, web search), and the scholarly sources service through its door — in the order they have to happen, with the check after each and what red means.  Written for whoever (or whatever) has a shell on the box.
 audience: operator
 also_reaches: [builder]
 status: draft
@@ -17,17 +17,18 @@ tethered_to:
 
 # Putting Et Al, the testbench and the sources door on a portal box
 
-A staff portal box is the platform plus up to three modules beside it.  Two live in their own repositories and one is part of this one:
+A staff portal box is the platform plus up to four modules beside it.  Three live in their own repositories and one is part of this one:
 
 | Module | Where it lives | What a person gets |
 |---|---|---|
 | **Et Al** | `https://github.com/atmarx/et-al`, checked out at `et-al/` | Two rooms in the portal chat, Et Al and Et Al Review, each calling its own door as the person chatting |
-| **The testbench** | `https://github.com/atmarx/almanac-testbench`, checked out at **`testbench/`** | A second chat on its own host: Instant, Thinking and Pro, plus the Cost calculator and Math & graphs (the Python sandbox) |
+| **The testbench** | `https://github.com/atmarx/almanac-testbench`, checked out at **`testbench/`** | A second chat on its own host: Instant, Thinking and Pro, plus the Cost calculator, and Math & graphs and Search from Errands |
+| **Errands** | `https://github.com/atmarx/aLLManac-errands`, checked out at **`errands/`** | The chat tools a deployment mounts: web search, page reading and the weather (`errands-web`), and the Python sandbox (`errands-compute`, with `errands-scripts` for the program store).  The testbench mounts it, so a box with the testbench needs it too |
 | **The sources door** | this repository, `sources/` | A room in the portal chat that searches named scholarly services and returns records |
 
-The repository is `almanac-testbench`, but the checkout folder, the compose profile, the `TESTBENCH_*` variables and the `testbench-chat` client all say `testbench`.  Clone it into `testbench/`.
+The repository is `almanac-testbench`, but the checkout folder, the compose profile, the `TESTBENCH_*` variables and the `testbench-chat` client all say `testbench`.  Clone it into `testbench/`.  Errands is the same: the repository is `aLLManac-errands`, and the folder, the profiles and the `ERRANDS_*` variables say `errands`.  It isn't on GitHub yet (it publishes with the next GitHub publish); until then a box clones it from the Gitea mirror.
 
-Rehearsed on the homelab portal on 2026-11-30.  Et Al's room answered a person end to end, the sources door answered from inside the chat with the right token and refused a wrong one, and the sandbox has run there since 2026-11-27.  **Not yet rehearsed:** Et Al's data loaded from the neutral example seed past the generator (the homelab portal carries another seed), and the portal's Source finder room, whose instructions aren't written yet.  **Not built:** image generation.
+Rehearsed on the homelab portal on 2026-11-30.  Et Al's room answered a person end to end, the sources door answered from inside the chat with the right token and refused a wrong one, and the sandbox has run there since 2026-11-27.  **Not yet rehearsed:** Et Al's data loaded from the neutral example seed past the generator (the homelab portal carries another seed), and the portal's Source finder room, whose instructions aren't written yet.  **Not yet rehearsed:** Errands as its own checkout (the tools moved out of the testbench on 2026-12-01; the homelab portal moves next).  **Not built:** image generation.
 
 Every compose command below uses the box's own compose line:
 
@@ -38,7 +39,7 @@ DC="$(just --evaluate compose)"
 ## Before you start
 
 - **The box runs the portal pillar** and has its `site/` (`just _site` made it from `site.example/`).  Nothing here is for a classroom box.
-- **The kernel is 6.12 or newer** (`uname -r`), for the sandbox, which needs Landlock at ABI 6.  Older, and you skip the `testbench-compute` profile; the rest still goes on.
+- **The kernel is 6.12 or newer** (`uname -r`), for the sandbox, which needs Landlock at ABI 6.  Older, and you skip the `errands-compute` profile; the rest still goes on.
 - **The gateway has every model the testbench modes name, priced**: input, cached input and output.  An unpriced model meters $0.  The testbench README, "Putting it on a box", step 6.
 
 ## 1.  The platform on main
@@ -49,14 +50,15 @@ just sync && just deploy
 
 If `render-check` goes red, `just render` and deploy again ([post-deploy.md](post-deploy.md)).  The sources door needs `69346e5` or later.
 
-## 2.  The two checkouts
+## 2.  The three checkouts
 
 ```bash
 git clone https://github.com/atmarx/et-al.git et-al
 git clone https://github.com/atmarx/almanac-testbench.git testbench
+git clone https://github.com/atmarx/aLLManac-errands.git errands
 ```
 
-Beside the platform's `compose.yml`, because both modules' compose files use `./et-al` and `./testbench` paths.  Both folders are gitignored here.
+Beside the platform's `compose.yml`, because the modules' compose files use `./et-al`, `./testbench` and `./errands` paths.  All three folders are gitignored here.
 
 ## 3.  The box's compose
 
@@ -65,6 +67,8 @@ In `site/compose.yml`, the modules come in by `include:`, the edge learns their 
 ```yaml
 include:
   - path: ./et-al/compose.yml
+    project_directory: .
+  - path: ./errands/compose.yml
     project_directory: .
   - path: ./testbench/compose.yml
     project_directory: .
@@ -106,8 +110,9 @@ The box's wildcard name and certificate cover `etal-read.`, `etal-review.` and `
 
 ## 5.  The box's `.env`
 
-- **`COMPOSE_PROFILES`** gains `et-al,testbench,testbench-compute,sources` (leave out `testbench-compute` on an older kernel).
+- **`COMPOSE_PROFILES`** gains `et-al,testbench,errands-compute,errands-web,sources` (leave out `errands-compute` on an older kernel, and `errands-web` until the testbench host's image wall is on).
 - **The testbench:** every variable in `testbench/env.snippet`, which says how to make its five secrets.  Make them once.
+- **Errands:** every variable in `errands/env.snippet`.  The OpenWeather key is optional; without it the weather tool is US only.
 - **Et Al:** `ETAL_ISSUER` (the realm's public URL), `ETAL_JWKS_URI` (`http://keycloak:8080/realms/<realm>/protocol/openid-connect/certs`, so the doors read keys inside the network), `ETAL_PUBLIC_URL_READ`, `_REVIEW`, `_FACULTY`, `_OWNER`, `ETAL_READ_HOST`, `ETAL_REVIEW_HOST`, `ETAL_ROLE_SOURCE=claim`, `ETAL_ROLE_CLAIM=groups`, `ETAL_CONTACT`, `ETAL_CONSTRUCTED=1` while the data is the example seed, and `ETAL_CHAT_CLIENT_SECRET` (step 6).  `et-al/README.md`, "Signing in", says what each one does.
 - **Sources:** `SOURCES_DOOR_TOKEN` (make it: `python3 -c 'import secrets;print(secrets.token_urlsafe(36))'`; under 32 characters means no door), `SOURCES_DOOR_SHELVES=arxiv,crossref,eric,europepmc,openalex,wikipedia`, and `SOURCES_KEY_OPENALEX` if the box has one (empty is keyless, on a small daily allowance).
 

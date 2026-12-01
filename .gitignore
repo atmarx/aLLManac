@@ -19,6 +19,12 @@ fleet/
 # nobody else's business, which is exactly why it isn't in git.
 site/
 
+# The modules a box checks out beside the platform (docs/portal-modules.md):
+# each is its own repository, pulled in by site/compose.yml's include.
+/et-al/
+/testbench/
+/errands/
+
 # Static documentation output (just docs-build). The Markdown source in apex/
 # is tracked; the generated HTML is rebuilt on each deployment.
 site-dist/
