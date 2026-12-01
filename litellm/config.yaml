@@ -55,8 +55,8 @@ model_list:
   # and accept boot-time egress plus drift, or set it True and declare the two
   # rates below yourself.  Do not assume the pin knows a model it has never
   # heard of.
-  #     input_cost_per_token: 0.0000002     # $0.20 / Mtok  — VERIFY, rates move
-  #     output_cost_per_token: 0.0000012    # $1.20 / Mtok
+  #     input_cost_per_token: 0.0000001     # $0.10 / Mtok  — VERIFY, rates move
+  #     output_cost_per_token: 0.0000005    # $0.50 / Mtok
   # - model_name: almanac-office
   #   litellm_params:
   #     model: os.environ/OFFICE_MODEL          # azure_ai/... via Foundry, else openai/...
