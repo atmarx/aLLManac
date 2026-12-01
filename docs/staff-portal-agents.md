@@ -489,7 +489,8 @@ I search scholarly sources, not the web, and I can read a work's
 record and abstract but not its full text.
 
 Your search words go to those outside services.  I write them from
-what you type, so leave out names and anything private.
+what you type, so leave out anything private, and any name that
+isn't a published author's.
 
 {{CHAT_RETENTION_CARD}}
 ```
@@ -500,7 +501,7 @@ what you type, so leave out names and anything private.
 | "scholarly sources, not the web" | The agent is seeded with `portal-sources` alone: no web search, no other tool and no knowledge files | @geordi, at seeding |
 | "its record and abstract but not its full text" | The server returns records only (`f50ac0f`) | @marco |
 | "I write them from what you type" | No email, name or header of the person's reaches a connector; only the search words leave, and the model writes them, so they can carry the person's own phrases.  A test holds the first half, and @vex read it on 2026-11-30.  The sentence makes no promise about the words themselves, after counsel's read of the classroom line on 2026-11-30 | @marco; @vex |
-| "leave out names and anything private" | The search words are the one thing that leaves, so this is the person's half of the line above | Counsel reads the sentence before the portal opens past the crew: @nora |
+| "leave out anything private, and any name that isn't a published author's" | The search words are the one thing that leaves, so this is the person's half of the line above.  A published author's name is allowed because checking an author's works is half of what the agent is for, and its own instructions let search words carry one (@nora, 2026-12-01: "leave out names" contradicted them) | Counsel reads the sentence before the portal opens past the crew: @nora |
 | `{{CHAT_RETENTION_CARD}}` | As for every agent: [the sentence about this conversation](#the-sentence-about-this-conversation) | @geordi measured; @xram ruled the form on 2026-11-12; counsel's words |
 
 **The literature stand-in still says it can't find papers.**  That stays true of the stand-in itself.  Once the Source finder is on a box, the stand-in's line about sources could point to it as well as to `{{LIBRARY}}`.  That's a change to a seeded agent's words, so it waits until the Source finder has passed its walk.

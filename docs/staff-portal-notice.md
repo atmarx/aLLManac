@@ -131,7 +131,7 @@ It covers the portal and the assistants on it.  The course chats that run on the
 - **No one else at {{INSTITUTION}} is given a copy of a conversation.**  That includes the person you report to, and it includes {{COMPLIANCE_OFFICE}}.
 - **{{COMPLIANCE_OFFICE}}** sees what you send it, and nothing before that.
 - **The model's provider** receives what you type, and what an assistant looks up to answer you, in order to produce the answer.  {{PROVIDER_SENTENCE}}
-- **The scholarly sources an assistant searches,** on a portal that has one that does.  The words it searches for go to the services searched, which are among OpenAlex, Crossref, Europe PMC, ERIC, Wikipedia and arXiv.  The assistant writes those words from what you typed, so they can contain your own phrases.  They go from the portal's own address, without your name or your email address.  What each service does with them is under its own terms.
+- **The scholarly sources an assistant searches,** on a portal with an assistant that searches them.  The words it searches for go to the services searched, which are among OpenAlex, Crossref, Europe PMC, ERIC, Wikipedia and arXiv.  The assistant writes those words from what you typed, so they can contain your own phrases.  They go from the portal's own address, without your name or your email address.  What each service does with them is under its own terms.
 
 No assistant on the portal is set up so that someone else can read your conversations with it.
 
