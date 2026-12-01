@@ -1841,6 +1841,9 @@ _backup mode:
     done
 
     # Volumes that are plain files go in as they are — dedup does the rest.
+    # The testbench module's own Mongo (testbench-mongo-data) is deliberately
+    # not here: its NOTICE.md tells people their testbench chats aren't backed
+    # up.  Add it and that sentence changes in the same breath.
     project=$(docker inspect alm-mongo --format '{{{{index .Config.Labels "com.docker.compose.project"}}')
     vols=()
     keepvols=(caddy-data bao-logs)
