@@ -1,6 +1,6 @@
 ---
 title: What context actually is
-description: Context is the whole conversation, re-sent from the beginning on every turn.  Re-sending explains why the fortieth message costs eighty times the first, and why the assistant forgets the start of a long conversation and not the middle.
+description: Context is the whole conversation, re-sent from the beginning on every turn.  Re-sending explains why the fortieth message costs eighty times the first, why the assistant forgets the start of a long conversation and not the middle, and when to start a new chat for a bigger model.
 audience: student
 pillars: [classroom, research]
 also_reaches: [faculty]
@@ -77,6 +77,24 @@ An assistant can be built with documents of its own to answer from.  Those docum
 The assistant decides to search its documents and writes the search itself.  The search is a request of its own, and the passages that look relevant are **pasted into the conversation** as extra context that you do not see.  A well-targeted question retrieves a paragraph.  A vague question retrieves a lot more, because more passages looked equally relevant.
 
 As a result, precise questions to an assistant with documents are cheap and vague questions are expensive.  The difference comes from the retrieved passages and has nothing to do with the length of what you typed.
+
+## Switching to a bigger model partway through
+
+Some chats let you change the model in the middle of a conversation, or hand a request from a quick, cheap model to a stronger one.  You then have two ways to do it, and the re-sending above is why they differ.
+
+**Keep the conversation.**  The bigger model is sent everything above, the same as on any other turn.
+
+- It can work from what is already there, so your request can say "the notes above."
+- Its first turn sends the whole conversation at the bigger model's price.
+- It reads the quick model's earlier answers as part of the record and tends to build on them.  If any of them might be wrong, ask it to check them rather than carry on.
+
+**Start a new chat with only the request.**  The bigger model is sent the request and nothing else.
+
+- Nothing above goes with it: a name you mentioned, a student's details, a draft you dropped.
+- It costs less when the conversation was long and the request stands on its own.
+- The new model knows only what the request says, so put everything it needs into the request.  A file you attached earlier stays behind, so attach it again.
+
+Keep the conversation when the request leans on what is above it.  Start a new chat when the request stands on its own, or when something above shouldn't go any further.
 
 ## What is still confusing about this
 
