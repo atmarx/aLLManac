@@ -91,6 +91,10 @@ interface:
   # whoever is signed in, the moment it opens.  Off, a link only fills the
   # message box (docs/design-walls.md, "A link that sends a message").
   autoSubmitFromUrl: false
+  # Without it, the landing page picks a greeting by the hour and adds the
+  # person's full name: "Winding down, Firstname Lastname?" to someone starting
+  # an evening's work.  One plain line, the same at any hour.
+  customWelcome: "What are you working on?"
   # The footer's two links: the help site's pages (apex/terms.md,
   # apex/privacy.md), same origin as this chat, so they resolve on every box
   # with no DNS.  No modalAcceptance: a click-through is a policy act, not a

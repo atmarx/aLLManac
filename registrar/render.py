@@ -353,6 +353,10 @@ interface:
   # agents and tools on words nobody read.  Off, a link only fills the message
   # box (docs/design-walls.md, "A link that sends a message").
   autoSubmitFromUrl: false
+  # Without it, the landing page picks a greeting by the hour and adds the
+  # person's full name: "Winding down, Firstname Lastname?" to a student
+  # starting the evening's homework.  One plain line, the same at any hour.
+  customWelcome: "What are you working on?"
   # The footer's two links, as on the front door: the help site's pages on
   # the chat host (a course host serves no /help/), so absolute.  No
   # modalAcceptance: a click-through is a policy act, the operator's to choose.
