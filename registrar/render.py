@@ -348,6 +348,11 @@ interface:
   modelSelect: true
   parameters: true
   presets: true
+  # A link with ?prompt=...&submit=true sends that message as whoever is
+  # signed in, the moment it opens: a link in a mail could run a course's
+  # agents and tools on words nobody read.  Off, a link only fills the message
+  # box (docs/design-walls.md, "A link that sends a message").
+  autoSubmitFromUrl: false
   # The footer's two links, as on the front door: the help site's pages on
   # the chat host (a course host serves no /help/), so absolute.  No
   # modalAcceptance: a click-through is a policy act, the operator's to choose.
