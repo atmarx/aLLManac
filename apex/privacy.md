@@ -27,7 +27,7 @@ tethered_to:
 
     - The inventory of what is stored, who can see it and how long it is kept follows the platform as it ships.  Each section is a summary of a page in [Your data](your-data/index.md), which has the detail.
     - The sign-in section follows the sign-in the platform ships with, and what that sign-in is configured to ask for.
-    - The parts the platform has not built are stated as not built: no retention period, no way to delete one person's data, and backups that have never been restored from.
+    - The parts the platform has not built are stated as not built: no retention period, a delete that leaves some records behind, and backups that have never been restored from.
 
     **What is the institution's to do before it publishes:**
 
@@ -37,7 +37,8 @@ tethered_to:
     4. **Confirm the settings the notice relies on.**  Staff see no one's conversations only while the chat software's Insights feature stays off (`ENABLE_INSIGHTS` unset).  Nothing goes to an outside service from an agent unless a course has agent actions turned on.
     5. **Check the sign-in section against your own sign-in.**  If people do not sign in through Globus, rewrite it for the provider you use.  If they do, compare it with what a real sign-in sends.
     6. **Write a separate notice for any other deployment.**  A staff or research portal keeps different things for different periods.
-    7. **Say who runs it, who to ask and the date**, in the deployment's settings (`OPERATOR_NAME`, `OPERATOR_CONTACT`, `POLICY_DATE`).  Setting the date is what removes this box.
+    7. **Say how long your own server backups keep their copies.**  A backup of the whole server holds everything on it, including chats the platform's own backup leaves out, so its schedule is how long deleted material really lasts.
+    8. **Say who runs it, who to ask and the date**, in the deployment's settings (`OPERATOR_NAME`, `OPERATOR_CONTACT`, `POLICY_DATE`).  Setting the date is what removes this box.
 <!-- /until-adopted -->
 
 {{PLATFORM}} is run by {{OPERATOR}}.  This notice was last changed on {{POLICY_DATE}}.
@@ -110,8 +111,10 @@ More: [Who can see it](your-data/who-can-see-it.md).
 **Until someone removes it.**  No retention period has been set, so ordinary conversations do not expire.  Three things do end on their own:
 
 - **A temporary chat** deletes itself after the period the chat software sets.
-- **Backups** are kept on a schedule that runs to about six months.  Something you delete today is still in the backups until the last copy holding it ages out.
+- **Backups** come in two layers.  The platform copies its own data every night, on a schedule that runs to about six months.  The servers it runs on can also be copied whole by the institution's own backup system, on that system's schedule.  Something you delete today is still in both until the last copy holding it ages out.
 - **An export link** stops working after a day.
+
+**Why we keep backups at all:** the servers are copied every night so that a failure costs a course a day of work at most, never a term's.  A course that lost everything at midterm, or in finals week, would have every reason never to trust the platform again.  The price of that protection is the second copy described above.
 
 When a course ends, its chat stays readable for 14 days so you can take your work with you, and then it is archived.  Archived is not deleted.
 
@@ -122,7 +125,13 @@ More: [How long we keep it](your-data/how-long-we-keep-it.md).
 - **Your usage**: ask the Usage Guide in the {{PLATFORM}} chat.  It answers only for you.
 - **A copy of your work**: ask the Student Guide to export your data from a course.  You get your conversations and your agents.
 - **A formal records request, or a correction**: that goes to your institution's records office, not to this platform.  We treat course conversations as education records while the institution decides whether they are.
-- **Deletion of your data**: there is no built way to remove one person's material from a course yet.  A request is handled by a person, by hand, and backups keep their copies until they age out.
+- **Deletion of your data**: you can delete your own account in a course's chat, under **Settings**, **Account**, **Delete account**.  It removes your conversations, messages, files, agents, memories and prompts in that course, and signs you out.  It does not reach:
+    - your usage record, which still names you by email;
+    - your place on the course roster and your key;
+    - your other courses, each of which is a separate chat;
+    - the backups, until they age out.
+
+    On the chat software's current version, it also leaves your chat projects and tool favorites behind.  Signing in again starts a new, empty account.  Anything beyond that is handled by a person, by hand.
 
 More: [Asking about your data](your-data/asking-about-your-data.md).
 

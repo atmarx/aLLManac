@@ -39,6 +39,8 @@ A retention policy does not exist here yet, so neither does the timer that would
 
 The backup is built to run every night.  It copies everything that contains your work (conversations, agents, the documents and images you uploaded, the usage ledger, the key escrow) to storage that is not the machine it protects.  Copies are kept on a schedule: one for each of the last 7 days, the last 4 weeks, and the last 6 months.
 
+There can be a second layer underneath it.  The servers the platform runs on are usually virtual machines, and the institution's infrastructure team may back those up whole, every night, to a backup system of its own.  That copy holds everything on the server, and it is kept on that system's schedule, not the platform's.  The reason for both is the same: a failure should cost a course a day of work at most, never a term's.
+
 !!! warning "Half built"
     The backup's copying half exists.  The **restore** half does not: there is no tested way yet to bring those copies back.  By our own rule, copies nobody has restored from are not backups yet.  What exists today is a second place your work is stored.
 
@@ -77,7 +79,7 @@ If your course has a stable address (`engr301.` instead of `engr301-2026fall.`),
 
 ## Asking for your data to be deleted
 
-**There is no per-student deletion path.**  Nothing walks a course database and removes one student's material.
+**You can delete your own account in a course's chat, and that is the only deletion built.**  Settings, Account, Delete account removes your conversations, messages, files, agents, memories and prompts in that course, then signs you out.  Signing in again starts a new, empty account.  It doesn't reach your usage record (which names you by email), your roster entry and key, your other courses, or the backups.  On the chat software's current version it also leaves your chat projects and tool favorites behind; a newer version fixes that.  Nothing removes a student's material for them: removing a student from the roster revokes access and leaves what they wrote.
 
 **FERPA does not include a right to erasure**, so per-student deletion here is a **policy choice an institution may make**.  It is not an obligation the institution is currently failing, though state student-privacy laws may impose one.  Which rules apply is a question for the institution running the platform.  [What FERPA gives you](asking-about-your-data.md#what-ferpa-gives-you) has the rights that do exist and the requests that have answers today.
 

@@ -41,7 +41,7 @@ Four parts of the data protections in {{PLATFORM}} are not built yet.  Each one 
 
 - **No restore.**  Backups run nightly, but there is no tested way yet to bring them back.  [Backups](how-long-we-keep-it.md#backups) has the detail.
 - **No retention policy.**  The one automatic deletion is a temporary chat, after 30 days; everything else stays until someone removes it.
-- **No per-student deletion path.**  Removing a student revokes access without erasing what they wrote.
+- **Deletion is partial.**  You can delete your own account in a course's chat (Settings, Account, Delete account), which removes most of what you stored there.  Your usage record, your roster entry, your other courses and the backups stay, and removing a student from a course revokes access without erasing what they wrote.
 - **Export covers your own work, not everything.**  You can take your conversations and agents out of any course yourself; the usage ledger, your identity record and a formal records request still go through a person.
 
 Each gap comes off this list in the same change that closes it.  One more limit can't be built in {{PLATFORM}} at all: there is no way to block all outbound domains for courses that enable agent actions, so leaving actions off is the only complete answer.
