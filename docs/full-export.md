@@ -35,22 +35,21 @@ What the registry marks as not exported, with the reason: sessions, refresh toke
 ## What's in the crate
 
 ```
-ro-crate-metadata.json         RO-Crate 1.2; the root Dataset is the person's data on this instance
+ro-crate-metadata.json         RO-Crate 1.2: describes every file below, and how each result was made
 README.md                      what each folder is, written for the person, and what isn't here and why
 conversations/<id>.json        LibreChat's own conversation export format — its importer reads it back
 conversations/<id>.md          the same conversation, readable
-agents/<id>.json               each agent the person owns: instructions, tools, model, knowledge file ids
 files/<file_id>/<filename>     every uploaded and generated file, bytes read through the storage strategy
-memories.json  prompts.json  presets.json  tags.json  shared-links.json  skills.json  schedules.json
-usage/transactions.csv         token and spend rows LibreChat keeps for the person
+agents/<id>.json               each agent the person owns: instructions, tools, model, knowledge file ids
+memories.json
+prompts.json
+details/                       the rest of what's stored under the person:
+  presets.json  tags.json  shared-links.json  skills.json  schedules.json
+  tool-calls.json              each tool call's input and output, as stored
+  usage.csv                    the token and spend rows LibreChat keeps for the person
 ```
 
-**Two levels, one switch.**  Most people want their work, not LibreChat's bookkeeping.  So the default and the full export differ only in what they include:
-
-- **The default:** conversations, files, agents, memories and prompts, plus the README.  These are the things a person recognizes as theirs.
-- **The full export** (`?full=true`, "Include everything" in the dialog) adds the rest: presets, tags, shared links, skills, schedules, the raw tool calls, the usage rows, and the how-it-was-made record.
-
-The default crate's README lists what the full export would add, with counts.  Nothing is hidden: it's one click away, and "they see what we see" holds.
+**One export, with the less-used things in a subfolder.**  Every export is complete, with no switch to choose.  The top level holds what a person recognizes as theirs: conversations, files, agents, memories and prompts, and the README.  LibreChat's bookkeeping goes in `details/`: presets, tags, shared links, skills, schedules, the raw tool calls and the usage rows.  Someone who opens the crate finds their work first, and the rest is one folder away.  `ro-crate-metadata.json` stays at the root, as the standard requires, and it describes every file in both levels.
 
 - **Conversations round-trip.**  Each one is written in the JSON that LibreChat's single-conversation export already writes, and its importer already reads (`getImporter`: `conversationId` plus `messages`).  A person can take a conversation to another LibreChat and import it.
 - **File bytes come through `getDownloadStream`**, so local disk, S3, Azure, CloudFront and Firebase all work without special cases.
