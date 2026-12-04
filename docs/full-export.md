@@ -88,7 +88,34 @@ The case Andrew named (2026-12-03): a faculty member brings their material to ne
 - **Imported things start private.**  Sharing belongs to the new course's groups, so the person shares again.
 - **Conversations already round-trip** through LibreChat's importer, one at a time.  The import takes the whole folder.
 
-On our platform, the course request can then offer it: "Start from last term's course?"  That runs the instructor's own export from the old course and their own import into the new one, as the same person, through the same two buttons.
+### Settings come too: the person's, and the course's
+
+Andrew: a faculty member who customized their instance wants those settings brought forward as well.  There are two kinds, and they belong to different things:
+
+- **The person's own settings** go in their crate, under `details/settings.json`, and come back on import:
+  - their preferences and personalization;
+  - tool favorites;
+  - chat projects;
+  - MCP servers they added themselves, without credentials.
+- **The course's settings, changed by its admins in the UI,** belong to the instance, not to one person:
+  - role permissions;
+  - agent categories;
+  - banners;
+  - MCP servers added for the course;
+  - stored config overrides.
+
+  They get their own crate, **"Export this course's setup"**, which only a course admin can run.  Its import, by an admin of the new course, comes in with the same checklist and the same report.  It never carries membership: who is in a course comes from the roster, every term.
+
+**On our platform, the render's settings win.**  What the provisioner writes into a course's `librechat.yaml` (allowed domains, the tool library, links that can't send, the welcome line) isn't stored in Mongo and isn't the course's to export.  A course setup import that tried to widen one would be refused and reported, as a direct edit is today.  The course record in `courses.yaml` (models, budget, tools) is the provisioner's half, and a "same as last term" course request copies it.
+
+**This is also where the registry earns its keep.**  `ChatProject` and `ToolFavorite` are stored under a person in 0.8.8, and I couldn't find where account deletion removes them.  A registry with a drift test would answer that question for every collection, upstream included.
+
+On our platform, the course request can then offer it: "Start from last term's course?"  That runs:
+- the instructor's own export from the old course;
+- the course setup export;
+- the instructor's own import and the course setup import into the new course.
+
+All of it as the same person, through the same buttons.
 
 ## The order: ours first, then upstream
 
