@@ -111,7 +111,7 @@ More: [Who can see it](your-data/who-can-see-it.md).
 **Until someone removes it.**  No retention period has been set, so ordinary conversations do not expire.  Three things do end on their own:
 
 - **A temporary chat** deletes itself after the period the chat software sets.
-- **Backups** come in two layers.  The platform copies its own data every night, on a schedule that runs to about six months.  The servers it runs on are also copied whole every night, and those copies are kept for 14 days.  Something you delete today, or your whole account, is still in both until the last copy holding it ages out.
+- **Backups** are taken every night and kept for 14 days.  There are two kinds: the platform's own copy of its data, and a copy of each whole server it runs on.  Something you delete today, or your whole account, stays in them for up to 14 days.
 - **An export link** stops working after a day.
 
 **Why we keep backups at all:** the servers are copied every night so that a failure costs a course a day of work at most, never a term's.  A course that lost everything at midterm, or in finals week, would have every reason never to trust the platform again.  The price of that protection is the second copy described above.
@@ -131,7 +131,7 @@ More: [How long we keep it](your-data/how-long-we-keep-it.md).
     - your other courses, each of which is a separate chat;
     - the backups, until they age out.
 
-    On the chat software's current version, it also leaves your chat projects and tool favorites behind.  Signing in again starts a new, empty account.  Anything beyond that is handled by a person, by hand.
+    On the chat software's current version, it also leaves your chat projects and tool favorites behind, and the pictures and charts a tool made for you stay on the server's disk, where nothing lists them any more.  Signing in again starts a new, empty account.  Anything beyond that is handled by a person, by hand.
 
 More: [Asking about your data](your-data/asking-about-your-data.md).
 

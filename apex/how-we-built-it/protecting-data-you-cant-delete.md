@@ -120,7 +120,7 @@ The open gaps in data protection are kept up to date against the running system.
     - **Restore is not built.**  `just backup` runs two bundles off the box and keeps 7 daily, 4 weekly and 6 monthly copies.  `just restore` and the drill that proves it have not shipped, and the spec's own rule is that a backup nobody has restored from is a rumor.  So by our definition there are no backups yet.
     - **No retention policy, so no expiry.**  Ordinary conversations stay until an operator removes them.  The only thing that deletes itself is a *temporary chat*, on the chat software's shipped default of 30 days.  That default was read from the source at our pinned version and has not yet been watched expiring.
     - **No per-student deletion path.**  Nothing walks a course database and removes one person's material.
-    - **The backups would outlive a deletion anyway**, for about six months, and a restore is all-or-nothing.  [Backups](../your-data/how-long-we-keep-it.md#backups) has both.
+    - **The backups would outlive a deletion anyway**, for up to 14 days, and a restore is all-or-nothing.  [Backups](../your-data/how-long-we-keep-it.md#backups) has both.
 
 !!! warning "Open gaps: exports, archived courses, isolation and egress"
     - **The export is not everything.**  It contains a student's conversations and agents.  It does not include their usage records, their identity record, the history of keys issued to them, or their chats with the guides in the {{PLATFORM}} chat.  A request for those is handled by a person, by hand.

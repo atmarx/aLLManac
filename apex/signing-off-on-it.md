@@ -89,7 +89,7 @@ The first cohort on {{PLATFORM}} is institutional IT staff, not students.  The s
 
 ## What it will cost you to run, and where it is weak
 
-The biggest gap is backup, and it is half closed.  A nightly backup copies every database, the escrow and the uploaded files to storage off the machine it protects, and keeps them for six months.  **There is no restore.**  The recipe to bring a box back from those copies is not built.  The drill that proves a restore works, a full round trip between two live instances, has not run.  By the platform's own rule, these copies are not backups yet.
+The biggest gap is backup, and it is half closed.  A nightly backup copies every database, the escrow and the uploaded files to storage off the machine it protects, and keeps them for 14 days.  **There is no restore.**  The recipe to bring a box back from those copies is not built.  The drill that proves a restore works, a full round trip between two live instances, has not run.  By the platform's own rule, these copies are not backups yet.
 
 A rebuild from the backups needs three secrets: the escrow's unseal key and both backup passwords.  Those three secrets are printed on paper, so they survive the loss of the box.  The missing piece is the restore recipe that would use them.  An exercised restore is the largest single piece of work between the platform's current state and one you could sign off on for anything that matters.  Until a restore exists, [the platform's own guidance](your-data/how-long-we-keep-it.md#backups) tells students to keep their own copy of anything they would hate to lose.
 

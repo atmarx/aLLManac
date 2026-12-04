@@ -32,7 +32,7 @@ Several {{PLATFORM}} systems store data about you.  The inventory table lists ea
 | Your account, roles, and course membership | The identity system | Yes |
 | API keys issued to you | The key escrow, versioned | Yes |
 | Chat search index | Per-course search service | Rebuilt from your conversations; contains nothing original |
-| Backup copies of all of the above | Off-machine storage, about six months | Yes |
+| Backup copies of all of the above | Off-machine storage, 14 days | Yes |
 
 Conversations and the usage ledger need more explanation than a table row.  They are covered under [Your conversations](#your-conversations) and [The ledger](#the-ledger-which-is-the-one-that-surprises-people).
 
