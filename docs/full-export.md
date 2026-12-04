@@ -24,6 +24,8 @@ LibreChat can't do this today.  Its own docs: "There's no export of all your con
 
 LibreChat already keeps a list of everything stored under a person, because it has to delete it.  `deleteUserController` (`api/server/controllers/UserController.js`, 0.8.8) removes it collection by collection: conversations, messages, presets, shared links, files and their bytes, tool calls, agents, assistants, tags, memories, prompts, skills, MCP servers, actions, schedules, transactions and balances, and the account itself.  That list is maintained upstream, by the people who change the schema.
 
+**Upstream has already done half of this.**  Since #17033 (2026-10-14, in 0.8.9), account deletion runs through one shared erasure cascade, `packages/api/src/user/erasure.ts`.  It declares, as a typed list of dependencies, every delete it needs, and the delete-user CLI uses the same path.  That's the registry this plan wanted, on the delete side.  **So the export is built against upstream `main`, as `export.ts` beside `erasure.ts`, taking the same shape of dependencies, not against our 0.8.8 pin.**  The test is then simple to state: every key the erasure deletes has an export entry, or an entry saying why not.
+
 **The export walks the same list and reads instead of deleting.**  The feature that's easy to maintain upstream is one that can't drift from that list.  So it has three parts:
 
 - **One registry of user-owned data**, which both the delete and the export use.  Each entry names a collection, how to find a person's rows in it, and how it exports: as data, as file bytes, or not at all, with the reason.
@@ -108,7 +110,7 @@ Andrew: a faculty member who customized their instance wants those settings brou
 
 **On our platform, the render's settings win.**  What the provisioner writes into a course's `librechat.yaml` (allowed domains, the tool library, links that can't send, the welcome line) isn't stored in Mongo and isn't the course's to export.  A course setup import that tried to widen one would be refused and reported, as a direct edit is today.  The course record in `courses.yaml` (models, budget, tools) is the provisioner's half, and a "same as last term" course request copies it.
 
-**This is also where the registry earns its keep.**  `ChatProject` and `ToolFavorite` are stored under a person in 0.8.8, and I couldn't find where account deletion removes them.  A registry with a drift test would answer that question for every collection, upstream included.
+**What checking this found (2026-12-03).**  On our pinned 0.8.8, "Delete account" leaves a person's chat projects (with their instructions and files) and their tool favorites behind.  `deleteUserController` never touches either collection.  Upstream already fixed that in #17033 (in 0.8.9 and `main`, through `erasure.ts`), so there's nothing to report upstream.  It's a gap on our boxes until the pin moves.  Account deletion is on by default (`ALLOW_ACCOUNT_DELETION` is unset everywhere we render), so any person can trigger it today.
 
 On our platform, the course request can then offer it: "Start from last term's course?"  That runs:
 - the instructor's own export from the old course;
