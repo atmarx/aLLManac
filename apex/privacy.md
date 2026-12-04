@@ -37,7 +37,7 @@ tethered_to:
     4. **Confirm the settings the notice relies on.**  Staff see no one's conversations only while the chat software's Insights feature stays off (`ENABLE_INSIGHTS` unset).  Nothing goes to an outside service from an agent unless a course has agent actions turned on.
     5. **Check the sign-in section against your own sign-in.**  If people do not sign in through Globus, rewrite it for the provider you use.  If they do, compare it with what a real sign-in sends.
     6. **Write a separate notice for any other deployment.**  A staff or research portal keeps different things for different periods.
-    7. **Say how long your own server backups keep their copies.**  A backup of the whole server holds everything on it, including chats the platform's own backup leaves out, so its schedule is how long deleted material really lasts.
+    7. **Check the 14 days against your own server backups.**  A backup of the whole server holds everything on it, including chats the platform's own backup leaves out, so its schedule is how long deleted material really lasts.  If yours keeps copies longer, change the number.
     8. **Say who runs it, who to ask and the date**, in the deployment's settings (`OPERATOR_NAME`, `OPERATOR_CONTACT`, `POLICY_DATE`).  Setting the date is what removes this box.
 <!-- /until-adopted -->
 
@@ -111,7 +111,7 @@ More: [Who can see it](your-data/who-can-see-it.md).
 **Until someone removes it.**  No retention period has been set, so ordinary conversations do not expire.  Three things do end on their own:
 
 - **A temporary chat** deletes itself after the period the chat software sets.
-- **Backups** come in two layers.  The platform copies its own data every night, on a schedule that runs to about six months.  The servers it runs on can also be copied whole by the institution's own backup system, on that system's schedule.  Something you delete today is still in both until the last copy holding it ages out.
+- **Backups** come in two layers.  The platform copies its own data every night, on a schedule that runs to about six months.  The servers it runs on are also copied whole every night, and those copies are kept for 14 days.  Something you delete today, or your whole account, is still in both until the last copy holding it ages out.
 - **An export link** stops working after a day.
 
 **Why we keep backups at all:** the servers are copied every night so that a failure costs a course a day of work at most, never a term's.  A course that lost everything at midterm, or in finals week, would have every reason never to trust the platform again.  The price of that protection is the second copy described above.

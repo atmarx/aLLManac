@@ -39,7 +39,7 @@ A retention policy does not exist here yet, so neither does the timer that would
 
 The backup is built to run every night.  It copies everything that contains your work (conversations, agents, the documents and images you uploaded, the usage ledger, the key escrow) to storage that is not the machine it protects.  Copies are kept on a schedule: one for each of the last 7 days, the last 4 weeks, and the last 6 months.
 
-There can be a second layer underneath it.  The servers the platform runs on are usually virtual machines, and the institution's infrastructure team may back those up whole, every night, to a backup system of its own.  That copy holds everything on the server, and it is kept on that system's schedule, not the platform's.  The reason for both is the same: a failure should cost a course a day of work at most, never a term's.
+There can be a second layer underneath it.  The servers the platform runs on are usually virtual machines, and they are backed up whole, every night, to a separate backup system.  Those copies are kept for 14 days and no longer, on purpose: the platform keeps changing, and the point is recovering from a failure or a mistake, not keeping an archive.  A server copy holds everything on the server, so something you delete, or your whole account, can stay in it for up to 14 days.  The reason for both layers is the same: a failure should cost a course a day of work at most, never a term's.
 
 !!! warning "Half built"
     The backup's copying half exists.  The **restore** half does not: there is no tested way yet to bring those copies back.  By our own rule, copies nobody has restored from are not backups yet.  What exists today is a second place your work is stored.
