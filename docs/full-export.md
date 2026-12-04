@@ -1,6 +1,6 @@
 ---
 title: Export everything, as an RO-Crate
-description: The plan for a person's full export — everything stored under them, as an RO-Crate 1.2 a repository can import — built as a LibreChat feature, proven on our boxes, then offered upstream.
+description: The plan for a person's full export and import — everything stored under them, as an RO-Crate 1.2 a repository can import, and back in again for next term — built as a LibreChat feature, proven on our boxes, then offered upstream.
 audience: operator
 also_reaches: [builder]
 status: draft
@@ -71,6 +71,24 @@ LibreChat's feature covers one instance.  A person on our platform has data in s
 - outside LibreChat: their gateway ledger rows and their identity record.
 
 **Our part is the stitching, not the reading.**  The front door's export tool asks each instance for the person's crate, adds the ledger rows and the identity record, and wraps them as one crate with each instance's crate inside (RO-Crate 1.2's nested crates).  `export_my_data` then stops reading Mongo itself, and LibreChat's schema changes stop being our problem.
+
+## Import: the same crate, going in
+
+The case Andrew named (2026-12-03): a faculty member brings their material to next term's course.  A course is one term and a new instance (registrar-spec, "A course is one term"), so nothing carries over today except through a nomination, which is an admin's path.  **Import is the export run backwards:** the same registry gains an import column, and "Import from an export" sits beside "Export all my data" in Data controls.
+
+- **It carries only what the person owned.**  The crate holds their own work and never anyone else's, so an instructor's crate can't bring last term's student chats into the new course.  That holds by how the export is built, not by a rule someone has to remember.
+- **The person picks what comes in.**  The crate opens as a checklist, grouped like its folders: agents, files, prompts, memories, conversations.  A faculty member bringing a course forward usually wants the agents, their knowledge files and the prompts, and not last term's chats.
+- **Everything gets a new id, and references are remapped.**  An agent's knowledge files are re-uploaded and re-embedded under the new ids.  A conversation keeps pointing at its own files.
+- **What doesn't fit the new instance is reported, not guessed:**
+  - a model the course doesn't offer any more;
+  - a tool or MCP server the course doesn't have;
+  - an action's credentials, which never left in the first place.
+
+  The import says, per item, what it changed or left out.
+- **Imported things start private.**  Sharing belongs to the new course's groups, so the person shares again.
+- **Conversations already round-trip** through LibreChat's importer, one at a time.  The import takes the whole folder.
+
+On our platform, the course request can then offer it: "Start from last term's course?"  That runs the instructor's own export from the old course and their own import into the new one, as the same person, through the same two buttons.
 
 ## The order: ours first, then upstream
 
