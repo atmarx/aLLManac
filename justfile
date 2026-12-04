@@ -1655,7 +1655,7 @@ backup-init: (_backup "init")
 # class's work — but tags it `partial`, skips the prune, pings the desk and
 # exits 1, so a quiet week can never age the last complete copy out.
 #
-# Back up this box: data bundle + secrets bundle, then prune to 7d/4w/6m
+# Back up this box: data bundle + secrets bundle, then prune to BACKUP_KEEP_DAYS (14)
 backup: (_backup "backup")
 
 # What's in the repositories — every snapshot, newest last
@@ -1671,6 +1671,8 @@ _backup mode:
     set -a; . site/backup.env; set +a
     : "${BACKUP_DATA_REPO:?site/backup.env sets no BACKUP_DATA_REPO}"
     : "${BACKUP_SECRETS_REPO:?site/backup.env sets no BACKUP_SECRETS_REPO}"
+    keep="${BACKUP_KEEP_DAYS:-14}"
+    case "$keep" in ''|*[!0-9]*|0) echo "BACKUP_KEEP_DAYS must be a whole number of days, 1 or more (it's '$keep')" >&2; exit 1;; esac
     [ "$BACKUP_DATA_REPO" != "$BACKUP_SECRETS_REPO" ] || { echo "the two repositories must differ — that is the point of two"; exit 1; }
     host=$(hostname -s)
 
@@ -1877,14 +1879,17 @@ _backup mode:
         exit 1
     fi
 
-    # Retention is a privacy number as well as a storage one: a deleted chat
-    # lives here until the last snapshot holding it ages out (about six
-    # months).  apex/your-data/how-long-we-keep-it.md says so.
-    step="pruning to 7 daily, 4 weekly, 6 monthly"
+    # Retention is a privacy number as well as a storage one: a deleted chat,
+    # or a deleted account, lives here until the last snapshot holding it ages
+    # out, BACKUP_KEEP_DAYS after it was taken (14 unless the box says).  The
+    # reader pages say so (apex/your-data/how-long-we-keep-it.md).
+    # --keep-within counts back from the newest snapshot, not from now, so a
+    # box whose backups stop keeps its last two weeks rather than losing them.
+    step="pruning to the last $keep days"
     for r in "$BACKUP_DATA_REPO:$DATA_PW" "$BACKUP_SECRETS_REPO:$SECRETS_PW"; do
-        rs "${r%%:*}" "${r#*:}" -- forget --host "$host" --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune --quiet
+        rs "${r%%:*}" "${r#*:}" -- forget --host "$host" --keep-within "${keep}d" --prune --quiet
     done
-    echo "backup — both bundles written$([ "$chats" = keep ] || echo ', no chats in either'), pruned to 7d/4w/6m"
+    echo "backup — both bundles written$([ "$chats" = keep ] || echo ', no chats in either'), pruned to the last $keep days"
 
 # ---- The operator's access, on the record (AUDIT_LOG=on) -------------------
 # Every way into this box's databases runs through the docker command: Mongo,

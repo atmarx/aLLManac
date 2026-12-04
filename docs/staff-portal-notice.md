@@ -214,7 +214,7 @@ The date at the top changes when the notice does, and the current notice is alwa
 | No training, no advertising, nothing sold, no keystrokes | The platform has no such feature | @geordi | True of the platform as it ships |
 | `{{BACKUP_NOTICE}}`, first block: no backup runs yet | None is installed | @geordi | True of the first box today |
 | `{{BACKUP_NOTICE}}`, second block: what a backup holds and does not | Restores | @geordi; @marco for what a sent submission's row holds | Shown by test backups and restores on 11-12, the last with a sent submission and an unsent draft side by side |
-| "Copies of the record of use in backups are removed within {{BACKUP_RECORD_MONTHS}} months after the live record is." | The backup's schedule: seven daily, four weekly, six monthly | @geordi | Counsel's sentence.  Six on that schedule |
+| "Copies of the record of use in backups are removed within {{BACKUP_RECORD_MONTHS}} months after the live record is." | The backup's schedule: 14 days by default (`BACKUP_KEEP_DAYS`, 2026-12-04; seven daily, four weekly and six monthly before that) | @geordi | Counsel's sentence, in months.  One holds at 14 days, but a days form ("within 14 days") is closer to the truth and is counsel's to word: @nora |
 | The account and the record of use stay after a person can no longer sign in | Nothing removes either | @geordi | True today.  Counsel asked for the sentence |
 
 ## What this page leaves out, on purpose
