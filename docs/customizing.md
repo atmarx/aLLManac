@@ -18,6 +18,8 @@ tethered_to:
 
 The project is called the aLLManac, and nothing a reader sees has to say so.  An institution running it under its own name sets that name once in `.env`, and the help site, the guides' knowledge, the guides' prompts and the model students type into a harness all follow.
 
+**A box is one pillar: classroom, staff portal or research.**  What differs between them, how a person is added on each, and what each box must set is in [pillars.md](pillars.md).
+
 **Decide the names before the first `just up`.**  Most of them can change any time with a rebuild, but four are written into data the moment they're used — conversations, agents, keys, course records — and renaming those on a box with history strands what's already there.  The tables say which is which.  A test box you'll tear down doesn't matter; a production box does.
 
 ## What students and faculty see

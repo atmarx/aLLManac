@@ -91,7 +91,7 @@ SAY = {
     # chat that isn't a course (the door), the platform's people.  Every
     # pillar mounts this service, so no line may assume a classroom.
     "chooser-course": "The course's instructor chooses them.",
-    "chooser-door": "The people who run {platform} choose them.",
+    "chooser-elsewhere": "The people who run {platform} choose them.",
     "bad-id": "I can't tell what kind of identifier that is.  Give a DOI (10.…), a PubMed "
               "ID (PMID 123), a PMC ID (PMC123), an ERIC ID (EJ123 or ED123), an OpenAlex "
               "ID (W123), an arXiv ID (2207.03638), or wikipedia: and a page title.",
@@ -343,7 +343,7 @@ def _interleave(lists):
 
 def chooser(course):
     """Who chooses this chat's sources, worded for the room asking."""
-    return SAY["chooser-course"] if course else SAY["chooser-door"].format(platform=PLATFORM)
+    return SAY["chooser-course"] if course else SAY["chooser-elsewhere"].format(platform=PLATFORM)
 
 
 async def search(email, course_shelves, query, shelves, limit, course=""):
