@@ -85,10 +85,13 @@ SAY = {
              "again at midnight UTC.  The other sources here still answer.",
     "busy": "{source} is answering too many requests right now.  Try again in a minute.",
     "down": "{source} didn't answer just now, so it wasn't checked.",
-    "not-a-shelf": "This chat doesn't search {names}.  Its sources are: {shelves}.  "
-                   "In a course, the instructor chooses them.",
-    "no-shelves": "This chat has no sources to search yet.  In a course, the instructor "
-                  "chooses them.",
+    "not-a-shelf": "This chat doesn't search {names}.  Its sources are: {shelves}.  {chooser}",
+    "no-shelves": "This chat has no sources to search yet.  {chooser}",
+    # Who picks a chat's sources, by room: a course's instructor, or for a
+    # chat that isn't a course (the door), the platform's people.  Every
+    # pillar mounts this service, so no line may assume a classroom.
+    "chooser-course": "The course's instructor chooses them.",
+    "chooser-door": "The people who run {platform} choose them.",
     "bad-id": "I can't tell what kind of identifier that is.  Give a DOI (10.…), a PubMed "
               "ID (PMID 123), a PMC ID (PMC123), an ERIC ID (EJ123 or ED123), an OpenAlex "
               "ID (W123), an arXiv ID (2207.03638), or wikipedia: and a page title.",
@@ -105,7 +108,7 @@ SAY = {
 DESCRIPTIONS = {
     "search_sources": (
         "Searches the scholarly sources chosen for this chat and returns records, never web "
-        "pages.  In a course, the instructor chose them.  A record has the title, authors, year, where it was published, "
+        "pages.  A record has the title, authors, year, where it was published, "
         "its identifiers, a link, and the abstract as quoted text.  Use it when someone "
         "needs sources on a topic.\n\n"
         "Reading a record.  \"peer reviewed\", \"not peer reviewed\", \"RETRACTED\" and "
@@ -338,15 +341,21 @@ def _interleave(lists):
     return out
 
 
-async def search(email, course_shelves, query, shelves, limit):
+def chooser(course):
+    """Who chooses this chat's sources, worded for the room asking."""
+    return SAY["chooser-course"] if course else SAY["chooser-door"].format(platform=PLATFORM)
+
+
+async def search(email, course_shelves, query, shelves, limit, course=""):
     if not course_shelves:
-        raise ToolError(SAY["no-shelves"])
+        raise ToolError(SAY["no-shelves"].format(chooser=chooser(course)))
     if shelves:
         asked = [s.strip().lower() for s in shelves]
         missing = [s for s in asked if s not in course_shelves]
         if missing:
             raise ToolError(SAY["not-a-shelf"].format(
-                names=", ".join(missing), shelves=", ".join(course_shelves)))
+                names=", ".join(missing), shelves=", ".join(course_shelves),
+                chooser=chooser(course)))
         use = asked
     else:
         use = [s for s in course_shelves if not CONNECTORS[s].search_costs]
@@ -419,8 +428,9 @@ def build():
             f"Records from each source searched, 1 to {LIMIT_MAX}: four sources at 5 return 20.  "
             "Leave it at 5 unless the person asks for a longer list."))] = 5,
     ) -> ToolResult:
-        email, _course, course_shelves = caller()
-        return result(*await search(email, course_shelves, query, shelves, limit), RESULT_CHARS)
+        email, course, course_shelves = caller()
+        return result(*await search(email, course_shelves, query, shelves, limit, course),
+                      RESULT_CHARS)
 
     @mcp.tool(description=DESCRIPTIONS["look_up"], annotations=ro)
     async def look_up_work(
@@ -433,9 +443,9 @@ def build():
 
     @mcp.tool(name="list_shelves", description=DESCRIPTIONS["list_shelves"], annotations=ro)
     async def list_shelves(intent: Annotated[str, Field(description=INTENT)] = "") -> str:
-        _email, _course, course_shelves = caller()
+        _email, course, course_shelves = caller()
         if not course_shelves:
-            return SAY["no-shelves"]
+            return SAY["no-shelves"].format(chooser=chooser(course))
         return "This chat searches: " + ", ".join(
             CONNECTORS[s].label + (" (by name only; each search spends a shared allowance)"
                                    if CONNECTORS[s].search_costs else "")

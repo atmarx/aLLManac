@@ -729,3 +729,18 @@ def test_the_proxy_tunnels_an_allowed_host(proxy, monkeypatch):
             return head, back
     head, back = asyncio.run(go())
     assert head.split()[1] == "200" and back == b"hello"
+
+
+def test_who_chooses_is_worded_for_the_room():
+    """Every pillar mounts this service, so the door never hears about a course
+    or an instructor, and the tool descriptions assume no classroom."""
+    import re
+    assert "instructor" in server.chooser("chem101")
+    door = server.chooser("")
+    assert server.PLATFORM in door
+    assert not re.search(r"\b(course|class|instructor|student)", door, re.I)
+    for text in server.DESCRIPTIONS.values():
+        assert not re.search(r"\b(courses?|class|instructors?|students?)\b", text, re.I), text
+    with pytest.raises(Exception) as e:
+        asyncio.run(server.search("a@example.edu", [], "q", None, 5, ""))
+    assert "instructor" not in str(e.value) and server.PLATFORM in str(e.value)
