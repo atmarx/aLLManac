@@ -55,7 +55,7 @@ If a domain is later removed from your course, tool servers at that domain stop 
 
 ## The platform's own tools
 
-Two tool servers come with every course: one reads usage numbers, and one handles course business such as keys, enrollment, and exports.  Students and instructors use the platform's tool servers through the guides in the {{PLATFORM}} chat.  In a course chat, those tools would spend the course's budget on bookkeeping.  The platform's tool servers are still declared in your course, so you can attach them to an agent if you want them there.
+Two tool servers come with every course: one reads usage numbers, and one handles course business such as keys, enrollment, and exports.  A course with a [scholarly source search](searching-sources.md) has a third, which its students use in the course chat itself.  Students and instructors use the first two through the guides in the {{PLATFORM}} chat.  In a course chat, those tools would spend the course's budget on bookkeeping.  They are still declared in your course, so you can attach them to an agent if you want them there.
 
 ---
 
