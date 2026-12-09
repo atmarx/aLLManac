@@ -85,8 +85,11 @@ services:
       # litellm/config.yaml).  The words are the pedagogy lane's; they live
       # here because os.environ/ can't splice a name into a sentence.  The
       # filter that sends people here has a self-harm category, so the
-      # resources line is never optional — only who it names is.
-      ALMANAC_DECLINE: "I can't help with that one.  If something heavy is going on for you, you don't have to carry it alone.  Call or text ${CRISIS_LINE:-988}, any hour, or reach ${COUNSELING_CONTACT:-your campus counseling center}.  And if you were curious how the guardrails here work, the Security Guide is the right place to ask."
+      # resources line is never optional — only who it names is.  Who it
+      # names by default and its last sentence are the pillar's
+      # (pillars/<pillar>.words); the fallbacks here are the classroom's, for
+      # a compose run without `just`.
+      ALMANAC_DECLINE: "I can't help with that one.  If something heavy is going on for you, you don't have to carry it alone.  Call or text ${CRISIS_LINE:-988}, any hour, or reach ${COUNSELING_CONTACT:-${DECLINE_CONTACT_DEFAULT:-your campus counseling center}}.  ${DECLINE_CLOSING:-And if you were curious how the guardrails here work, the Security Guide is the right place to ask.}"
     volumes:
       # Directory mount for the same reason as librechat's above.
       - ./litellm:/app/conf:ro
@@ -590,6 +593,9 @@ services:
       POLICY_TLS: "${POLICY_TLS:-internal}"
       # What the upgrade page calls the platform (caddy/upgrade/index.html).
       PLATFORM_NAME: "${PLATFORM_NAME:-aLLManac}"
+      # Which catch-all page and which upgrade lines this box shows
+      # (caddy/nocourse/<pillar>.html, caddy/upgrade/lines/<pillar>.txt).
+      PILLAR: "${PILLAR:-classroom}"
       # `just secrets` fills it; the Caddyfile refuses an EMPTY one outright
       # rather than let "" become a bearer check anyone passes.
       SBOM_TOKEN: "${SBOM_TOKEN:-}"

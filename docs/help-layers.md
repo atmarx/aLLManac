@@ -101,7 +101,7 @@ When the page underneath changes, the build names both files: this override repl
 
 `just docs-build` and `just docs-corpus` both ask `docs/help_layers.py` what this box serves.  If they didn't, a box's guides would quote the generic terms while its site showed the institution's.  There is no staging tree: the site's hooks hand mkdocs the winning pages, and the corpus drops every tracked page a later layer replaced or hid (the working page a replaced notice was cut from included) and files an institution's page under the path it is served at.
 
-The pillar is `DOCS_PILLAR` in a box's `.env` (`classroom`, `portal`, `research`), defaulting to `classroom` so a box that never sets it builds what it builds today.  Each `apex/` page gets `pillars:` in its front matter, defaulting to `[classroom]`.  That is a new field in [pedagogy-authoring.md](pedagogy-authoring.md)'s front matter and needs adding there when this is built.
+The pillar is `PILLAR` in a box's `.env` (`classroom`, `portal`, `research`; `DOCS_PILLAR` is its older name and still works), defaulting to `classroom` so a box that never sets it builds what it builds today.  Each `apex/` page gets `pillars:` in its front matter, defaulting to `[classroom]`.  That is a new field in [pedagogy-authoring.md](pedagogy-authoring.md)'s front matter and needs adding there when this is built.
 
 The audience values stay as they are.  On the classroom, `student` and `faculty` are the right words.  On the portal the people who use it are staff and faculty, and the people who run the room are an office; in research they are lab members and a PI.  Each pillar's manifest maps its own names onto the four roles, so its guides are named for its readers without the enum changing under every page in `apex/`.
 

@@ -1,8 +1,9 @@
 """Which help pages a pillar builds (docs/help-layers.md, step 1).
 
 A box serves one pillar: the classroom, the staff portal, or research.  It
-names it in DOCS_PILLAR, and a box that never sets it is a classroom, so it
-builds exactly what it built before the setting existed.  Every page in
+names it in PILLAR (pillars/README.md; DOCS_PILLAR is the older name and
+still works), and a box that never sets it is a classroom, so it builds
+exactly what it built before the setting existed.  Every page in
 apex/ says which pillars it is true on in its front matter (`pillars:`).  A
 page stating a fact about what a box does belongs to the pillar where that
 fact holds; a page teaching an idea can name all three.
@@ -19,10 +20,15 @@ DEFAULT = "classroom"
 
 
 def current() -> str:
-    """This box's pillar, from DOCS_PILLAR.  Unset or empty is the classroom."""
-    name = (os.environ.get("DOCS_PILLAR") or DEFAULT).strip()
+    """This box's pillar, from PILLAR or its older name DOCS_PILLAR.  Unset or
+    empty is the classroom; the two set to different pillars is an error."""
+    new = (os.environ.get("PILLAR") or "").strip()
+    old = (os.environ.get("DOCS_PILLAR") or "").strip()
+    if new and old and new != old:
+        raise SystemExit(f"PILLAR is {new!r} but DOCS_PILLAR is {old!r}; keep PILLAR and drop DOCS_PILLAR")
+    name = new or old or DEFAULT
     if name not in PILLARS:
-        raise SystemExit(f"DOCS_PILLAR is {name!r}; it must be one of {', '.join(PILLARS)}")
+        raise SystemExit(f"PILLAR is {name!r}; it must be one of {', '.join(PILLARS)}")
     return name
 
 

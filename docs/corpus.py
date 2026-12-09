@@ -262,7 +262,11 @@ def service_hits(check) -> list[str]:
 # are blanked; what's left is the visible text and the script's strings,
 # which become visible text.  Its name is {{env "PLATFORM_NAME"}}, filled by
 # Caddy's templates, so a hard-coded one fails here like anywhere else.
-SHOWN = ["caddy/upgrade/index.html", "caddy/upgrade/lines.txt"]
+# Every pillar's lines and catch-all page, not just this box's: they ship
+# to every box (pillars/README.md).
+SHOWN = ["caddy/upgrade/index.html",
+         *(f"caddy/upgrade/lines/{p}.txt" for p in pillars.PILLARS),
+         *(f"caddy/nocourse/{p}.html" for p in pillars.PILLARS)]
 
 
 def shown(rel: str) -> str:

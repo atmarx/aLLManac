@@ -8,7 +8,8 @@ tags: [deployment, docker-compose, chokepoint, operator-duty]
 tethered_to:
   - caddy/Caddyfile
   - caddy/upgrade/index.html
-  - caddy/upgrade/lines.txt
+  - caddy/upgrade/lines/
+  - pillars/README.md
   - registrar/render.py
   - justfile
   - compose.yml
@@ -81,8 +82,8 @@ Running each step as its own `just` has two side effects, both harmless.  Every 
 - **Works without JavaScript.**  The plain version says the platform is being upgraded and will be back in a few minutes, links to the help site, and refreshes itself every 30 seconds (a meta refresh inside `<noscript>`).
 - **With JavaScript** it polls `/_status.json` every three seconds and shows the step list, a progress bar and the time remaining.  On the same tick it asks its own URL, with `HEAD`, whether a plain navigation would still get the page: the moment the answer comes back without `X-Almanac-Page`, it reloads into the app.  That is the exact form of "reload when the state is `done` or the flag is gone" — reading `done` alone would loop forever on a service that is still down after a deploy finished.  An answer that never comes (the edge itself restarting) means wait.
 - **Reassures about the one thing people fear.**  "Your conversations and files are safe."
-- **The rotating line.**  Under the progress bar, a line that changes every four seconds: "Reticulating splines" earns its place beside our own.  They live in [`caddy/upgrade/lines.txt`](../caddy/upgrade/lines.txt), one per line, and Caddy inlines the file into the page, so they can be edited without touching the HTML.
-- **The page and the lines are student-facing text**, so `just docs-corpus` holds them to the same banned-word list and no-brand-name rule as `apex/`: the visible text and the script's strings of the page, and every non-comment line of `lines.txt`.  The step labels in `deploy_status.py` are checked the same way, as one of the corpus's `SPOKEN` files.
+- **The rotating line.**  Under the progress bar, a line that changes every four seconds: "Reticulating splines" earns its place beside our own.  They live in `caddy/upgrade/lines/<pillar>.txt`, one file per pillar ([pillars/README.md](../pillars/README.md)) and one line per line, and Caddy inlines the box's file into the page, so they can be edited without touching the HTML.
+- **The page and the lines are student-facing text**, so `just docs-corpus` holds them to the same banned-word list and no-brand-name rule as `apex/`: the visible text and the script's strings of the page, and every non-comment line of every pillar's lines file.  The step labels in `deploy_status.py` are checked the same way, as one of the corpus's `SPOKEN` files.
 
 ## What it can't cover
 

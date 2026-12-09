@@ -1,0 +1,12 @@
+# The classroom's words for the sentences a person reads that the stack, not a
+# page, says (pillars/README.md).  `just` hands this file to compose as an env
+# file ahead of the channel file and .env, so a box's .env can still override
+# any key.  Every pillar's file sets the same keys, none empty;
+# scripts/tests/test_pillars.py holds that.  Words: the pedagogy lane.
+
+# The gateway's decline (compose.yml, ALMANAC_DECLINE) names this when the box
+# sets no COUNSELING_CONTACT.  It reads "call or text <CRISIS_LINE>, any hour,
+# or reach <this>."
+DECLINE_CONTACT_DEFAULT="your campus counseling center"
+# The decline's last sentence.
+DECLINE_CLOSING="And if you were curious how the guardrails here work, the Security Guide is the right place to ask."

@@ -21,8 +21,26 @@ site_compose := "site/compose.yml"
 # LibreChat.  A missing channel file fails at parse time, loudly.
 channel := env_var_or_default("ALMANAC_CHANNEL", "stable")
 channel_env := "channels/" + channel + ".env"
-env_files := if path_exists(channel_env) == "true" {
-    "--env-file " + channel_env + " --env-file .env"
+# The pillar is what this box is for: classroom, portal or research
+# (pillars/README.md).  PILLAR in .env; a box that set only DOCS_PILLAR, its
+# older name, still gets that one, and a box that sets both must agree.
+# Unset is the classroom.  Its words file goes to compose ahead of the
+# channel's and .env, so .env can override any one sentence.  Exported, so the
+# help site, the corpora and compose all read the same value.
+_pillar_new := env_var_or_default("PILLAR", "")
+_pillar_old := env_var_or_default("DOCS_PILLAR", "")
+pillar := if _pillar_new == "" {
+    if _pillar_old == "" { "classroom" } else { _pillar_old }
+} else if _pillar_old == "" { _pillar_new } else if _pillar_old == _pillar_new { _pillar_new } else {
+    error("PILLAR=" + _pillar_new + " but DOCS_PILLAR=" + _pillar_old + "; keep PILLAR and drop DOCS_PILLAR")
+}
+pillar_words := "pillars/" + pillar + ".words"
+export PILLAR := pillar
+export DOCS_PILLAR := pillar
+env_files := if path_exists(pillar_words) != "true" {
+    error("PILLAR=" + pillar + " but " + pillar_words + " does not exist (classroom, portal or research)")
+} else if path_exists(channel_env) == "true" {
+    "--env-file " + pillar_words + " --env-file " + channel_env + " --env-file .env"
 } else {
     error("ALMANAC_CHANNEL=" + channel + " but " + channel_env + " does not exist")
 }
@@ -236,9 +254,9 @@ _status-dir:
     @mkdir -p status
 
 # Build the human-readable site from apex/, which remains the RAG corpus too.
-# DOCS_PILLAR (classroom, portal, research; unset is classroom) keeps only the
-# pages written for this box's pillar, here and in docs-corpus alike
-# (docs/help-layers.md).
+# PILLAR (classroom, portal, research; unset is classroom; exported above as
+# DOCS_PILLAR too) keeps only the pages written for this box's pillar, here and
+# in docs-corpus alike (docs/help-layers.md).
 # The output is a read-only bind in the edge container; there is no docs daemon.
 docs-build:
     @mkdir -p site-dist
@@ -1501,6 +1519,25 @@ realm-lock:
               | kc update "realms/$r/identity-provider/instances/$idp" -f - >/dev/null
             echo "  fixed  $r — $idp posted its secret in the body; Globus takes basic auth only"
         done
+        # The sign-in page's heading and title are the realm's display name,
+        # and a realm with none shows its own name: "classroom", on every
+        # pillar (pillars/README.md).  The realm can't be renamed (the import
+        # would mint a second one on a live box), so it gets PLATFORM_NAME.
+        # Only when it has no display name or its bare name: a heading a box
+        # set itself, or a branding overlay did, stays.
+        dn=$(kc get "realms/$r" --fields displayName,displayNameHtml </dev/null | python3 -c '
+    import json, sys
+    d = json.load(sys.stdin)
+    print("|".join([d.get("displayName") or "", d.get("displayNameHtml") or ""]))')
+        name="${PLATFORM_NAME:-aLLManac}" shown="${dn%%|*}" shown_html="${dn#*|}"
+        if [ -z "$shown" ] || [ "$shown" = "$r" ]; then
+            kc update "realms/$r" -s "displayName=$name" </dev/null >/dev/null
+            if [ -z "$shown_html" ] || [ "$shown_html" = "$r" ]; then
+                html=$(printf '%s' "$name" | python3 -c 'import html, sys; print(html.escape(sys.stdin.read()))')
+                kc update "realms/$r" -s "displayNameHtml=$html" </dev/null >/dev/null
+            fi
+            echo "  fixed  $r — the sign-in page was headed \"$r\"; now \"$name\""
+        fi
         # The first sign-in through an IdP creates the account or links it by
         # email.  Since Keycloak 26.8.2 (CVE-2026-97175) that link is refused
         # unless the IdP has Trust Email on or vouches for the address itself,

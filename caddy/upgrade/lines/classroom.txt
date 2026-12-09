@@ -3,6 +3,8 @@
 # order, so neighbours are seen together.  Lines starting with #
 # are skipped.  Student-facing: `just docs-corpus` holds these to the same
 # banned-word and no-brand-name lists as the help pages.  Keep them short.
+# One file per pillar; the page inlines the one this box's PILLAR names
+# (pillars/README.md).
 Reticulating splines
 Re-rostering the roster
 Asking the Coder Guide where it left the keys

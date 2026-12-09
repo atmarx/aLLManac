@@ -151,7 +151,8 @@
     }
     root * /etc/caddy/upgrade
     rewrite * /index.html
-    # Fills {{env "PLATFORM_NAME"}} and {{env "CHAT_HOST"}}, and inlines lines.txt.
+    # Fills {{env "PLATFORM_NAME"}} and {{env "CHAT_HOST"}}, and inlines the
+    # pillar's lines (lines/<PILLAR>.txt).
     templates
     file_server {
         status 503
@@ -372,7 +373,8 @@ import /etc/caddy-site/hosts/*.caddy
     tls {$EDGE_TLS:internal}
 
     root * /etc/caddy/nocourse
-    rewrite * /index.html
+    # One page per pillar; PILLAR is in the edge's environment (compose.yml).
+    rewrite * /{$PILLAR:classroom}.html
     # Fills {{env "CHAT_HOST"}} — an absolute help link, because a relative
     # one resolves back to this same catch-all and loops.
     templates

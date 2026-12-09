@@ -10,7 +10,7 @@
   exactly when an outside dependency is least welcome.
 
   Filled by Caddy's `templates`: PLATFORM_NAME and CHAT_HOST from the edge's
-  environment (compose.yml), and lines.txt inlined below.  The help link is
+  environment (compose.yml), and lines/<PILLAR>.txt inlined below.  The help link is
   absolute because this page also shows on course hosts, which have no
   /help/ of their own.  Nothing in this file may contain a pair of opening
   braces except the template calls themselves.
@@ -117,7 +117,7 @@
 </main>
 
 <script type="text/plain" id="lines">
-{{include "lines.txt"}}
+{{include (printf "lines/%s.txt" (env "PILLAR" | default "classroom"))}}
 </script>
 <script>
 (function () {
