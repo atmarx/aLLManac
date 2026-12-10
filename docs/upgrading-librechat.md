@@ -50,7 +50,10 @@ The datastores don't move.  0.8.8 runs on the same Mongo 7 and Meilisearch as 0.
 
 ## 0.8.8 to 0.8.9
 
-Not on `stable` yet; `latest` runs it.  What is known so far, for when it moves:
+On `latest` since 2026-11-27, with every wall read against it.  Not on `stable` yet.  The order is the homelab stable pair first, then work.
 
-- `fileConfig.retainedFileCleanup: true` in the `site/` flagship config, or 0.8.9 refuses to delete any embedded file.  With it on, the box can't go back to 0.8.8.  Wall: *A file 0.8.9 won't delete*.
-- Read `channels/latest.env`'s comment on the LibreChat line for what is still being watched.
+- **It is one way.**  A box that has run 0.8.9 can't go back to 0.8.8, so take a VM backup as well as the Mongo dump.
+- **`fileConfig.retainedFileCleanup: true`** in the `site/` flagship config.  Without it 0.8.9 refuses to delete any embedded file: `agents-refresh` can't retire a guide's old knowledge ("Retained file cleanup requires upgraded readers"), and a person can't delete their own upload.  The courses get it at `just render`.  0.8.8 ignores the key, so it can go in early.  Wall: *A file 0.8.9 won't delete*.
+- **`chain` is retired** as an agent capability.  Granting it grants nothing; the provisioner's validate warns rather than calling it a typo.
+- **Delete account now takes a person's stored files**, uploads and tool pictures both (upstream #17033).  On 0.8.8 the files stay on disk with their records gone.  The privacy page's sentence saying so comes out once every box of that pillar is on 0.8.9.
+- **The testbench** is its own LibreChat: its compose default and its render need the same move, `retainedFileCleanup` included, before a box with one takes 0.8.9.
