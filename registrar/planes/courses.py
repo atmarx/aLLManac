@@ -25,6 +25,7 @@ from .config import (
     KNOWN_CAPABILITIES,
     KNOWN_SOURCES,
     RETIRED_CAPABILITIES,
+    WITHHELD_CAPABILITIES,
     MAX_FUSE,
     SLUG_RE,
     ALMANAC_DOMAIN,
@@ -555,6 +556,9 @@ def validate_courses() -> tuple[list[str], list[str]]:
             if x in RETIRED_CAPABILITIES:
                 warnings.append(f"{where}.capabilities: {x!r} is retired: "
                                 f"{RETIRED_CAPABILITIES[x]}")
+            if x in WITHHELD_CAPABILITIES:
+                warnings.append(f"{where}.capabilities: {x!r} is listed but the "
+                                f"render leaves it out: {WITHHELD_CAPABILITIES[x]}")
         domains = [str(x).strip() for x in (c.get("allowed_domains") or []) if str(x).strip()]
         if "actions" in caps and not domains:
             warnings.append(

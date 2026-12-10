@@ -237,6 +237,8 @@ endpoints:
   # `tools` and not `actions`.  If you ever do turn it on, add a TOP-LEVEL
   # `actions.allowedDomains:` in the same edit and re-run `just egress-check`.
   agents:
-    capabilities: ["file_search", "tools", "artifacts"]
+    # No `artifacts`: it draws in a frame from codesandbox.io (design-walls.md,
+    # "Artifacts draw from codesandbox.io").  Back with our own bundler.
+    capabilities: ["file_search", "tools"]
     # Server-side half of interface.agents.create=false (the vestibule posture).
     disableBuilder: true

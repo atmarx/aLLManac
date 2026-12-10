@@ -173,7 +173,19 @@ BASE_MODELS = [
 # guardrails and metering (docs/registrar-spec.md, "The floor").  This is
 # the single source of truth: the render plane imports it from here rather
 # than keeping the hand-built copy it used to carry.
-DEFAULT_CAPABILITIES = ["file_search", "tools", "artifacts"]
+DEFAULT_CAPABILITIES = ["file_search", "tools"]
+
+# Names the pin accepts that the render withholds from every course, whatever
+# the course record says.  `artifacts` draws in a frame from LibreChat's
+# Sandpack bundler, which defaults to codesandbox.io: an artifact can load
+# anything from anywhere past the edge's image wall, and every one opened
+# tells codesandbox.io.  Ruled 2026-12-10: our own bundler or no artifacts.
+# It comes back when one is hosted and the render points the chats at it
+# (design-walls.md, "Artifacts draw from codesandbox.io").
+WITHHELD_CAPABILITIES = {
+    "artifacts": "an artifact draws in a frame from codesandbox.io, and we "
+                 "use no outside host for it; it comes back with our own bundler",
+}
 
 # What LibreChat accepts in `endpoints.agents.capabilities` on our pin.  This
 # is NOT a whitelist we enforce — the legal set is LibreChat's and moves per

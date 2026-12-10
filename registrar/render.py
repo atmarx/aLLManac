@@ -28,7 +28,7 @@ import tempfile
 # The one thing render shares with the reconcile planes.  planes.config
 # holds no credential and calls nothing — importing it here is a constant
 # lookup, not a plane reaching across the seam.
-from planes.config import CHAT_HOST, DEFAULT_CAPABILITIES, DEFAULT_CONTEXT_TOKENS
+from planes.config import CHAT_HOST, DEFAULT_CAPABILITIES, DEFAULT_CONTEXT_TOKENS, WITHHELD_CAPABILITIES
 
 OUT_FLEET = os.environ.get("OUT_FLEET", "/out/fleet")
 OUT_USAGE = os.environ.get("OUT_USAGE", "/out/usage-mcp")
@@ -271,8 +271,11 @@ def render_course_librechat(slug: str, course: dict, models: list[str]) -> None:
     # planes.config, which is the source of truth; this used to be a
     # hand-built copy with a "change both together" comment on it, and the
     # split gave the constant a home neutral enough to just import.
+    # Withheld names are dropped here, not only at validate: a course record
+    # written before 2026-12-10 carries `artifacts` from the old default, and
+    # the record is the operator's to edit, so the render is the floor.
     caps = ", ".join(f'"{c}"' for c in course.get(
-        "capabilities", DEFAULT_CAPABILITIES))
+        "capabilities", DEFAULT_CAPABILITIES) if c not in WITHHELD_CAPABILITIES)
     # `actions:` is TOP-LEVEL in librechat.yaml, NOT under endpoints.agents —
     # verified against the v0.8.7 pin's own schema, where ToolService reads
     # appConfig.actions.allowedDomains.  Rendered whenever the course declares

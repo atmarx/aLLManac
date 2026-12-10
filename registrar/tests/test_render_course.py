@@ -50,3 +50,16 @@ def test_no_api_key_runs_a_course(tmp_path, monkeypatch, kind):
 def test_the_tool_library_is_one_tool(tmp_path, monkeypatch, kind):
     conf = _render(tmp_path, monkeypatch, COURSES[kind])
     assert conf["includedTools"] == ["calculator"]
+
+
+@pytest.mark.parametrize("caps", [None, ["file_search", "tools", "artifacts"]])
+def test_no_course_gets_artifacts(tmp_path, monkeypatch, caps):
+    # A record from before 2026-12-10 carries `artifacts` from the old default;
+    # the render drops it, because artifacts draw from codesandbox.io.
+    course = {"name": "Chem 101"}
+    if caps is not None:
+        course["capabilities"] = caps
+    conf = _render(tmp_path, monkeypatch, course)
+    got = conf["endpoints"]["agents"]["capabilities"]
+    assert "artifacts" not in got
+    assert "file_search" in got and "tools" in got
