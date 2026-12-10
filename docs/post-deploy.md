@@ -209,7 +209,7 @@ Never put these in a pipeline, a health check, or anything an agent can reach.
 
 A box with a `site/` override **stops inheriting for the file it overrides, silently and for everything** — not just for the value you changed.  So a fix landing in a tracked file reaches every box except the ones that most needed it.
 
-The known instances.  All but the third are in the flagship's `site/librechat/librechat.yaml`, and the last four came with LibreChat 0.8.8, so **a box moving from 0.8.7 to 0.8.8 owes all of them at once**:
+The known instances.  All but the third are in the flagship's `site/librechat/librechat.yaml`, and the last four came with LibreChat 0.8.8, so **a box moving from 0.8.7 to 0.8.8 owes all of them at once**.  The whole move, in order, is [upgrading-librechat.md](upgrading-librechat.md):
 
 1. The `mcpServers.<prefix>-courses` block (`almanac-courses` unless `MCP_SERVER_PREFIX` says otherwise) and `registrar:8080` under `mcpSettings.allowedAddresses` — without them the front door has no way to take a complaint, and nothing looks wrong.
 2. `maxContextTokens`, sized to **what that box's endpoint actually serves** (`/api/ps` on a loaded model), never what the model supports.  On Ollama these differ silently and by a lot, and too large does not fail the request — the endpoint drops the oldest turns of the conversation silently (and one oversized message can take the system prompt with it).  On 0.8.8 an unset one is a 32,000-token budget, and a guide's searches can cross it inside one question.
