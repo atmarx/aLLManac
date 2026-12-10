@@ -21,7 +21,7 @@ A LibreChat move reaches a box through the channel file: `channels/stable.env` n
 
 ## The sequence
 
-1. **Take a Mongo dump before the push.**  LibreChat migrates its own collections at boot, and `just deploy` backs up only Keycloak and LiteLLM.  `just backup` takes one if the box has backups set up (`just backup-list` shows it); otherwise `docker exec alm-mongo mongodump --archive --quiet > mongo-before-<version>.archive` on the box, kept off the Mongo volume.  This is the only step that can't be done afterwards.
+1. **Take a Mongo dump before the push.**  LibreChat migrates its own collections at boot, and `just deploy` backs up only Keycloak and LiteLLM.  `just backup` takes one if the box has backups set up (`just backup-list` shows it); otherwise, on the box, `mkdir -p site/dumps && (umask 077; docker exec alm-mongo mongodump --archive --gzip --quiet > site/dumps/mongo-$(date +%F)-pre-<version>.archive.gz)`.  That is where the 0.8.8 dumps went and where the deploy puts its own.  The `umask` matters: the dump is every person's chats, and without it the file is readable by every account on the box.  This is the only step that can't be done afterwards.
 2. **Make the `site/` edits for this move (below), then push.**  The push deploys.  Doing the edits first means the front door never runs a turn on the new version with the old config.
 3. **`just render`.**  The courses' configs are rendered, so their lines for the new version arrive here, not in the deploy.  `render-check` stays red until it runs ([post-deploy.md](post-deploy.md), "`just render`").
 4. **`just oidc-settle`** if any chat restarted while Keycloak was slow.  A sign-in that answers 500 behind a green `smoke` is this.
