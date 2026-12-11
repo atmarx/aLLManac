@@ -448,6 +448,12 @@ services:
       MCP_SERVER_PREFIX: "${MCP_SERVER_PREFIX:-almanac}"
       PLATFORM_NAME: "${PLATFORM_NAME:-aLLManac}"   # tool replies, mail, export downloads
       REGISTRAR_COURSES: /state/courses.yaml
+      # Which errands this box runs, so a course is given only those
+      # (planes/config.py, errands_on_box).  Their prompt sections come from
+      # /errands-prompts, which the box's site/compose.yml mounts when it
+      # includes the errands (docs/admin-guide.md, "Errands in a course").
+      BOX_PROFILES: "${COMPOSE_PROFILES:-}"
+      INSTITUTION_NAME: "${INSTITUTION_NAME:-}"   # the clock's "where the institution is"
     volumes:
       # DIRECTORY mounts throughout: the registrar writes atomically (tmp +
       # rename), and single-file binds both pin the old inode for readers

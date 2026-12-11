@@ -18,6 +18,10 @@ from .config import (
     BASE_MODELS,
     COURSES_PATH,
     DEFAULT_CAPABILITIES,
+    COURSE_ERRANDS,
+    DEFAULT_ERRANDS,
+    NOT_YET_ERRANDS,
+    errands_on_box,
     DEFAULT_COURSE_BUDGET,
     DEFAULT_FUSE,
     EMAILISH_RE,
@@ -247,6 +251,11 @@ def load_courses() -> dict:
             # or absent: the course has no sources server at all.
             "sources": [str(x).strip().lower() for x in (c.get("sources") or [])
                         if str(x).strip()],
+            # The chat tools the course chat carries (planes.config
+            # COURSE_ERRANDS).  Absent: the default, and a write pins it, as
+            # with capabilities.  An explicit empty list means none.
+            "errands": (list(DEFAULT_ERRANDS) if c.get("errands") is None
+                        else [str(x).strip().lower() for x in c["errands"] if str(x).strip()]),
             "group": str(c.get("group") or ""),
             "students": [str(e).strip().lower() for e in (c.get("students") or [])],
             "aliases": {str(k).strip().lower(): [str(a).strip().lower() for a in (v or [])]
@@ -594,6 +603,30 @@ def validate_courses() -> tuple[list[str], list[str]]:
             if x not in KNOWN_SOURCES:
                 errors.append(f"{where}.sources: {x!r} isn't a source the sources service "
                               f"has.  Known: {', '.join(KNOWN_SOURCES)}")
+        # Errands: a name that isn't one is an error (a typo would leave the
+        # course without the tool, silently).  One that is, but that this
+        # course won't get here, is a warning that says why.
+        listed = c.get("errands")
+        if listed is not None and not isinstance(listed, list):
+            errors.append(f"{where}.errands: a list of errand names, such as "
+                          f"[clock, compute, show]")
+        else:
+            got, why = errands_on_box(DEFAULT_ERRANDS if listed is None else listed)
+            # On the default, a box that runs no errands is no news: say why
+            # only for a list someone wrote.
+            for x, reason in (why.items() if listed is not None else ()):
+                known = x in COURSE_ERRANDS or x in NOT_YET_ERRANDS
+                (warnings if known else errors).append(f"{where}.errands: {x!r} {reason}")
+            ctx = _int_or(c.get("context_tokens"), DEFAULT_CONTEXT_TOKENS)
+            caps = c.get("capabilities")
+            if got and caps is not None and "tools" not in [str(x).strip() for x in caps]:
+                warnings.append(f"{where}.errands: the course has no `tools` capability, "
+                                f"so LibreChat drops the errands' tools from every turn "
+                                f"without a word")
+            if got and ctx < 32000:
+                warnings.append(f"{where}.errands: the tools' prompt sections and "
+                                f"schemas take about 3,000 tokens of every turn, and "
+                                f"context_tokens is {ctx}")
         rec = {"closed": _stamp(c.get("closed")), "archived": _stamp(c.get("archived"))}
         for k in ("closed", "archived"):
             if rec[k]:

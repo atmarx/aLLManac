@@ -175,6 +175,72 @@ BASE_MODELS = [
 # than keeping the hand-built copy it used to carry.
 DEFAULT_CAPABILITIES = ["file_search", "tools"]
 
+# Errands a course's chat carries (the errands repository, checked out at
+# errands/ beside the platform).  xram, 2026-12-11: people get into their
+# course, ask a question that needs a tool, and are underwhelmed.  So a course
+# gets these three unless its record says otherwise: nothing leaves the
+# building for any of them, and each costs only tokens.  A course gets an
+# errand only if the box runs it (its errands-<name> profile in
+# COMPOSE_PROFILES) and the render can read its prompt sections.
+DEFAULT_ERRANDS = ["clock", "compute", "show"]
+
+# What the render knows how to mount in a course: the server's name in the
+# chat (after MCP_SERVER_PREFIX), its host, its timeout, and the prompt
+# sections it brings.  The errands' own README, "In a course", is the
+# contract this follows: no person in a course call (no X-User-Email, no
+# door token), network membership per errand.
+COURSE_ERRANDS = {
+    "clock": {"server": "clock", "host": "errands-clock", "timeout": 15000,
+              "title": "Clock", "prompts": ["clock.txt"]},
+    "compute": {"server": "python", "host": "errands-compute", "timeout": 90000,
+                "title": "Python", "prompts": ["with-python.txt"]},
+    "show": {"server": "show", "host": "errands-show", "timeout": 15000,
+             "title": "Show", "prompts": ["show.txt"]},
+}
+
+# Errands that exist and aren't offered to a course yet, and why.
+NOT_YET_ERRANDS = {
+    "web": "the open web needs a per-course token and the image wall proven "
+           "on the course's host first, and classes get scholarly sources "
+           "(sources:) rather than the open web",
+    "images": "a course's pictures would be billed to the errand's own key, "
+              "not to the course",
+    "handoff": "a course has one mode, so there is nothing to hand to",
+}
+
+# Where the registrar reads the errands' prompt sections, and which profiles
+# the box runs.  The box's site/compose.yml mounts ./errands/prompts here when
+# it includes the errands; COMPOSE_PROFILES reaches the registrar unchanged.
+ERRANDS_PROMPTS = os.environ.get("ERRANDS_PROMPTS", "/errands-prompts")
+BOX_PROFILES = {p.strip() for p in os.environ.get("BOX_PROFILES", "").split(",") if p.strip()}
+# The clock's "where the institution is", filled into its prompt section.
+INSTITUTION_NAME = os.environ.get("INSTITUTION_NAME", "").strip() or "the institution"
+
+def errands_on_box(listed) -> tuple[list[str], dict[str, str]]:
+    """(the errands a course with this list actually gets, {name: why not}
+    for each one it listed and doesn't get).  Order follows COURSE_ERRANDS,
+    so a record's order never changes the render."""
+    want = [str(x).strip().lower() for x in (listed or []) if str(x).strip()]
+    skipped = {}
+    for x in want:
+        if x in NOT_YET_ERRANDS:
+            skipped[x] = f"isn't offered to courses yet: {NOT_YET_ERRANDS[x]}"
+        elif x not in COURSE_ERRANDS:
+            skipped[x] = f"isn't an errand.  Known: {', '.join(COURSE_ERRANDS)}"
+        elif f"errands-{x}" not in BOX_PROFILES:
+            skipped[x] = f"isn't run on this box (errands-{x} isn't in COMPOSE_PROFILES)"
+        elif not all(os.path.isfile(os.path.join(ERRANDS_PROMPTS, f))
+                     for f in COURSE_ERRANDS[x]["prompts"] + _ALSO_READS.get(x, [])):
+            skipped[x] = (f"can't be mounted: the registrar can't read its prompt sections at {ERRANDS_PROMPTS} "
+                          "(the box's site/compose.yml mounts ./errands/prompts there)")
+    return [x for x in COURSE_ERRANDS if x in want and x not in skipped], skipped
+
+
+# A section that pulls another in by placeholder: with-python.txt says
+# [RUN_PYTHON] where run-python.txt goes.
+_ALSO_READS = {"compute": ["run-python.txt"]}
+
+
 # Names the pin accepts that the render withholds from every course, whatever
 # the course record says.  `artifacts` draws in a frame from LibreChat's
 # Sandpack bundler, which defaults to codesandbox.io: an artifact can load

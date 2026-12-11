@@ -22,13 +22,16 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets as pysecrets
 import tempfile
 
 # The one thing render shares with the reconcile planes.  planes.config
 # holds no credential and calls nothing — importing it here is a constant
 # lookup, not a plane reaching across the seam.
-from planes.config import CHAT_HOST, DEFAULT_CAPABILITIES, DEFAULT_CONTEXT_TOKENS, WITHHELD_CAPABILITIES
+from planes.config import (CHAT_HOST, COURSE_ERRANDS, DEFAULT_CAPABILITIES, DEFAULT_CONTEXT_TOKENS,
+                           DEFAULT_ERRANDS, ERRANDS_PROMPTS, INSTITUTION_NAME,
+                           WITHHELD_CAPABILITIES, errands_on_box)
 
 OUT_FLEET = os.environ.get("OUT_FLEET", "/out/fleet")
 OUT_USAGE = os.environ.get("OUT_USAGE", "/out/usage-mcp")
@@ -261,6 +264,49 @@ SOURCES_SERVER = """  {prefix}-sources:
 """
 
 
+def course_errands(course: dict) -> list[str]:
+    """The errands this course's chat carries on this box (planes.config)."""
+    return errands_on_box(course.get("errands", DEFAULT_ERRANDS))[0]
+
+
+def errands_prompt(mounted: list[str]) -> str:
+    """The course chat's prompt: each mounted errand's sections from the
+    errands' own prompts/, filled the way the testbench's render.js fills
+    them, with the date last so everything before it caches.  "" with none."""
+    if not mounted:
+        return ""
+    def read(name):
+        with open(os.path.join(ERRANDS_PROMPTS, name), encoding="utf-8") as f:
+            return f.read().rstrip()
+    parts = [read(f) for x in mounted for f in COURSE_ERRANDS[x]["prompts"]]
+    text = "\n\n".join(parts)
+    fills = {"[RUN_PYTHON]": read("run-python.txt") if "compute" in mounted else "",
+             "[INSTITUTION_NAME]": INSTITUTION_NAME,
+             # A course has no hub of its own to open a program in.
+             "[WHERE_THE_PROGRAM_RUNS]": "anywhere Python has matplotlib, numpy, scipy and sympy"}
+    for k, v in fills.items():
+        text = text.replace(k, v)
+    left = sorted(set(re.findall(r"\[[A-Z_]+\]", text)))
+    if left:
+        raise ValueError(f"the errands' prompt sections still have {', '.join(left)} after "
+                         "filling; the errands checkout is newer than this render")
+    return text + "\n\nToday's date is {{current_date}}."
+
+
+# One errand in a course's mcpServers.  No X-User-Email and no door token: a
+# course call carries no person (the errands README, "In a course"), so a
+# hand-added server that types an email gets no further than this one does.
+# chatMenu false: it rides the course spec, and staff can still put it on an
+# agent.
+ERRAND_SERVER = """  {prefix}-{server}:
+    type: streamable-http
+    url: http://{host}:8080/mcp
+    title: "{title}"
+    timeout: {timeout}
+    chatMenu: false
+"""
+
+
 def render_course_librechat(slug: str, course: dict, models: list[str]) -> None:
     name = course["name"]
     model_list = ", ".join(f'"{m}"' for m in models)
@@ -293,11 +339,33 @@ def render_course_librechat(slug: str, course: dict, models: list[str]) -> None:
     # The sources service is declared only for a course with shelves, so its
     # host joins the lists only then.
     shelves = list(course.get("sources") or [])
-    platform_hosts = ["usage-mcp", "registrar"] + (["sources"] if shelves else [])
+    # The errands the course chat carries ride the course spec itself, so the
+    # tool is there when the question needs it (xram, 2026-12-11).  Their
+    # hosts join both lists the way the sources host does.
+    errands = course_errands(course)
+    errand_hosts = [COURSE_ERRANDS[x]["host"] for x in errands]
+    platform_hosts = (["usage-mcp", "registrar"] + (["sources"] if shelves else [])
+                      + errand_hosts)
     mcp_domains = "".join(f'    - "{d}"\n' for d in
                           [*platform_hosts, *(course.get("mcp_domains") or [])])
-    sources_address = '    - "sources:8080"\n' if shelves else ""
-    sources_server = SOURCES_SERVER.format(prefix=MCP_SERVER_PREFIX, slug=slug) if shelves else ""
+    sources_address = ('    - "sources:8080"\n' if shelves else "") + "".join(
+        f'    - "{h}:8080"\n' for h in errand_hosts)
+    sources_server = (SOURCES_SERVER.format(prefix=MCP_SERVER_PREFIX, slug=slug) if shelves else "") + "".join(
+        ERRAND_SERVER.format(prefix=MCP_SERVER_PREFIX, **COURSE_ERRANDS[x]) for x in errands)
+    spec_tools = ""
+    if errands:
+        names = ", ".join(f'"{MCP_SERVER_PREFIX}-{COURSE_ERRANDS[x]["server"]}"' for x in errands)
+        spec_tools = (f"\n      mcpServers: [{names}]"
+                      f"\n      # The errands' own sections (errands/prompts), filled here.")
+        spec_prompt = f"\n        promptPrefix: {json.dumps(errands_prompt(errands), ensure_ascii=False)}"
+    else:
+        spec_prompt = ""
+    # A spec's servers reach the turn only if the person holds MCP use and the
+    # course has the `tools` capability; without either, LibreChat drops their
+    # tools in silence (design-walls.md, "A server a model spec pins").  Only
+    # `use` is set: what staff may add stays LibreChat's default, as before.
+    mcp_interface = ("  # The course spec's errands need it (render.py, course_errands).\n"
+                     "  mcpServers:\n    use: true\n") if errands else ""
     actions_block = ""
     if domains:
         actions_block = ("\n# Where this course's agent Actions may reach — the wall around\n"
@@ -344,7 +412,7 @@ interface:
     roles: false
   marketplace:
     use: true
-  # EXPLICIT on purpose.  The moment modelSpecs (below) has a list, 0.8.7
+{mcp_interface}  # EXPLICIT on purpose.  The moment modelSpecs (below) has a list, 0.8.7
   # and rc4 both default these three to FALSE (loadDefaultInterface's
   # hasModelSpecs branch) — and modelSelect false takes the picker away,
   # agents included.  Set, they stay what they were before the spec existed.
@@ -374,22 +442,25 @@ interface:
 # "Please select an Agent".  softDefault, not default: a new chat starts here
 # unless the person's last one was somewhere else, and then that wins.
 #
-# NO mcpServers on it, deliberately (decision 31, 2026-10-02).  A spec's
-# mcpServers ride every turn server-side, and the two servers carry 35 tool
-# schemas, ~4k tokens on every coursework request — bookkeeping billed to the
+# The usage and courses servers are NOT on it, deliberately (decision 31,
+# 2026-10-02).  A spec's mcpServers ride every turn server-side, and those
+# two servers carry 35 tool schemas, ~4k tokens on every coursework request — bookkeeping billed to the
 # course, and on a 16-32k local model a real bite of the window.  Keys, usage
 # and exports live in the front office, on its budget.  The servers stay
 # declared below, so staff can still attach them to an agent on purpose.
+# The errands are the exception (2026-12-11): a tool the question needs, not
+# bookkeeping, so the ones the course carries ride this spec, with their
+# prompt sections as its promptPrefix (course_errands, errands_prompt).
 modelSpecs:
   enforce: false
   list:
     - name: "course-chat"
       label: "Course chat"
       description: "The course model.  Your API key, your usage and your exports are at the front office: https://{CHAT_HOST}"
-      softDefault: true
+      softDefault: true{spec_tools}
       preset:
         endpoint: "{MODEL_PROVIDER_NAME}"
-        model: "{models[0]}"
+        model: "{models[0]}"{spec_prompt}
 
 fileConfig:
   # 0.8.9 refuses to delete an embedded (searchable) file without this: the
@@ -656,12 +727,19 @@ def render_fleet(courses: dict) -> None:
              "services:"]
     if not ready:
         parts[-1] = "services: {}"
+    errand_networks: set[str] = set()
     for slug in ready:
         # A course with shelves reaches the sources service on its internal
         # network (compose.yml).  Naming networks drops the implicit default,
         # so it is listed too.  Without shelves, nothing changes.
-        networks = ("    networks: [default, sources]\n"
-                    if courses["courses"][slug].get("sources") else "")
+        # The same for each errand the course carries (course_errands): it
+        # joins that errand's network, and only that one, so a course that
+        # doesn't carry an errand can't reach it at all.
+        course = courses["courses"][slug]
+        joined = (["sources"] if course.get("sources") else []) + [
+            COURSE_ERRANDS[x]["host"] for x in course_errands(course)]
+        errand_networks.update(n for n in joined if n != "sources")
+        networks = (f"    networks: [default, {', '.join(joined)}]\n" if joined else "")
         parts.append(f"""
   chat-{slug}:
     image: ${{LIBRECHAT_IMAGE:-ghcr.io/librechat-ai/librechat:v0.8.8@sha256:5b706bcee1ca154a1e2987303aaeca0eb27f97919cccee4bb604226c2f8abf61}}
@@ -795,6 +873,12 @@ def render_fleet(courses: dict) -> None:
             parts += [f"  chat-{slug}-images:", f"  chat-{slug}-uploads:",
                       f"  chat-{slug}-logs:",
                       f"  meili-{slug}-data:", f"  vector-{slug}-data:"]
+    if errand_networks:
+        # Declared here as the errands' compose declares them (same name,
+        # internal), which is how compose merges one network across files.
+        parts.append("\nnetworks:")
+        for n in sorted(errand_networks):
+            parts += [f"  {n}:", "    internal: true"]
     _atomic_write(f"{OUT_FLEET}/fleet.yml", "\n".join(parts) + "\n")
 
 

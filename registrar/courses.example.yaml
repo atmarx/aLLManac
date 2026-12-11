@@ -52,6 +52,14 @@
 #           LibreChat's private-address block for it, so course-check refuses
 #           IPs, container names and localhost.  Whatever the model sends a
 #           server here leaves the platform — apex/your-own-tools.md.
+#
+# errands:  the chat tools the course chat carries, from the errands checkout
+#           beside the platform.  Default: [clock, compute, show] — the time,
+#           Python with graphs, and an interactive page; nothing leaves the
+#           building for any of them.  A course gets one only where the box
+#           runs it (its errands-<name> profile) — admin-guide.md, "Errands in
+#           a course".  `web` and `images` aren't offered to courses yet.
+#           Write `errands: []` for none.  About 3,000 tokens of every turn.
 
 courses:
   engr301-2026fall:

@@ -548,6 +548,34 @@ That single act provisions everything the spec promises: the LiteLLM **team** (t
 
 DNS: point `*.<ALMANAC_DOMAIN>` at the box once and every future course is covered (wildcard cert via the DNS-01 block in `caddy/Caddyfile` for real deployments; `*.localhost` needs nothing at all).
 
+### Errands in a course: the tools a question needs
+
+A course chat carries the time (`clock`), Python with graphs (`compute`) and interactive pages (`show`) by default, on its "Course chat" spec, so the tool is there when someone's question needs it.  They come from the Errands package beside the platform, and a course gets one only where the box runs it.  A box without the errands renders its courses exactly as before.  What each one sends, and why a course gets no `web` or `images` yet, is in the errands checkout's README, "In a course".
+
+**Once per box:**
+
+1. **Check the kernel** (`uname -r`).  `compute` needs 6.12 or newer for its sandbox; on an older kernel, leave `errands-compute` out of the profiles in step 3 and courses get the other two.
+2. **Clone the errands beside the platform**: `git clone <the errands repository> errands`.  `errands/` is gitignored here.
+3. **In `.env`:** the errands' `env.snippet` lines, plus `errands-clock,errands-compute,errands-show` added to `COMPOSE_PROFILES`.  Set `ERRANDS_CLOCK_HOME_ZONE` to the institution's zone (`America/New_York`) and `INSTITUTION_NAME` to its name.  `ERRANDS_COMPUTE_WORKERS` is how many programs run at once across every course on the box; size it, and `ERRANDS_COMPUTE_MEM` with it (2 GiB a worker), for a class all running Python in the same minute.
+4. **In `site/compose.yml`:** include the errands, and give the registrar their prompts:
+
+    ```yaml
+    include:
+      - path: ./errands/compose.yml
+        project_directory: .
+    services:
+      registrar:
+        volumes:
+          - ./errands/prompts:/errands-prompts:ro
+    ```
+
+5. **`just up`, then `just render`.**  The render puts each course on its errands' networks and their tools on its spec.
+6. **`just course-check`.**  Any line naming `errands` says which course doesn't get which tool here, and why.
+
+**Check it:** in a course, ask "What time is it in Tokyo?" and then "Plot y = sin(x) from 0 to 2π."  Each answer should show a tool call before the reply.  No call at all means the course's tools were dropped from the turn: the course record's `capabilities` lacks `tools`, which `course-check` also says.
+
+**Per course:** `errands:` in its record (`registrar/courses.example.yaml`).  `[]` for none, or a shorter list; `just course-check`, then `just render`.  The tools cost about 3,000 tokens of every turn in the course, so a course on a small local model (`context_tokens` under 32,000) gets a warning.
+
 ### End of term: close, then archive
 
 A course is one term, and its slug is never reused — next fall's ENGR 301 is `engr301-2027fall`, a new course.  What stays the same across terms is its **address**: `--address engr301` on `just course` (or `just course-address <slug> engr301` later) makes `engr301.<ALMANAC_DOMAIN>` a 302 to whichever term claims it, so a syllabus link written once keeps working.  The rules, and why it's a 302, are in [registrar-spec.md](registrar-spec.md), "The term."

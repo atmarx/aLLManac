@@ -63,3 +63,94 @@ def test_no_course_gets_artifacts(tmp_path, monkeypatch, caps):
     got = conf["endpoints"]["agents"]["capabilities"]
     assert "artifacts" not in got
     assert "file_search" in got and "tools" in got
+
+
+# ---- errands in a course (xram, 2026-12-11) ------------------------------------
+import planes.config as config  # noqa: E402
+
+SECTIONS = {
+    "clock.txt": "# THE TIME\nThe time where [INSTITUTION_NAME] is.",
+    "with-python.txt": "# PROGRAMS\nYou also have run_python.\n\n[RUN_PYTHON]",
+    "run-python.txt": "# THE TOOL\nIt runs [WHERE_THE_PROGRAM_RUNS].",
+    "show.txt": "# INTERACTIVE PAGES\nshow draws a page.",
+}
+ALL = {"errands-clock", "errands-compute", "errands-show", "errands-web"}
+
+
+@pytest.fixture
+def box(tmp_path, monkeypatch):
+    """A box with the errands' prompts at hand; returns a setter for its profiles."""
+    prompts = tmp_path / "prompts"
+    prompts.mkdir()
+    for name, text in SECTIONS.items():
+        (prompts / name).write_text(text + "\n")
+    monkeypatch.setattr(config, "ERRANDS_PROMPTS", str(prompts))
+    monkeypatch.setattr(render, "ERRANDS_PROMPTS", str(prompts))
+    monkeypatch.setattr(config, "BOX_PROFILES", set(ALL))
+    return lambda profiles: monkeypatch.setattr(config, "BOX_PROFILES", set(profiles))
+
+
+def _spec(conf):
+    return conf["modelSpecs"]["list"][0]
+
+
+def test_a_course_carries_the_default_errands_on_its_spec(tmp_path, monkeypatch, box):
+    conf = _render(tmp_path, monkeypatch, {"name": "Chem 101"})
+    spec = _spec(conf)
+    assert spec["mcpServers"] == ["almanac-clock", "almanac-python", "almanac-show"]
+    prompt = spec["preset"]["promptPrefix"]
+    assert prompt.index("# THE TIME") < prompt.index("# PROGRAMS") < prompt.index("# INTERACTIVE")
+    assert "# THE TOOL" in prompt and "[" not in prompt          # every placeholder filled
+    assert prompt.endswith("Today's date is {{current_date}}.")  # the date last, for the cache
+    # A spec's servers need MCP use, or their tools drop out of the turn.
+    assert conf["interface"]["mcpServers"]["use"] is True
+    for host in ("errands-clock", "errands-compute", "errands-show"):
+        assert f"{host}:8080" in conf["mcpSettings"]["allowedAddresses"]
+        assert host in conf["mcpSettings"]["allowedDomains"]
+
+
+def test_a_course_call_carries_no_person(tmp_path, monkeypatch, box):
+    # The errands take an email only with the door token, and a course gets
+    # neither: a hand-added server that types one gets no further than this.
+    conf = _render(tmp_path, monkeypatch, {"name": "Chem 101"})
+    for name in ("almanac-clock", "almanac-python", "almanac-show"):
+        assert "headers" not in conf["mcpServers"][name]
+
+
+@pytest.mark.parametrize("listed,profiles,want", [
+    ([], ALL, None),                                     # the record says none
+    (None, set(), None),                                 # the box runs none
+    (["web", "compute"], ALL, ["almanac-python"]),       # web isn't offered to courses
+    (["show", "clock"], ALL, ["almanac-clock", "almanac-show"]),  # order is the render's
+    (None, {"errands-clock"}, ["almanac-clock"]),        # only what the box runs
+])
+def test_which_errands_a_course_gets(tmp_path, monkeypatch, box, listed, profiles, want):
+    box(profiles)
+    course = {"name": "Chem 101"}
+    if listed is not None:
+        course["errands"] = listed
+    spec = _spec(_render(tmp_path, monkeypatch, course))
+    assert spec.get("mcpServers") == want
+    assert ("promptPrefix" in spec["preset"]) == bool(want)
+    conf = _render(tmp_path, monkeypatch, course)
+    assert ("mcpServers" in conf["interface"]) == bool(want)   # as before, without errands
+
+
+def test_no_prompt_sections_no_errands(tmp_path, monkeypatch, box):
+    monkeypatch.setattr(config, "ERRANDS_PROMPTS", str(tmp_path / "nowhere"))
+    got, why = config.errands_on_box(["clock"])
+    assert got == [] and "prompt sections" in why["clock"]
+
+
+def test_a_course_joins_only_its_errands_networks(tmp_path, monkeypatch, box):
+    for k in ("OUT_FLEET", "OUT_USAGE", "OUT_SOURCES"):
+        monkeypatch.setattr(render, k, str(tmp_path))
+    courses = {"courses": {"c1": {"name": "Chem 101", "errands": ["clock"]},
+                           "c2": {"name": "Engr 301", "errands": []}}}
+    for slug in courses["courses"]:
+        (tmp_path / f"{slug}.env").write_text("")
+    render.render_fleet(courses)
+    fleet = yaml.safe_load((tmp_path / "fleet.yml").read_text())
+    assert fleet["services"]["chat-c1"]["networks"] == ["default", "errands-clock"]
+    assert "networks" not in fleet["services"]["chat-c2"]
+    assert fleet["networks"] == {"errands-clock": {"internal": True}}
