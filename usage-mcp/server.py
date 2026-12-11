@@ -469,6 +469,218 @@ async def course_usage(course: str, days: int = 30, month: str = "") -> str:
     return "\n".join(out)
 
 
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _range(days: int, month: str, since: str, until: str
+           ) -> tuple[datetime, datetime, str]:
+    """_window, plus any span of whole UTC days: `since` (and optionally
+    `until`, inclusive) as YYYY-MM-DD.  Given dates win over `month` and
+    `days`.  Only platform_usage takes them; the other tools' windows are
+    the ones a person asks about their own work."""
+    s, u = (since or "").strip(), (until or "").strip()
+    if not s and not u:
+        return _window(days, month)
+    if not s:
+        raise ToolError("`until` needs a `since` to go with it (YYYY-MM-DD).")
+    for v in (s, u):
+        if v and not _DATE_RE.match(v):
+            raise ToolError(f"'{v}' isn't a date.  Use YYYY-MM-DD.")
+    try:
+        start = datetime.strptime(s, "%Y-%m-%d")
+        last = datetime.strptime(u, "%Y-%m-%d") if u else None
+    except ValueError:
+        raise ToolError(f"'{u or s}' isn't a real date.")
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    if start > now:
+        raise ToolError(f"{s} hasn't happened yet.  It's {now:%Y-%m-%d} (UTC).")
+    if last is not None and last < start:
+        raise ToolError(f"`until` ({u}) is before `since` ({s}).")
+    if last is None or last >= now.replace(hour=0, minute=0, second=0, microsecond=0):
+        return start, now + timedelta(days=1), f"{s} to today ({now:%Y-%m-%d}, UTC)"
+    return start, last + timedelta(days=1), f"{s} to {u} (UTC, both days included)"
+
+
+# Who a ledger row belongs to: the same test, in the same order, as the FOCUS
+# export (justfile `focus`), so a month here and that month's statement name
+# the same owners and the same dollars.  The owner tag every minted key
+# carries; else the team chat spends on, which is the course; else the
+# master key, which is the front door's own chat; else nobody.
+_OWNER_SQL = """
+    COALESCE(
+      (SELECT substr(t, 7)
+         FROM jsonb_array_elements_text(
+                CASE WHEN jsonb_typeof(request_tags) = 'array'
+                     THEN request_tags ELSE '[]'::jsonb END) t
+        WHERE t LIKE 'owner:%' LIMIT 1),
+      NULLIF(team_id, ''),
+      CASE WHEN api_key = 'litellm_proxy_master_key' THEN 'platform' END,
+      '')
+"""
+
+# Cached tokens live in the usage LiteLLM keeps on each row
+# (metadata.usage_object).  OpenAI-style providers report a cache read as
+# prompt_tokens_details.cached_tokens; Anthropic-style ones as
+# cache_read_input_tokens, which LiteLLM also copies into the details, so
+# GREATEST and never a sum.  Both are already inside prompt_tokens: "cached"
+# is the part of the input that was billed at the cache rate.  Writes are
+# the same story under three names.  Output is never cached.
+_U_OBJ = "metadata->'usage_object'"
+_TOKENS_SQL = f"""
+    COALESCE(sum(prompt_tokens), 0)      AS t_in,
+    COALESCE(sum(completion_tokens), 0)  AS t_out,
+    COALESCE(sum(GREATEST(
+      ({_U_OBJ}->'prompt_tokens_details'->>'cached_tokens')::bigint,
+      ({_U_OBJ}->>'cache_read_input_tokens')::bigint, 0)), 0)          AS t_cread,
+    COALESCE(sum(GREATEST(
+      ({_U_OBJ}->>'cache_creation_input_tokens')::bigint,
+      ({_U_OBJ}->'prompt_tokens_details'->>'cache_creation_tokens')::bigint,
+      ({_U_OBJ}->'prompt_tokens_details'->>'cache_write_tokens')::bigint, 0)), 0) AS t_cwrite,
+    COALESCE(sum(
+      ({_U_OBJ}->'completion_tokens_details'->>'reasoning_tokens')::bigint), 0) AS t_reason,
+    COALESCE(sum(spend), 0)              AS dollars
+"""
+_SUMS = ("reqs", "t_in", "t_out", "t_cread", "t_cwrite", "t_reason", "dollars")
+
+
+def _rollup(rows, roster: dict) -> dict:
+    """Ledger rows grouped by (owner, ident) -> one entry per owner: the sums,
+    and the distinct people.  A key minted under a non-email user_id is
+    folded back onto its person with the course's aliases, so one person
+    with a chat and a key counts once.  Rows with no person (a bare key)
+    count toward the sums and never toward people."""
+    courses = roster["courses"]
+    out: dict[str, dict] = {}
+    for r in rows:
+        owner = r["owner"] or ""
+        e = out.setdefault(owner, {k: 0 for k in _SUMS} | {"people": set()})
+        for k in _SUMS:
+            e[k] += r[k] or 0
+        ident = r["ident"]
+        if ident:
+            aliases = courses.get(owner, {}).get("aliases", {})
+            rev = {a: em for em, al in aliases.items() for a in al}
+            e["people"].add(rev.get(ident, ident))
+    return out
+
+
+def _tok_row(label: str, e: dict, people: str) -> str:
+    return (f"| {label} | {people} | {_n(e['reqs'])} | {_n(e['t_in'])} | "
+            f"{_n(e['t_cread'])} | {_n(e['t_cwrite'])} | {_n(e['t_out'])} | "
+            f"{_usd(e['dollars'])} |")
+
+
+@mcp.tool
+async def platform_usage(days: int = 30, month: str = "", since: str = "",
+                         until: str = "") -> str:
+    """Every course at once — the platform admins' rollup, answered in the
+    platform's own chat, never inside a course.  Per course: how many people
+    used it, requests, tokens in, cached in, cache writes, out, and spend;
+    then the platform's own chat, anything no course owns, the totals, and
+    the model mix.
+    No per-person detail: for one course's people, course_usage.
+
+    The window: the last `days` days (1 for a day, 7 a week, 30 a month,
+    365 a year), or `month` as YYYY-MM, 'this' or 'last' (a UTC calendar
+    month, the same days as the statement), or any span as `since` and
+    optionally `until`, both YYYY-MM-DD and both days included.  Dates win
+    over `month`, and `month` over `days`."""
+    email, _role, here = _ident()
+    if here:
+        raise ToolError(f"The all-courses rollup is answered in the {PLATFORM} "
+                        "chat, not inside a course.")
+    r = _load_roster()
+    if _roster_cache["error"]:
+        raise ToolError("The course roster can't be read right now, so I can't "
+                        "say whose usage is whose.  This is a platform fault.")
+    if email not in r["admins"]:
+        raise ToolError("The all-courses rollup is for platform admins, and the "
+                        "roster doesn't list you as one.  Your own numbers are "
+                        "always available — ask for my_usage.")
+    start, end, span = _range(days, month, since, until)
+    pool = await _db()
+    rows = await pool.fetch(
+        f"""
+        SELECT {_OWNER_SQL} AS owner,
+               COALESCE(NULLIF(lower(end_user), ''), NULLIF(lower("user"), ''))
+                 AS ident,
+               count(*) AS reqs,
+               {_TOKENS_SQL}
+        FROM "LiteLLM_SpendLogs"
+        WHERE "startTime" >= $1 AND "startTime" < $2
+        GROUP BY 1, 2
+        """,
+        start, end,
+    )
+    mix = await pool.fetch(
+        f"""
+        SELECT COALESCE(NULLIF(model_group, ''), NULLIF(model, ''), 'unknown') AS m,
+               count(*) AS reqs,
+               {_TOKENS_SQL}
+        FROM "LiteLLM_SpendLogs"
+        WHERE "startTime" >= $1 AND "startTime" < $2
+        GROUP BY 1 ORDER BY 1
+        """,
+        start, end,
+    )
+    by = _rollup(rows, r)
+    courses = r["courses"]
+    zero = {k: 0 for k in _SUMS} | {"people": set()}
+
+    out = [f"All usage on {PLATFORM} — {span}", ""]
+    head = ["| | people | requests | in | cached in | cache writes | out | spend |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    out += ["**By course**", ""] + head
+    idle = []
+    for slug in sorted(courses):
+        e = by.get(slug)
+        if not e:
+            idle.append(slug)
+            continue
+        c = courses[slug]
+        roster_n = len(set(c["students"]) | set(c["faculty"]))
+        tail = " (archived)" if c["archived"] else ""
+        out.append(_tok_row(f"{slug} — {c['name']}{tail}", e,
+                            f"{len(e['people'])} of {roster_n}"))
+    # Owners the ledger knows and the roster doesn't: a lab's key, a course
+    # since removed.  Named as the ledger names them.
+    for owner in sorted(o for o in by if o and o != "platform" and o not in courses):
+        out.append(_tok_row(f"{owner} (not on the roster)", by[owner],
+                            str(len(by[owner]["people"]))))
+    if not any(o and o != "platform" for o in by):
+        out.append("| (no course has activity in this window) | | | | | | | |")
+    out += ["", "**Outside the courses**", ""] + head
+    out.append(_tok_row(f"the {PLATFORM} chat", by.get("platform", zero),
+                        str(len(by.get("platform", zero)["people"]))))
+    if "" in by:
+        out.append(_tok_row("no owner (a key or row with no course)", by[""],
+                            str(len(by[""]["people"]))))
+
+    total = {k: sum(e[k] for e in by.values()) for k in _SUMS}
+    everyone = set().union(*(e["people"] for e in by.values())) if by else set()
+    out += ["", f"**Total:** {len(everyone)} people · {_n(total['reqs'])} requests · "
+            f"{_n(total['t_in'])} in ({_n(total['t_cread'])} of it cached) · "
+            f"{_n(total['t_cwrite'])} cache writes · {_n(total['t_out'])} out "
+            f"({_n(total['t_reason'])} of it reasoning) · {_usd(total['dollars'])}"]
+    if idle:
+        out += ["", f"No activity: {', '.join(idle)}."]
+    if mix:
+        out += ["", "**Model mix**", "",
+                "| model | requests | in | cached in | cache writes | out | spend |",
+                "|---|---:|---:|---:|---:|---:|---:|"]
+        for m in mix:
+            out.append(f"| {m['m']} | {_n(m['reqs'])} | {_n(m['t_in'])} | "
+                       f"{_n(m['t_cread'])} | {_n(m['t_cwrite'])} | "
+                       f"{_n(m['t_out'])} | {_usd(m['dollars'])} |")
+    out += ["",
+            "A request is one model call: a chat message that uses tools makes "
+            "several.  Cached input is part of input, billed at the cache rate; "
+            "output is never cached.  A person who used two courses counts once "
+            "in each and once in the total.  Spend is the gateway's list price; "
+            "a model it has no price for, like one hosted on campus, shows $0.00."]
+    return "\n".join(out)
+
+
 @mcp.tool
 async def list_courses() -> str:
     """Which courses the caller can see usage for, and how.  Start here when
@@ -490,6 +702,8 @@ async def list_courses() -> str:
             out.append(f"- {s} — {c['name']} ({len(c['students'])} students)")
         out.append("")
         out.append("Ask course_usage with a slug, e.g. course_usage('%s')." % vis[0])
+        if is_admin and not here:
+            out.append("Every course at once: platform_usage.")
     enrolled = sorted(s for s, c in courses.items() if email in c["students"])
     if enrolled:
         out.append("You're on the roster for: " + ", ".join(enrolled) + ".")

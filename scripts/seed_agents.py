@@ -157,6 +157,9 @@ AGENT_PROVIDER = (os.environ.get("AGENT_PROVIDER")
                   or os.environ.get("MODEL_PROVIDER_NAME") or "Almanac").strip()
 _U = lambda t: f"{t}_mcp_{USAGE_MCP}"             # noqa: E731
 USAGE_TOOLS = [_U("my_usage"), _U("course_usage")]
+# platform_usage (every course at once) goes to the Operator Guide alone: it
+# answers only the roster's admins, and the Usage Guide is everyone's, so
+# there its schema would ride every student's turn to say no.
 
 # Every server key a guide's tools may point at.  The shape check below is
 # only as good as this set, so a new server goes here first and is used second.
@@ -202,7 +205,7 @@ GUIDES = [
      f"How {PLATFORM} is built and why: the architecture, the decisions, and what they cost."),
     ("dev-guide", "Operator Guide",
      f"Operating {PLATFORM}: deployment, runbooks, what breaks, and the operator's desk for courses, requests and problem reports.",
-     REPORT_TOOLS + TRIAGE_TOOLS + DESK_TOOLS),
+     REPORT_TOOLS + TRIAGE_TOOLS + DESK_TOOLS + [_U("platform_usage")]),
     ("security-guide", "Security Guide",
      f"How {PLATFORM} is secured: controls, boundaries, and the blue/purple team exercises that test them."),
     # The one guide that needs an instrument rather than only a shelf: it

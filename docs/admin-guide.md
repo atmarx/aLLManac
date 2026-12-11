@@ -238,15 +238,16 @@ The pin is a digest for a reason.  When you bump it: read the release notes firs
 
 ## Usage in the chat (usage-mcp)
 
-The friendliest analytics surface isn't a dashboard — it's the chat the class already lives in.  The `usage-mcp` service serves LiteLLM's ledger back into LibreChat as three tools:
+The friendliest analytics surface isn't a dashboard — it's the chat the class already lives in.  The `usage-mcp` service serves LiteLLM's ledger back into LibreChat as four tools:
 
 | Tool | Who can call it | Answers |
 |---|---|---|
 | `my_usage` | everyone | "What did I burn this week?" — chat + API keys, tokens/requests/models |
 | `course_usage` | faculty of that course, admins | totals, per-student table, **who hasn't started yet**, model mix |
-
-Both take a window: the last `days` days, or `month` — `YYYY-MM`, `this` (so far) or `last`.  A month is a UTC calendar month, the same days `just focus` bills, so "what has ENGR 301 spent this month?" is one call and agrees with the statement.
+| `platform_usage` | the roster's `admins:`, in the front door's chat only | **every course at once**: per course, people active of those on the roster, requests, tokens in, cached in, cache writes, out, and spend; then the front door's own chat, rows no course owns, totals with reasoning tokens, and the model mix.  No per-person detail.  The Operator Guide carries it. |
 | `list_courses` | everyone | what the caller is allowed to see |
+
+All three take a window: the last `days` days, or `month` — `YYYY-MM`, `this` (so far) or `last`; `platform_usage` also takes any span as `since` and `until` (YYYY-MM-DD, both days included).  It decides whose a row is the way `just focus` does — owner tag, then team, then the master key as the front door — so its month and the statement agree.  A month is a UTC calendar month, the same days `just focus` bills, so "what has ENGR 301 spent this month?" is one call and agrees with the statement.
 
 No LiteLLM login, no Enterprise license, no fourth console.  Students only ever see themselves; faculty see the courses the roster grants them.
 
