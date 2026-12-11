@@ -16,6 +16,9 @@ tethered_to:
 
 # What we store
 
+!!! abstract "In plain terms"
+    Your conversations, agents and uploaded files are stored in your course's own database and file storage, and your chats with the guides in the {{PLATFORM}} chat are in one database shared by everyone who uses it.  Every request also writes a usage record keyed to your email address: model, tokens, cost and time, with none of what you said.  Your instructor sees counts from it, never content.  Deleting an agent does not delete its files.
+
 Several {{PLATFORM}} systems store data about you.  The inventory table lists each one, what it stores, and whether it is tied to your name.
 
 ## The inventory

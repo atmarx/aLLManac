@@ -16,6 +16,9 @@ tethered_to:
 
 # Your data in {{PLATFORM}}
 
+!!! abstract "In plain terms"
+    Using {{PLATFORM}} for coursework creates records about you.  Your conversations are stored in your own course's database, the platform's operators can access them, and nobody in another course can see them.  Your usage (model, tokens, cost and time) is recorded against your email address, without what you said.  Ordinary conversations stay until someone removes them, backups can't be restored yet, and deleting your own account in a course's chat leaves your usage record, your roster entry and the backups behind.
+
 Using {{PLATFORM}} for coursework creates records about you, and records about students come with obligations.  The pages in this section list what those records are, so you know what exists instead of assuming.
 
 ## At a glance

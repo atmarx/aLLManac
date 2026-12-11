@@ -18,6 +18,9 @@ tethered_to:
 
 # How does {{PLATFORM}} know who I am?
 
+!!! abstract "In plain terms"
+    You sign in with your campus SSO and type your password only at your own institution.  On a deployment that uses Globus, Globus finds your campus and tells the platform who you are, so students from other institutions sign in with their own campus account.  The platform keeps your name, email address, username and an account identifier, never your password.  Signing in doesn't put you in a course: a course opens only when its roster names your email address, so ask your instructor if one is missing.
+
 You sign in with your campus SSO, the same sign-in page you use for everything else at your institution.  The picture follows one sign-in out to your campus and back.  It describes a deployment that reaches campuses through Globus.
 
 <!-- map: signing-in -->

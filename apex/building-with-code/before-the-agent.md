@@ -14,6 +14,9 @@ tethered_to:
 
 # Before the agent
 
+!!! abstract "In plain terms"
+    Before a coding agent touches your work, have a way back and a way to check.  For a script or small project, that means git, a commit before every agent run, the file with your key listed in `.gitignore`, and a test for what you're about to change.  Anything other people use also needs one command that deploys.  For notebook homework, a copy of the notebook and the check cells you were given are enough.  These matter more than which model or harness you choose.
+
 Something broke after the agent's third session, and the question was simple: what did that function say yesterday?  The answer existed in exactly one place, the terminal transcript of a session two days gone.  So the evening went to scrolling, searching, and asking a model to reconstruct its own earlier output from a log.  It got it mostly right, and nobody could say which parts weren't.
 
 With version control, finding yesterday's version of the function takes `git log` and one more command.  Set up version control first.  **Version control, tests and a deployment pipeline matter more to working with an agent than any choice of model or harness.**  The research on [choosing a harness](choosing-a-harness.md) is about which pairing scores best on a benchmark, and those benchmarks mostly hand the agent a prepared repository and score its work with tests.  The benchmarks assume the repository and the tests exist.  In your own work, they exist only if you create them.

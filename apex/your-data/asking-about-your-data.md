@@ -15,6 +15,9 @@ tethered_to:
 
 # Asking about your data
 
+!!! abstract "In plain terms"
+    FERPA lets you inspect your education records, ask to have one corrected, and file a complaint, and it gives you no right to deletion.  The platform treats course conversations as education records while counsel decides whether they are.  Ask the Usage Guide in the {{PLATFORM}} chat for your own usage, and ask the Student Guide to export your conversations and agents from a course, including one that has closed.  A formal records request goes to your university's Registrar's Office.
+
 The guidance here on your data rights describes a law in general terms and what this platform can currently do.  It is not advice about your particular situation, and nothing here says the platform is compliant with anything.  Those are determinations for your institution and its counsel, not for a help site.
 
 ## What FERPA gives you

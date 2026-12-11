@@ -9,6 +9,9 @@ tags: [privacy, ai-literacy]
 
 # {{PLATFORM}}
 
+!!! abstract "In plain terms"
+    {{PLATFORM}}'s assistants explain the rules around research work and help you draft a submission in your own words, and whether your work falls under a rule is decided by {{REVIEW_ENTITY}}.  Nothing goes to {{COMPLIANCE_OFFICE}} unless you send it yourself, from a page that shows you every field first.  A conversation is deleted {{CHAT_RETENTION_PERIOD}} hours after it starts, so copy out anything you want to keep.  You can't attach files, and what you type goes to the model that answers, so read the terms of use on what not to type.
+
 {{PLATFORM}} is where {{INSTITUTION}}'s staff and faculty ask AI assistants about the work around research: what a rule asks for, who decides, and what a review will want from you.  Each assistant is a room in the chat.  Choose one from the list at the top of the chat, and its card tells you what it does before you type.
 
 ## What the assistants are for

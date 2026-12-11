@@ -11,6 +11,9 @@ tags: [librechat, tenancy, ai-literacy, student-right, faculty-duty]
 
 # {{PLATFORM}}
 
+!!! abstract "In plain terms"
+    {{PLATFORM}} gives each course its own AI chat, running on hardware your institution owns, and you sign in with the account you already use on campus.  If you don't know your course's address, ask the Front Desk in the {{PLATFORM}} chat.  Students start with Using it in a course, and instructors with Teaching with AI.  Your conversations are stored in your course's database, your usage is recorded by model, tokens and time but not by what you said, and nothing you build is shared until you share it.
+
 Sign in with the account you already use for everything else on campus, and in about five minutes you can have an assistant that has read your syllabus and will answer questions about it.
 
 Each course on {{PLATFORM}} has its own AI service: an instance with the course's name on it, running on hardware your institution owns.  A whole project team can build **one shared assistant together**, and every token spent is recorded on a ledger your course can see.

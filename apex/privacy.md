@@ -19,6 +19,9 @@ tethered_to:
 
 # Privacy notice
 
+!!! abstract "In plain terms"
+    Signing in gives {{PLATFORM}} your name, email address and username, and never your password.  What you type and upload is stored in your course's database until someone removes it, and each request is counted against your email address without its text.  Your instructor and the platform's operators can get to your work, and nobody in another course can.  You can see your usage and export your work yourself, and deleting your own account in a course's chat leaves your usage record, roster entry and backups behind.
+
 <!-- until-adopted -->
 !!! warning "This is a draft that no institution has adopted yet"
     You are reading the generic text that ships with the platform.  It describes what the platform stores and who can reach it.  It is not legal text, and nobody's counsel has approved it.  This box goes away when the institution running this deployment dates its notice.

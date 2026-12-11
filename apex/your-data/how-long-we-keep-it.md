@@ -16,6 +16,9 @@ tethered_to:
 
 # How long we keep it
 
+!!! abstract "In plain terms"
+    No retention policy has been set, so {{PLATFORM}} keeps ordinary conversations until someone removes them by hand.  A temporary chat is the one conversation that deletes itself, and anything that must be gone by a date is yours to delete.  A conversation you delete stays in the backups for up to 14 days, and those backups can't be restored yet.  Leaving a course ends your access and erases nothing, and when a course closes you can still sign in and read your work for 14 days.
+
 **{{PLATFORM}} keeps your data indefinitely, unless someone removes it by hand.**  Your conversations from a course that ended two terms ago are still in that course's database.
 
 The one exception is *temporary chat* mode, and you can use it today.  A conversation you start in temporary chat mode is not kept: the database is told to delete it after a set period and does so on its own, without anyone deciding.  The mode is switched on by default here.  If you want a conversation not to persist, use it.  A temporary chat is the only conversation that deletes itself anywhere in this platform.  (Copies delete themselves too, such as an export link after a day and a backup after its schedule runs out, but the conversation they copied stays.)

@@ -10,6 +10,9 @@ tags: [accountability, assessment-design, academic-integrity, syllabus-policy, a
 
 # Teaching with AI
 
+!!! abstract "In plain terms"
+    Teaching with AI starts from one principle: a student is fully responsible for what they submit, and a model cannot accept blame.  The question to ask a student is whether they stand behind the work, since whether they used AI can't be answered.  Decide what each assignment assesses before you write any rule about AI, then write the rule assignment by assignment.  If your integrity plan depends on an AI detector, change it before the term starts: detectors fail hardest on non-native English writers, and checking sources has taken their place.
+
 Students in your course have access to a capable language model through an environment with your course's name on it.  That access changes some assignments and leaves others alone, and working out which is which is a teaching question.
 
 You already know how to design your own course.  What is usually missing is specific information about a tool that arrived faster than the guidance for it.

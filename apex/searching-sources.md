@@ -15,6 +15,9 @@ tethered_to:
 
 # Searching your course's sources
 
+!!! abstract "In plain terms"
+    Some courses have a search that looks in scholarly sources the instructor chose and returns records about works.  It can't open a full paper or search the open web, and without it, any reference an assistant gives you comes from the model's memory.  A record shows that a work exists, but only reading it shows it supports your claim, and a missing peer-review or retraction label means unknown.  The words you search for go to those outside services without your name or email, so keep private details out of them.
+
 Some courses have a search built into the chat.  If yours does, an assistant in your course can look for scholarly work in a short list of sources your instructor chose, and it can look up a reference you already have.  If yours doesn't, the assistants in your course have no search at all, and any reference one gives you comes from the model's memory.
 
 The search does not reach the open web.  It can't follow a link, open a full paper, or get past a paywall.  It returns records: what a source says about a work.

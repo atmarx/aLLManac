@@ -12,6 +12,9 @@ tags: [research-computing, kubernetes, national-cyberinfrastructure, hands-on-tr
 
 # The National Research Platform, a free Kubernetes cluster
 
+!!! abstract "In plain terms"
+    The National Research Platform runs Nautilus, a free Kubernetes cluster with GPUs at more than 70 institutions, for non-commercial research and teaching at U.S. nonprofits.  You can use its JupyterHub with your institution's account and no namespace of your own.  Faculty and staff request a namespace and add their students.  Read its policies before your first job: a bare pod is destroyed after six hours, a Job that only sleeps gets its owner banned, and storage nobody reads can be purged.  It has no storage for protected data.
+
 The National Research Platform, or NRP, is a shared research computing project funded by the U.S. National Science Foundation.  Its cluster is called Nautilus.  Nautilus is one Kubernetes cluster whose machines, GPUs and storage sit at more than 70 institutions.  Using the NRP costs nothing.
 
 The NRP's own pages were read for this page on 2026-11-29.  Its rules and its list of hosted models change often, so check [nrp.ai](https://nrp.ai/) before you plan around a detail.

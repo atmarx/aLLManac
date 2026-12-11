@@ -12,6 +12,9 @@ tags: [research-computing, allocation, national-cyberinfrastructure, hands-on-tr
 
 # Free computing beyond the platform
 
+!!! abstract "In plain terms"
+    When your work outgrows a chat, U.S. universities and national laboratories offer supercomputers, clusters, cloud machines and real servers to students, teachers and researchers for free.  Start with your campus research computing group, who know which program fits.  Most programs want a faculty member to lead, so a student usually joins an advisor's or instructor's project.  All of them are for open, publishable work at U.S. institutions, and none is a place for private data such as student or health records.
+
 {{PLATFORM}} is a place to work with language models.  It is not a supercomputer, a cluster or a server you can rebuild.  When your work outgrows a chat, a large amount of computing is available for free to students, teachers and researchers in the United States, paid for by the National Science Foundation and the Department of Energy.
 
 These pages are a short library of those programs.  Each page says what a program is, who can use it, what it costs, the first step, and what it is a poor fit for.  Every page was checked against the program's own site on the date it gives.

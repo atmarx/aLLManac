@@ -11,6 +11,9 @@ tags: [accountability, source-verification, academic-integrity, critical-evaluat
 
 # Teaching source verification
 
+!!! abstract "In plain terms"
+    Source verification checks that cited work exists and says what the citation claims, and it has replaced AI detection.  It evaluates the work and makes no guess about the author, and a student who did the reading passes it easily.  Assign it as a skill: grade the source list with a resolving link for each entry, ask for the quotation that supports each claim, and spot-check two or three citations per submission without announcing which.  Save full verification of every citation for capstones, theses and similar work.
+
 ## The principle this rests on
 
 **You are fully responsible for what you submit.  A model cannot accept blame; only a person can.**

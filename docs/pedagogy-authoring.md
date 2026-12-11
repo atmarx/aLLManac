@@ -207,6 +207,22 @@ Also avoid:
 
 Land sections on something concrete — an example, a number, a consequence.
 
+## The "In plain terms" callout
+
+Every reader-facing page opens with one, directly under its H1 (@xram, 2026-12-11: "a busy faculty member wants to know what's on the page first before they spend time reading").
+
+```
+!!! abstract "In plain terms"
+    One paragraph, on one line, about 50 to 90 words.
+```
+
+- **The answer first**, then the one or two things the reader must do or must not miss, and who the page is for if that isn't obvious.  It is a lede, not a table of contents.
+- **About the subject, never about the page.**  No "this page", "below" or "read on".  The callout is a chunk of its own in the guides' search, so it has to stand alone.
+- **Only what the page says.**  When the page changes, the callout changes in the same commit.  A callout that contradicts its own page is the worst drift we can ship, because it is the part everyone reads.
+- Same voice rules as the page, and no bold inside it.  Keep a page's other admonitions and markers (`<!-- until-adopted -->`) below it.
+
+The label is "In plain terms", not "TL;DR", which readers took as condescending on a sister site's pass.  `apex/tags.md` is a generated index and has none.
+
 ## Writing for the chunker
 
 The guides don't read pages whole.  `rag_api` cuts every page into 1,500-character chunks with 100 characters of overlap, splitting on blank lines first, then newlines, then spaces.  A `file_search` call returns the 10 best chunks across all of a guide's files, and each chunk arrives alone (`docs/agent-contract.md`, "The correction nobody could cite").  So a paragraph is the unit a guide quotes from, and it has to stand on its own:

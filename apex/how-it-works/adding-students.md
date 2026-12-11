@@ -18,6 +18,9 @@ tethered_to:
 
 # What happens when students are added to a course?
 
+!!! abstract "In plain terms"
+    When you paste your class list to the Instructor Guide in the {{PLATFORM}} chat, nothing changes until you approve the additions and removals it shows you.  Then each student gets a line on the roster, an account with the member role in your course, and a key with its own spending limit, stored in the vault.  Students fetch their key from the Coder Guide, so you have nothing to hand out.  Removing a student revokes their key, and a pasted list is treated as the whole list.
+
 You paste your class list to the Instructor Guide in the {{PLATFORM}} chat.  The guide shows what would change, who would be added and who would be removed, and waits for your yes.  Pasting a list changes nothing on its own.  The picture shows what the course service makes for each student once you agree.
 
 <!-- map: adding-students -->

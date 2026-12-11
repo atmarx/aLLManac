@@ -18,6 +18,9 @@ tethered_to:
 
 # Teaching a course on {{PLATFORM}}
 
+!!! abstract "In plain terms"
+    You run your course from the browser, through the guides in the {{PLATFORM}} chat.  Ask the Instructor Guide for a course, paste your class list into it in any format, and have every student sign in once during the first lab.  Adding a student in week three is a roster change you make yourself, and the university's enrollment system isn't involved.  A backup can't bring back one deleted file or agent, so keep your own copies of knowledge files and agent instructions.
+
 *Everything in teaching a course on {{PLATFORM}} happens in the browser.*  You sign in with the same SSO button your students use.  Because you're on your course's staff list, the platform gives you your course's admin panel, in addition to the sharing controls and people picker everyone in the course has.  If you were added to the staff list after you signed in, sign out and back in.  The admin panel has its own address next to your course's chat: if students chat at `engr301.` followed by your campus domain, the panel is at `engr301-admin.` on the same domain, with the same SSO button.  Anything that needs a shell on the server is the operators' job, and each task that needs one says what to ask the operators for.
 
 Your students work from [Using it in a course](user-guide.md), so read it too.

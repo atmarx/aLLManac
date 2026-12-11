@@ -12,6 +12,9 @@ tags: [research-computing, allocation, national-cyberinfrastructure]
 
 # The NAIRR Pilot, for AI research and AI courses
 
+!!! abstract "In plain terms"
+    The NAIRR Pilot gives U.S. researchers and teachers computing time, hosted models, cloud accounts and training for work on or with AI, and states no fee.  Faculty and research staff apply directly, graduate students need an advisor's letter, and teachers can apply for a course in any discipline.  Start with a three-month Start-Up request, decided in two to three weeks, using an ACCESS ID and an institutional email address.  For a course, apply at least six weeks ahead.  All work on it must be open and publishable.
+
 The NAIRR Pilot is the National Artificial Intelligence Research Resource, a program led by the U.S. National Science Foundation with other agencies and companies.  The NAIRR Pilot gives researchers and teachers computing time, hosted models, cloud accounts and training for work on or with AI.  The NAIRR Pilot's pages state no fee.
 
 The NAIRR Pilot's own pages were read for this page on 2026-11-29.  It was still run as a pilot then.  In September 2026 the NSF named an operations center to move it onto long-term footing, with no date given, so check [nairrpilot.org](https://nairrpilot.org/) for where requests go now.

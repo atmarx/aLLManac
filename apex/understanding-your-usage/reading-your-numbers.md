@@ -16,6 +16,9 @@ tethered_to:
 
 # Reading your own numbers
 
+!!! abstract "In plain terms"
+    Ask the Usage Guide in the {{PLATFORM}} chat for your usage and it reports requests, tokens in and out, chat against API keys, a table by model, and spend in dollars.  It covers the last seven days unless you name another stretch, and months follow the UTC clock.  A large "in" figure is normal: every turn re-sends the conversation.  The ledger records counts and cost, never what you said, and nobody is ranked or scored on these numbers.
+
 Ask the **Usage Guide** in the {{PLATFORM}} chat for **your usage** and you get something in this shape:
 
 ```

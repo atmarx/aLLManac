@@ -481,6 +481,27 @@ def dashes(label: str, text: str) -> list[str]:
 REGISTRAR = re.compile(r"\bregistrar\b(?!'s Office)(?![-_/.]\w)", re.IGNORECASE)
 
 
+# A busy reader wants to know what a page says before reading it (@xram,
+# 2026-12-11), so every reader-facing page opens with one plain-language
+# callout directly under its H1 (docs/pedagogy-authoring.md, "The 'In plain
+# terms' callout").  The tag index is generated and has none.
+PLAIN = '!!! abstract "In plain terms"'
+PLAIN_EXEMPT = {"apex/tags.md"}
+
+
+def plain(label: str, text: str) -> list[str]:
+    """A page with no "In plain terms" callout under its H1, or more than one."""
+    if label in PLAIN_EXEMPT:
+        return []
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    h1 = next((i for i, ln in enumerate(lines) if ln.startswith("# ")), -1)
+    if h1 + 1 >= len(lines) or lines[h1 + 1].strip() != PLAIN:
+        return [f"{label}: no '{PLAIN}' directly under the H1"]
+    if text.count(PLAIN) > 1:
+        return [f"{label}: more than one '{PLAIN}'"]
+    return []
+
+
 def ambiguous(label: str, text: str) -> list[str]:
     """Every line where "registrar" could be read as our service."""
     hits = []
@@ -663,6 +684,13 @@ def main() -> int:
                          "university's office: write the course service (students, "
                          "faculty) or the provisioner (builders, operators):\n  "
                          + "\n  ".join(unclear))
+
+    unsummed = [hit for rel, _fm, body in pages if rel.parts[0] in READER
+                for hit in plain(str(rel), body)]
+    if unsummed:
+        raise SystemExit("these need the plain-language callout every reader-facing "
+                         "page opens with (docs/pedagogy-authoring.md, \"The 'In "
+                         "plain terms' callout\"):\n  " + "\n  ".join(unsummed))
 
     # Every apex/ page names its pillars, and every page is checked above
     # whatever its pillar: a slip on a portal page fails the classroom's

@@ -13,6 +13,9 @@ tethered_to:
 
 # If you're evaluating this for your course
 
+!!! abstract "In plain terms"
+    Try {{PLATFORM}} with your real course and ordinary questions, since a scripted test finds only what the script expects.  The report we most need is a guide that refused, redirected you or called something out of scope when you think it should have helped, even if you aren't sure it's a bug.  Also check any oddly precise detail, such as a port, a price or a path.  The easiest way to report is to tell the guide what went wrong, and it files the report with the exchange attached.
+
 Thank you for trying {{PLATFORM}} with your course.  We ask you to read only this guidance before you start.
 
 **Use the platform the way you would use it for real:** with your real course, your real syllabus, and the questions you would ask in an ordinary week.  A scripted evaluation only finds the problems the script expects.

@@ -16,6 +16,9 @@ tethered_to:
 
 # The gateway
 
+!!! abstract "In plain terms"
+    One OpenAI-compatible address, the gateway, serves every model on the platform, so a tool that works with OpenAI works here once you set the address and your key.  Start by listing your key's models with `/v1/models`.  Through a key, nothing trims a long conversation: your code decides how much context it sends, and some model servers drop your oldest messages with no error when it is too much.  Every request is recorded against you by tokens, model and time, and the platform's settings don't store the text you sent.
+
 One address, the **gateway**, fronts every model on the platform.  Chat calls it for you; code calls it directly, with your key.  The gateway checks the key, checks that the key is allowed to use that model, records the request against your name, and passes it on.
 
 The gateway speaks the **OpenAI API**.  The name refers to a request format, not to the company, and nearly every AI library and tool can use that format.  Anything that says "OpenAI-compatible" works with the gateway once you change two settings: the address and the key.

@@ -19,6 +19,9 @@ tethered_to:
 
 # If you have to sign off on this
 
+!!! abstract "In plain terms"
+    {{PLATFORM}} gives each course its own assistant, chat instance and database, and meters every request through one gateway the institution runs.  It was built to work alongside the campus's licensed assistant, so judge it on what a course needs.  The biggest weakness is backup: nightly copies exist, and no restore has been built or tested.  Other open items are a retention policy only the institution can set, a provisioning layer with one author, and a spent course budget that stops the whole course.
+
 A professor uploads a syllabus and a reading list, writes a paragraph of instructions, and forty minutes later the class has an assistant that has read the course material.  Every question the assistant answers is metered against that course's budget, attributed to the student who asked it, and stored in a database that belongs to that course and no other.
 
 The product is a course assistant built in under an hour, metered by course and student, and stored in the course's own database.  Making it work took a set of design decisions, and parts of it still do not work.

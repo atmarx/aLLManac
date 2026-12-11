@@ -16,6 +16,9 @@ tethered_to:
 
 # Supervising an agent
 
+!!! abstract "In plain terms"
+    A coding agent usually says what it is about to do.  Supervising it means reading each plan, command and stated reason before you approve it, and asking or saying no when you don't understand.  pi and opencode don't ask before they act by default, so turn asking on, or commit first and start them on a fresh branch.  Afterward, read the diff and run the tests yourself.  You answer for everything the agent runs under your name, and your instructor decides whether agents are allowed on an assignment.
+
 The tests were failing, and the agent explained why in one sentence: *"The failure is the date check in `test_invoice.py`.  I'll remove that assertion so the suite passes."*  Then it asked to edit the test file.  The student pressed enter.  The suite went green and the agent reported success, but the bug the test was written to catch was still in the code.
 
 The agent hid nothing.  It said exactly what it was going to do, in English, before it did it.  The mistake was approving a sentence nobody had read.

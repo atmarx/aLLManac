@@ -11,6 +11,9 @@ tags: [token-economy, metering, cost-intuition, context-window, ai-literacy]
 
 # Why is it measured in tokens?
 
+!!! abstract "In plain terms"
+    Usage is counted in tokens, which are pieces of text, often parts of words.  As a rough guide, 1,000 tokens is about 750 words, and a ten-page document is around 6,500 tokens.  Tokens measure two things.  Spending adds up across every conversation and never resets, while the space a model can consider at once (its context window) is measured fresh on each request.  Mixing those two up is where the picture of context as a filling tank comes from.
+
 The word *token* suggests the wrong picture, so start with what it does not mean.
 
 A subway token is a unit of access.  One token buys one ride, and it costs the same whether you go two stops or twenty.  A language model's token does not work that way.

@@ -13,6 +13,9 @@ tethered_to:
 
 # What context actually is
 
+!!! abstract "In plain terms"
+    The model has no memory, so every time you send a message, the chat sends it the entire conversation from the first message on.  That re-sending is why twice as many turns costs roughly four times as much.  It is also why a long conversation loses its beginning once it passes the chat's limit, with no warning.  If an assistant that worked well starts ignoring what you set up early on, start a new conversation and say the important part again.
+
 ## The question
 
 Most people work out eventually that something called *context* exists, that it has a size, and that running out of it is bad.  Almost nobody is told what context is, so most people build a mental model from the symptoms.

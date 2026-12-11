@@ -12,6 +12,9 @@ tags: [research-computing, testbed, bare-metal, hands-on-training]
 
 # Testbeds, for real servers you can rebuild
 
+!!! abstract "In plain terms"
+    Testbeds funded by the National Science Foundation lend out real servers, networks and virtual machines for free, so you can install a system, break it and start again.  Chameleon reserves a whole server by the hour, CloudLab wires several together for labs, FABRIC is for networking research, and Jetstream2 runs virtual machines through ACCESS.  On Chameleon, CloudLab and FABRIC, a faculty or senior staff member opens the project and adds students, so a student starts by asking an instructor or advisor.
+
 A testbed lends you machines to experiment on, with full control.  On a testbed you can install an operating system on a real server, break it, and start again.  The National Science Foundation funds several testbeds for research and teaching, and none of them charges money.
 
 Each testbed's own pages were read for this page on 2026-11-29.

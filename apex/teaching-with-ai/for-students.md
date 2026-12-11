@@ -11,6 +11,9 @@ tags: [accountability, ai-literacy, critical-evaluation, hallucination, disclosu
 
 # Using AI well in your coursework
 
+!!! abstract "In plain terms"
+    You are fully responsible for what you submit, whatever helped you write it, and "the AI told me that" is no defense.  Before you use AI on a task, ask whether it helps you get better at what the assignment is for or lets you skip it.  Check every source you cite by resolving its DOI and finding the claim in the source itself, and where your course allows AI, say what tool you used, what for, and what you changed.  A detector score is not evidence, so keep your drafts.
+
 ## The one rule everything else follows from
 
 **You are fully responsible for what you submit.  A model cannot accept blame; only a person can.**

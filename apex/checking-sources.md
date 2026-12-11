@@ -11,6 +11,9 @@ tags: [accountability, source-verification, critical-evaluation, hallucination, 
 
 # Checking a source
 
+!!! abstract "In plain terms"
+    Check any source an assistant gives you before you put your name on it.  Published studies found models fabricating anywhere from about one citation in five to nine in ten, and in one study 45.4% of citations to real papers had errors, so confirming a paper exists is only the first check.  Search the title in quotes, resolve the DOI and confirm the title matches, then find the claim in the source itself and not the abstract.  Keep a note of the link and the supporting sentence for each source.
+
 ## The principle this rests on
 
 **You are fully responsible for what you put your name on.  A model cannot accept blame; only a person can.**

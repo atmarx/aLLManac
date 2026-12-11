@@ -17,6 +17,9 @@ tethered_to:
 
 # If you teach a course
 
+!!! abstract "In plain terms"
+    Running a course here creates records about identifiable students, and the obligations that come with them are yours.  Agent sharing is on in every course and conversation share links are on until you turn them off, so settle with your class in week one what should not circulate, and attach no answer keys to an agent.  Agent actions are off by default, and once they are on, no domain list can stop them entirely.  Backups can't be restored yet, so plan as if there were none.
+
 Running a course here generates records about identifiable students: what they asked, what they built, how much they used, and when.  Those records are about students, maintained by the university, and produced by your coursework.  The obligations that come with them were already yours.  The platform makes those obligations concrete and gives you switches that affect them.
 
 Nothing here claims what the law requires in your specific situation.  That is a question for your institution's counsel and privacy office.

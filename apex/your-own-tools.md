@@ -16,6 +16,9 @@ tethered_to:
 
 # Can my course use its own tools?
 
+!!! abstract "In plain terms"
+    Your course's chat can call an outside tool, such as a department's database, through an MCP server.  Outside servers are blocked until your operators allow that server's domain for your course, and whatever the model sends the server leaves the platform, so settle whether students' work may go there before you ask.  Every tool you attach to an agent also costs tokens on every turn, so attach only the ones the agent needs.
+
 A chemistry instructor wants the lab assistant agent to look up compounds in a database the department already runs.  A data-science course wants its agent to query a class dataset instead of a pasted CSV.  Both are reasonable, and both are what an **MCP server** is for: a small service that offers tools to a model, such as "search this catalog" or "run this query", so the agent can call them mid-conversation.
 
 A course on {{PLATFORM}} can use an MCP server.  Setting one up takes one request to your platform operators, and a few decisions you should make before you send it.

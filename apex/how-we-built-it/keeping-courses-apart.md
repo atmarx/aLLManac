@@ -17,6 +17,9 @@ tethered_to:
 
 # How do you keep the courses apart?
 
+!!! abstract "In plain terms"
+    {{PLATFORM}} keeps courses apart by giving each course its own instance: its own chat container, database, search index, document store, admin panel and hostname, rendered by the provisioner from one course record.  No query in the chat software crosses courses, and each instance has only its own course's credentials.  The gap left open is the shared Mongo server, which asks for no password, so code running on the internal network could read every course's chat history.  The bill is five containers per course, a fleet to upgrade and a rendering layer.
+
 ## The question
 
 The platform serves a dozen courses and a few hundred students.  Course A must not see course B's conversations, agents, or uploaded files.

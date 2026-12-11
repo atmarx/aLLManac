@@ -18,6 +18,9 @@ tethered_to:
 
 # How does {{PLATFORM}} work?
 
+!!! abstract "In plain terms"
+    A message you type in your course's chat passes a meter on its way to a model, and the answer comes back the same way.  You sign in with your campus SSO, and the platform never sees your password.  Each course has its own copy of the chat software and its own database, so nobody in another course can see your work.  For every question the meter checks the budget and writes one ledger line: who asked, which model, how many tokens and what it cost, without what you said.
+
 Follow one message.  You type a question in your course's chat, it passes a meter on its way to a model, and the answer comes back the same way.  Three places write something down, and the picture says what.
 
 <!-- map: one-message -->

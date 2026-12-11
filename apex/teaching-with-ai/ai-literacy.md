@@ -11,6 +11,9 @@ tags: [ai-literacy, accountability, critical-evaluation, hallucination, source-v
 
 # AI literacy as a learning objective
 
+!!! abstract "In plain terms"
+    Large language models produce large amounts of language: a page in seconds that takes minutes to read properly, written just as fluently whether it is right or wrong.  Nobody can answer for text they haven't read, so the practical fix is to generate less and read at the speed reading takes.  Teach it by assigning something the model gets confidently wrong, asking students to list an answer's assumptions, and capping length.  Aim for calibration, and avoid both prompt-engineering trivia and blanket cynicism.
+
 ## Start with what the name says
 
 **Large language models produce large amounts of language.**  The name of the tool describes its main hazard.  Most people read past it now that the name is familiar.

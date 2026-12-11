@@ -10,6 +10,9 @@ tags: [assessment-design, accountability, academic-integrity, syllabus-policy, a
 
 # Designing assignments
 
+!!! abstract "In plain terms"
+    Before you write any rule about AI, name the capability an assignment is meant to observe.  AI short-circuits some assignments, scaffolds others, and barely touches a third group, which you can leave alone.  An assignment the model can do needs to change: assess the level above it, move it into conditions you control, ask for the process behind the product, or make the AI use the assignment.  Rework the two or three worst mismatches first, and don't rewrite the whole course at once in August.
+
 ## The question that comes first
 
 Before writing any rule about AI, name **the capability the assignment is meant to observe.**  The capability is different from the deliverable, which is the thing the student hands in.

@@ -12,6 +12,9 @@ tags: [research-computing, high-throughput-computing, national-cyberinfrastructu
 
 # The Open Science Pool, for thousands of small jobs
 
+!!! abstract "In plain terms"
+    The Open Science Pool runs large numbers of small, independent jobs on spare computers at U.S. campuses, with no proposal, no allocation and no cost.  It suits work cut into jobs of about one core and under ten hours, such as a parameter sweep or the same analysis over thousands of images or texts.  It is a poor fit for MPI, long jobs that can't save their place, and licensed software.  Apply online, then talk with an OSG facilitator, who approves your account and tells you where to log in.
+
 The Open Science Pool, or OSPool, is a shared pool of computers that campuses and government centers across the United States lend out when they would otherwise sit idle.  The OSG Consortium runs it.  The OSPool asks for no proposal, awards no allocation and charges nothing.
 
 The OSG's own pages were read for this page on 2026-11-29.  Check [osg-htc.org](https://osg-htc.org/) for anything you plan around.

@@ -11,6 +11,9 @@ tags: [accountability, academic-integrity, detection, equity, assessment-design,
 
 # Integrity and detection
 
+!!! abstract "In plain terms"
+    AI detectors are unreliable, and they fail hardest on non-native English writers: in a Stanford study, seven detectors flagged 61.3% of such essays as AI-generated on average.  Never open an integrity case or tell a student they cheated on a detector score alone, and treat a score as a reason to talk.  Check the sources instead, confirming that cited work exists and says what the citation claims, and make the process visible.  Where you allow AI, ask for a one-line disclosure.
+
 The instinct when a new tool can produce coursework is to look for a tool that detects it.  The evidence on AI detectors is unusually clear, and it shows an equity problem.
 
 The detection framing is a dead end in any case.  Detection asks *how was this produced*, and that question is already unanswerable and getting harder to answer.  Faculty and staff use these tools daily, and a standard that nobody applies to themselves will not hold up in a classroom.  The question that still works is *do you stand behind this*.  See [the accountability principle](index.md#the-principle-underneath-all-of-it).

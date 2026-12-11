@@ -16,6 +16,9 @@ tethered_to:
 
 # Building with code
 
+!!! abstract "In plain terms"
+    Scripts, notebooks and coding agents call the same gateway the chat uses, and they identify themselves with a key.  The key is yours: one per person per course, with everything it spends recorded under your name.  Through a key the gateway doesn't trim long requests, so your key's budget is the limit.  Before you hand code to an agent, set up version control and tests, which matter more than the harness or model you pick, and remember that you are responsible for what the agent does.
+
 The chat window is one way to use the models.  A Python script, a notebook, or a coding agent running in your terminal sends its requests to the same place the chat does: the **gateway**, the one address in front of every model on the platform.  The chat window identifies you to the gateway automatically.  Code has to identify itself with a key.
 
 What changes when you use code instead of the chat window:

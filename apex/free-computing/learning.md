@@ -12,6 +12,9 @@ tags: [hands-on-training, kubernetes, bare-metal, research-computing]
 
 # Free places to learn Docker, Kubernetes, Linux and clusters
 
+!!! abstract "In plain terms"
+    You can start practicing Docker, Kubernetes, the command line, Git and cluster computing today, for free and with no proposal.  Play with Docker and Play with Kubernetes have shut down, so use Docker Learn and Killercoda.  Docker or minikube on your own laptop teaches most of the rest, and Software Carpentry and HPC Carpentry cover the shell, Git and clusters.  Student cloud credits are enough to learn on, and some accounts charge real money once the credit is gone.
+
 Every resource on this page is free to start with and needs no proposal.  Each resource's own pages were read on 2026-11-29.  Free offers are withdrawn without much notice, so if a site on this page asks you for money, it has changed since then.
 
 ## Where to start, by what you want to learn

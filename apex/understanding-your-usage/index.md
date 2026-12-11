@@ -14,6 +14,9 @@ tethered_to:
 
 # Understanding your usage
 
+!!! abstract "In plain terms"
+    The context is your whole conversation, sent to the model again from the top every time you press enter.  The model keeps no memory between turns, and every number in your usage report follows from that one fact.  Your usage numbers are yours: nobody ranks them, compares them with a classmate's, or sizes anyone's budget by judging their questions.  A usage report can say exactly what a question cost, and nothing in it records what the question was worth.
+
 Most people start with the same wrong idea about context, and that idea makes the rest of the usage numbers confusing.
 
 The common belief is that context is a container somewhere inside the model: a tank, or a working memory you cannot see, which fills up as you talk and occasionally has to be emptied.  The tank picture explains a lot of what people see.  The assistant does seem to forget things from earlier, long conversations do get more expensive, and something does appear to be filling up.

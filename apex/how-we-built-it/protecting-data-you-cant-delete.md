@@ -25,6 +25,9 @@ tethered_to:
 
 # How do you protect data you can't delete?
 
+!!! abstract "In plain terms"
+    Deleting a student's course data is a legal question first.  FERPA gives students rights to inspect and amend their records and no right to deletion, and the rules that bind day to day are state statutes and the institution's own data classification, which someone with authority registers for each system.  Inventory what a system stores, classify it, then map controls.  On {{PLATFORM}}, restore isn't built, ordinary conversations never expire and nothing removes one student's material, so a request to delete everything can't be met in full yet.
+
 The email arrives in May, a week after grades post.  *"Please delete everything I typed into the course chat this term."*
 
 The request is reasonable.  It contains three questions: whether anybody is obliged to delete the data, whether anybody is allowed to, and whether the system can.  The third question is the easiest, and it is the one engineers start with.
@@ -117,7 +120,7 @@ The costs of treating coursework as high risk:
 The open gaps in data protection are kept up to date against the running system.  A real gap list teaches more than a finished story, and the next cohort can close these gaps.
 
 !!! warning "Open gaps: backups, retention and deletion"
-    - **Restore is not built.**  `just backup` runs two bundles off the box and keeps 7 daily, 4 weekly and 6 monthly copies.  `just restore` and the drill that proves it have not shipped, and the spec's own rule is that a backup nobody has restored from is a rumor.  So by our definition there are no backups yet.
+    - **Restore is not built.**  `just backup` runs two bundles off the box and keeps 14 days of copies (`BACKUP_KEEP_DAYS`).  `just restore` and the drill that proves it have not shipped, and the spec's own rule is that a backup nobody has restored from is a rumor.  So by our definition there are no backups yet.
     - **No retention policy, so no expiry.**  Ordinary conversations stay until an operator removes them.  The only thing that deletes itself is a *temporary chat*, on the chat software's shipped default of 30 days.  That default was read from the source at our pinned version and has not yet been watched expiring.
     - **No per-student deletion path.**  Nothing walks a course database and removes one person's material.
     - **The backups would outlive a deletion anyway**, for up to 14 days, and a restore is all-or-nothing.  [Backups](../your-data/how-long-we-keep-it.md#backups) has both.

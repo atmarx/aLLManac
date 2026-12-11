@@ -15,6 +15,9 @@ tethered_to:
 
 # Designing an agent
 
+!!! abstract "In plain terms"
+    A good agent has one job, one audience, and instructions written as direct rules: its role, its sources, how it helps, what it refuses, and its tone.  Anyone who can chat with an agent can get it to repeat its files, so never attach answer keys, unreleased exams, graded work or anything about identifiable students.  Use files with headings, since a scanned PDF gives the agent nothing to find.  Test it before you share it.  The Agent Design Guide in the {{PLATFORM}} chat can draft one with you.
+
 [Using it in a course](user-guide.md#part-1-your-first-agent) shows where the Agent Builder is and what each of its fields does.  Designing an agent is about what goes into those fields: what the agent is for, what its instructions say, which files it gets, and how to tell whether it works.
 
 The Agent Design Guide can walk you through the design in a conversation.  It is one of the guides in the {{PLATFORM}} chat, in the selector at the top.  The Agent Design Guide asks what your agent is for, then drafts a name, a description, instructions and conversation starters for you to paste into the Agent Builder.  The guide never creates or changes an agent itself.  You paste the draft, and the agent is yours.

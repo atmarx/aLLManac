@@ -17,6 +17,9 @@ tethered_to:
 
 # Your API key
 
+!!! abstract "In plain terms"
+    Ask the Coder Guide in the {{PLATFORM}} chat for your API key, which comes with the gateway address.  You get one key per person per course, with your name on every request and a budget of its own, the fuse ($20 unless your deployment or course sets another number).  A spent fuse never resets by itself, and rotating the key won't refill it, so ask your instructor to raise it.  Treat the key like a password, keep it in an environment variable, and rotate it as soon as it leaks.
+
 ## Getting it
 
 Open the **{{PLATFORM}} chat**, where the guides are.  This is a different address from your course's chat.  Pick the **Coder Guide** and ask for your key.  If you are in more than one course, the guide asks which one.

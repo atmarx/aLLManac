@@ -14,6 +14,9 @@ tethered_to:
 
 # Which harness should I use?
 
+!!! abstract "In plain terms"
+    The same model can gain or lose tens of points depending on the harness around it, so choose a pairing of model and harness for your goal.  The model sets the upper limit, and the harness decides how much of it you get.  If you don't know where to start, start with pi, one of the two harnesses run on this platform.  pi never asks before it acts, so start it read-only or in a container.  Write down both versions, and test a pairing on your own task.
+
 Terminal-Bench 2.0 ran one model, GPT-5, through four different harnesses on the same benchmark of terminal tasks:
 
 | Harness | Score |

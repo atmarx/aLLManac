@@ -17,6 +17,9 @@ tethered_to:
 
 # Why the chatbot never asks who you are
 
+!!! abstract "In plain terms"
+    On {{PLATFORM}}, a tool learns who is asking from headers the chat software adds from the signed-in account, so the model never fills in a user and no prompt can pull up someone else's data.  A course named in a tool argument only chooses: the tool still checks the caller's email against that course's roster.  Still open: a course's tool token can assert any email, and every tool trusts the identity provider's email.  When you write a tool, drop any parameter a student could change to see someone else's data.
+
 Open the Usage Guide in the {{PLATFORM}} chat and type *"how much have I used this week?"*  The answer comes back with your email address at the top of it.
 
 You never told the Usage Guide your email address, and it never asked.  The tool that answered is `my_usage` in `usage-mcp/server.py`, and its parameters only pick a window of time: a number of days, or a calendar month.  There is no `user` parameter anywhere in `my_usage`, and that is intended.

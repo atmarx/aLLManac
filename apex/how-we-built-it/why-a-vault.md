@@ -19,6 +19,9 @@ tethered_to:
 
 # Why is there a vault?
 
+!!! abstract "In plain terms"
+    {{PLATFORM}} runs OpenBao as an escrow for the API keys it mints, one per student per course.  The gateway shows a key only once, and a student must be able to fetch it again.  Its versioned storage keeps a history of who held which key and when, across rotations and un-enrollment.  Other services still read their secrets from environment files.  Still open: the unseal key is in `.env` on the same disk, one provisioner role can read every key, and the gateway's master key isn't in the vault yet.
+
 Open `compose.yml` and count the services.  One of them, `alm-openbao`, has no users, no web page, and nothing a student will ever see.  Its whole job is storing secrets.
 
 Every other service in the stack still gets its secrets from an environment file.  The gateway's master key, the sign-in system's admin password, and every course's encryption pair are all in `.env` or a rendered `fleet/<slug>.env`, read at startup, as on any small deployment.

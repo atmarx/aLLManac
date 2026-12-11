@@ -11,6 +11,9 @@ tags: [cost-intuition, token-economy, context-window, metering, ai-literacy, equ
 
 # What actually costs something
 
+!!! abstract "In plain terms"
+    Starting a new conversation when the subject changes saves more than every other habit combined, since the whole conversation is re-sent on every turn.  Next, paste only what the question needs, then pick a sensibly priced model.  Writing your questions tersely saves almost nothing and risks a misread answer that costs a whole extra turn.  Tight wording pays in an assistant's instructions, which go out with every request.  None of this measures whether a question was worth asking, so don't let cost talk you out of one.
+
 Advice about using these tools economically mixes things that matter enormously with things that are rounding error, and presents them all with the same confidence.  The levers that change your usage, ranked largest first, are: starting a new conversation when the subject changes, not pasting more than the question needs, choosing the model, and phrasing the question.  They are the same levers whether the cost lands on you, on a budget someone set for you, or on your institution.
 
 Each lever follows from one fact, explained in [what context actually is](context-is-the-conversation.md): the whole conversation is re-sent to the model on every turn.

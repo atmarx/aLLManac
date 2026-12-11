@@ -19,6 +19,9 @@ tethered_to:
 
 # Using {{PLATFORM}} in a course
 
+!!! abstract "In plain terms"
+    Anyone in a course can build an agent in the Agent Builder: a name, instructions, knowledge files and a model.  A team shares one agent by giving its group the Editor role, and each member must sign in once before the instructor can add them to that group.  Nothing you share is visible outside your course, and anyone who can chat with an agent can get it to reveal its files.  For code, ask the Coder Guide in the {{PLATFORM}} chat for your key and treat it like a password.
+
 *For the people teaching with {{PLATFORM}}, and the students building on it.*
 
 Your class has its own AI service on {{PLATFORM}}, run by your campus on campus models.  A whole team can build **one shared assistant together**, and every token is recorded on a ledger your course can see.  Working in a course on {{PLATFORM}} comes down to three things:

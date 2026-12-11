@@ -19,6 +19,9 @@ tethered_to:
 
 # What happens when a course is created?
 
+!!! abstract "In plain terms"
+    Nothing exists until an operator approves the course you asked for in the {{PLATFORM}} chat and sets its budget.  Then the course service makes five things: a separate chat with its own database, its own sign-in entry with a staff role and a member role, a budget for the term with a key, a copy of that key in the vault, and a web address with a certificate, plus an admin panel only staff can open.  A new course has staff and no students until your class list goes in.
+
 You ask for a course in the {{PLATFORM}} chat, and an operator approves it and sets its budget.  Nothing exists until the operator says yes.  The picture shows what the course service makes then.
 
 <!-- map: new-course -->

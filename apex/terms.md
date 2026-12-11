@@ -16,6 +16,9 @@ tethered_to:
 
 # Terms of use
 
+!!! abstract "In plain terms"
+    Using {{PLATFORM}} means agreeing to its terms.  It is for coursework, teaching and learning how these tools work, under your institution's rules on acceptable use and academic integrity and your instructor's AI policy.  Your sign-in and your API key are yours alone, every request is recorded against your email address, and getting around a budget, limit or setting is off limits.  A model's answer can be wrong, so check what matters, and keep your own copy of anything you would hate to lose.
+
 <!-- until-adopted -->
 !!! warning "This is a draft that no institution has adopted yet"
     You are reading the generic text that ships with the platform.  It describes how the platform behaves.  It is not legal text, and nobody's counsel has approved it.  This box goes away when the institution running this deployment dates its terms.

@@ -18,6 +18,9 @@ tethered_to:
 
 # Who can see it
 
+!!! abstract "In plain terms"
+    Each course runs its own copy of the chat with its own database, so nobody in another course can see your work.  Inside your course, assume your instructor can read what you write, and the people who run the servers can get to everything, limited only by policy.  Nothing you make is shared until you share it, and a shared agent shares its knowledge files.  A hosted model, a course's source search and agent actions can each send material off institutional hardware.
+
 Four groups can see what you write in {{PLATFORM}}: you, your instructor, the people who run the servers, and anyone you or your instructor chooses to let in.  Two more can see it in specific cases.  The company behind a hosted model can, if your course uses one.  When you file a problem report that quotes your exchange, the platform operators read the full report on the server.
 
 ## Signing in

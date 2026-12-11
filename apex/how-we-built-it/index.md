@@ -11,6 +11,9 @@ tags: [rendered-config, tenancy, secrets-management, isolation, accountability]
 
 # How we built it
 
+!!! abstract "In plain terms"
+    The How we built it pages record the decisions behind {{PLATFORM}} as teaching documents, for people learning to build and run systems like it: keeping courses apart, why there is a vault, where a tool gets the user's identity, and how to protect data you can't delete.  Each one follows the same six beats, from the question to an exercise you can try.  Beat 5, what is still wrong with it, is kept current against the running system, so report any beat 5 that describes a problem already fixed.
+
 ## Why this section exists
 
 The platform you are signed in to is also course material.

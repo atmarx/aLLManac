@@ -10,6 +10,9 @@ tags: [syllabus-policy, accountability, academic-integrity, disclosure, assessme
 
 # Your syllabus policy
 
+!!! abstract "In plain terms"
+    One course-wide AI rule fails, whether it bans AI or allows it.  Put the accountability principle in the syllabus (students are fully responsible for everything they submit) and print a permission level on each assignment, from no AI at all to AI use that is required and graded.  Tell students that disclosing their AI use never counts against them, and that a concern starts with a conversation and never with a detector score.  Your institution's integrity policy still governs, and a course policy can only narrow it.
+
 ## Why the single course-wide rule fails
 
 "No AI in this course" is unenforceable.  After the evidence in [Integrity and detection](integrity-and-detection.md), trying to enforce it is also indefensible.  You would be acting on detectors that misfire hardest against your non-native English speakers.

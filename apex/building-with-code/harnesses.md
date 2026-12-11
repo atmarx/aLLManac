@@ -15,6 +15,9 @@ tethered_to:
 
 # Coding harnesses
 
+!!! abstract "In plain terms"
+    A harness is the program that lets a model read files, run commands and edit code by running its tool calls in a loop.  Every step re-sends the whole transcript, so a harness reads far more tokens than it writes.  Point pi, opencode or Codex at the gateway address with your key in an environment variable, and set its context to the length the model is served with (ask your instructor).  On a campus model, tool calls are the likeliest failure, and a stall is a server problem to report.
+
 A model on its own can only produce text.  It cannot open a file, run your tests, or see what happened when it did.  A **harness** is the program that lets it do those things.  It gives the model a list of tools ("read a file," "run a command," "edit these lines"), and when the model answers with *"call this tool with these arguments"* instead of prose, the harness runs the tool and sends the result back.
 
 The harness repeats that exchange until the model says it is finished.  The repetition is what makes a model into an agent, and it is also the source of most of a harness's unexpected costs and behavior.

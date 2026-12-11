@@ -12,6 +12,9 @@ tags: [research-computing, allocation, national-cyberinfrastructure]
 
 # ACCESS credits and the clusters that take them
 
+!!! abstract "In plain terms"
+    ACCESS is a free National Science Foundation program that gives U.S. researchers and teachers time on university supercomputers, cloud systems and storage.  Faculty, staff and postdocs can lead a project of any size, graduate students can lead the two smallest with an advisor's letter, and undergraduates join a project someone else leads.  Start with an Explore request from your university email address, and allow two weeks for an answer.  Credits do nothing until you exchange them for one named system, which can take up to another week.
+
 ACCESS is a program of the U.S. National Science Foundation that gives researchers and teachers free time on supercomputers, cloud systems and storage run by universities across the country.  ACCESS costs nothing.  You ask for a project, the project is awarded credits, and you trade the credits for time on one system.
 
 ACCESS's own pages were read for this page on 2026-11-29.  Limits, rates and the list of systems change, so confirm a number on [allocations.access-ci.org](https://allocations.access-ci.org/) before you plan around it.

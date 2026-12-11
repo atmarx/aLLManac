@@ -12,6 +12,9 @@ tags: [research-computing, allocation, national-lab]
 
 # National lab supercomputers
 
+!!! abstract "In plain terms"
+    Academic researchers can get time on the largest computers in the United States, at Department of Energy laboratories and NSF centers, without paying.  Almost every project is led by a faculty member or a staff scientist, and a student joins a project their advisor leads.  Newcomers start small: a NERSC Exploratory award, a Director's Discretionary award at Argonne or Oak Ridge, an ACCESS project for TACC, or an NSF NCAR Exploratory allocation, which a graduate student can lead.  INCITE and ALCC are for code that already runs well at scale.
+
 The largest computers in the United States sit at Department of Energy laboratories and at centers funded by the National Science Foundation.  Academic researchers can get time on them without paying.  Each national lab has a small program a newcomer starts with and large competitions for work that is already proven.
 
 Each lab's own pages were read for this page on 2026-11-29.  Machines retire and programs change every year, so confirm on the lab's site before you plan around a detail.

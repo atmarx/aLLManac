@@ -17,6 +17,9 @@ tethered_to:
 
 # When it breaks
 
+!!! abstract "In plain terms"
+    Several gateway errors look like a broken key when the key is fine.  An error that names a model means your key isn't allowed that model, and rotating picks up the course's current list.  A budget error means your fuse or the course's budget ran out, and waiting won't reset either.  A 429 means the model's server was busy, and the platform never limits how often you send.  If nothing fits, tell a guide in the {{PLATFORM}} chat the model, the exact error and the time, but never your key.
+
 Work down the error tables from the top.  The first row that matches is almost always the answer.  The first table covers errors your code gets from the gateway.  The second covers what the Coder Guide says when you ask for your key.
 
 ## Errors from the gateway
