@@ -73,8 +73,10 @@ SECTIONS = {
     "with-python.txt": "# PROGRAMS\nYou also have run_python.\n\n[RUN_PYTHON]",
     "run-python.txt": "# THE TOOL\nIt runs [WHERE_THE_PROGRAM_RUNS].",
     "show.txt": "# INTERACTIVE PAGES\nshow draws a page.",
+    "draw.txt": "# PICTURES\nSay \"Image generated with [ASSISTANT_NAME]\".",
 }
 ALL = {"errands-clock", "errands-compute", "errands-show", "errands-web"}
+DRAWS = ALL | {"errands-images"}
 
 
 @pytest.fixture
@@ -114,13 +116,44 @@ def test_a_course_call_carries_no_person(tmp_path, monkeypatch, box):
     # neither: a hand-added server that types one gets no further than this.
     conf = _render(tmp_path, monkeypatch, {"name": "Chem 101"})
     for name in ("almanac-clock", "almanac-python", "almanac-show"):
-        assert "headers" not in conf["mcpServers"][name]
+        # X-Course proves nothing; it's for sharing compute's workers.
+        assert conf["mcpServers"][name]["headers"] == {"X-Course": "c1"}
+
+
+def test_a_course_pays_for_its_pictures(tmp_path, monkeypatch, box):
+    # xram, 12-11: drawing is recorded against the person and the course, so
+    # the picture is paid with the course's own key, as its chat is.
+    box(DRAWS)
+    conf = _render(tmp_path, monkeypatch, {"name": "Chem 101", "errands": ["images"]})
+    assert _spec(conf)["mcpServers"] == ["almanac-images"]
+    h = conf["mcpServers"]["almanac-images"]["headers"]
+    assert h["X-Gateway-Key"] == "${COURSE_SERVICE_KEY}"
+    assert h["X-User-Email"] == "{{LIBRECHAT_USER_EMAIL}}"
+    assert "PLATFORM" not in _spec(conf)["preset"]["promptPrefix"]
+    assert conf["endpoints"]["custom"][0]["models"]["default"] == ["almanac-chat"]  # not in the picker
+
+
+@pytest.mark.parametrize("errands,profiles,drawn", [
+    (["clock", "images"], ALL | {"errands-images"}, True),
+    (["clock", "images"], ALL, False),           # the box doesn't draw
+    (None, ALL | {"errands-images"}, False),     # not a default: pictures cost money
+])
+def test_the_team_may_draw_only_where_the_course_does(box, errands, profiles, drawn):
+    from planes import courses as planes_courses
+    box(profiles)
+    course = {"name": "Chem 101", "models": ["almanac-chat"]}
+    if errands is not None:
+        course["errands"] = errands
+    team = planes_courses.gateway_models(course, {"courses": {}})
+    assert (config.IMAGES_MODEL in team) == drawn
+    assert planes_courses.course_models(course, {"courses": {}}) == ["almanac-chat"]  # students' keys
 
 
 @pytest.mark.parametrize("listed,profiles,want", [
     ([], ALL, None),                                     # the record says none
     (None, set(), None),                                 # the box runs none
     (["web", "compute"], ALL, ["almanac-python"]),       # web isn't offered to courses
+    (["images"], ALL, None),                             # nor drawing where the box doesn't draw
     (["show", "clock"], ALL, ["almanac-clock", "almanac-show"]),  # order is the render's
     (None, {"errands-clock"}, ["almanac-clock"]),        # only what the box runs
 ])

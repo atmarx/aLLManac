@@ -58,8 +58,11 @@
 #           Python with graphs, and an interactive page; nothing leaves the
 #           building for any of them.  A course gets one only where the box
 #           runs it (its errands-<name> profile) — admin-guide.md, "Errands in
-#           a course".  `web` and `images` aren't offered to courses yet.
-#           Write `errands: []` for none.  About 3,000 tokens of every turn.
+#           a course".  Add `images` to let the course draw: each picture
+#           is paid from the course's pool, under the person who asked, and
+#           `just course <slug>` allows the image model on its key.  `web`
+#           isn't offered to courses yet.  Write `errands: []` for none.
+#           About 3,000 tokens of every turn.
 
 courses:
   engr301-2026fall:

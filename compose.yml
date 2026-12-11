@@ -454,6 +454,9 @@ services:
       # includes the errands (docs/admin-guide.md, "Errands in a course").
       BOX_PROFILES: "${COMPOSE_PROFILES:-}"
       INSTITUTION_NAME: "${INSTITUTION_NAME:-}"   # the clock's "where the institution is"
+      # The image model a course that draws is allowed on its team and service
+      # key (planes/courses.py, gateway_models): the errands' own setting.
+      ERRANDS_IMAGES_MODEL: "${ERRANDS_IMAGES_MODEL:-}"
     volumes:
       # DIRECTORY mounts throughout: the registrar writes atomically (tmp +
       # rename), and single-file binds both pin the old inode for readers

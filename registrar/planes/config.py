@@ -196,6 +196,12 @@ COURSE_ERRANDS = {
                 "title": "Python", "prompts": ["with-python.txt"]},
     "show": {"server": "show", "host": "errands-show", "timeout": 15000,
              "title": "Show", "prompts": ["show.txt"]},
+    # Not a default: each picture costs the course money.  `pays`: the mount
+    # sends the course's own gateway key and the person, so the picture bills
+    # the course's pool and the person, as its chat does (xram, 2026-12-11),
+    # and the course's team and service key are allowed IMAGES_MODEL.
+    "images": {"server": "images", "host": "errands-images", "timeout": 150000,
+               "title": "Images", "prompts": ["draw.txt"], "pays": True},
 }
 
 # Errands that exist and aren't offered to a course yet, and why.
@@ -203,8 +209,6 @@ NOT_YET_ERRANDS = {
     "web": "the open web needs a per-course token and the image wall proven "
            "on the course's host first, and classes get scholarly sources "
            "(sources:) rather than the open web",
-    "images": "a course's pictures would be billed to the errand's own key, "
-              "not to the course",
     "handoff": "a course has one mode, so there is nothing to hand to",
 }
 
@@ -213,6 +217,10 @@ NOT_YET_ERRANDS = {
 # it includes the errands; COMPOSE_PROFILES reaches the registrar unchanged.
 ERRANDS_PROMPTS = os.environ.get("ERRANDS_PROMPTS", "/errands-prompts")
 BOX_PROFILES = {p.strip() for p in os.environ.get("BOX_PROFILES", "").split(",") if p.strip()}
+# The image model the images errand draws with (the errands' own
+# ERRANDS_IMAGES_MODEL), which a course carrying `images` is allowed at the
+# gateway: on its team and its service key, never on a student's own key.
+IMAGES_MODEL = os.environ.get("ERRANDS_IMAGES_MODEL", "").strip() or "MAI-Image-2.7-Flash"
 # The clock's "where the institution is", filled into its prompt section.
 INSTITUTION_NAME = os.environ.get("INSTITUTION_NAME", "").strip() or "the institution"
 

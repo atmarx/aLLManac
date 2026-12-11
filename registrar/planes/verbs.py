@@ -31,6 +31,7 @@ from .courses import (
     address_map,
     clean_name,
     course_models,
+    gateway_models,
     course_state,
     deployment_error,
     load_courses,
@@ -404,7 +405,9 @@ async def ensure_course(slug: str) -> dict:
     courses = load_courses()
     course = courses["courses"][slug]
     open_or_raise(slug, course)
-    models = course_models(course, courses)
+    # The team and the service key also get the image model when the course
+    # draws (gateway_models); students' own keys keep course_models.
+    models = gateway_models(course, courses)
     summary: dict = {"slug": slug}
     async with httpx.AsyncClient(timeout=30) as cx:
         await ll_ensure_team(cx, slug, course["name"],

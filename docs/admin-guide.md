@@ -550,13 +550,13 @@ DNS: point `*.<ALMANAC_DOMAIN>` at the box once and every future course is cover
 
 ### Errands in a course: the tools a question needs
 
-A course chat carries the time (`clock`), Python with graphs (`compute`) and interactive pages (`show`) by default, on its "Course chat" spec, so the tool is there when someone's question needs it.  They come from the Errands package beside the platform, and a course gets one only where the box runs it.  A box without the errands renders its courses exactly as before.  What each one sends, and why a course gets no `web` or `images` yet, is in the errands checkout's README, "In a course".
+A course chat carries the time (`clock`), Python with graphs (`compute`) and interactive pages (`show`) by default, on its "Course chat" spec, so the tool is there when someone's question needs it.  They come from the Errands package beside the platform, and a course gets one only where the box runs it.  A box without the errands renders its courses exactly as before.  What each one sends, and why a course gets no `web` yet, is in the errands checkout's README, "In a course".
 
 **Once per box:**
 
 1. **Check the kernel** (`uname -r`).  `compute` needs 6.12 or newer for its sandbox; on an older kernel, leave `errands-compute` out of the profiles in step 3 and courses get the other two.
 2. **Clone the errands beside the platform**: `git clone <the errands repository> errands`.  `errands/` is gitignored here.
-3. **In `.env`:** the errands' `env.snippet` lines, plus `errands-clock,errands-compute,errands-show` added to `COMPOSE_PROFILES`.  Set `ERRANDS_CLOCK_HOME_ZONE` to the institution's zone (`America/New_York`) and `INSTITUTION_NAME` to its name.  `ERRANDS_COMPUTE_WORKERS` is how many programs run at once across every course on the box; size it, and `ERRANDS_COMPUTE_MEM` with it (2 GiB a worker), for a class all running Python in the same minute.
+3. **In `.env`:** the errands' `env.snippet` lines, plus `errands-clock,errands-compute,errands-show` added to `COMPOSE_PROFILES`.  Set `ERRANDS_CLOCK_HOME_ZONE` to the institution's zone (`America/New_York`) and `INSTITUTION_NAME` to its name, quoted (`INSTITUTION_NAME="Example University"`): unquoted, the space stops every `just` recipe.  `ERRANDS_COMPUTE_WORKERS` is how many programs run at once across every course on the box; size it, and `ERRANDS_COMPUTE_MEM` with it (2 GiB a worker), for a class all running Python in the same minute.
 4. **In `site/compose.yml`:** include the errands, and give the registrar their prompts:
 
     ```yaml
@@ -573,6 +573,8 @@ A course chat carries the time (`clock`), Python with graphs (`compute`) and int
 6. **`just course-check`.**  Any line naming `errands` says which course doesn't get which tool here, and why.
 
 **Check it:** in a course, ask "What time is it in Tokyo?" and then "Plot y = sin(x) from 0 to 2π."  Each answer should show a tool call before the reply.  No call at all means the course's tools were dropped from the turn: the course record's `capabilities` lacks `tools`, which `course-check` also says.
+
+**Drawing, per course.**  `images` isn't a default, because every picture costs the course money (about a cent with `MAI-Image-2.7-Flash`, 3.5 with `MAI-Image-2.7`).  A course that draws pays with its own gateway key, so each picture comes out of the course's pool, stops at its budget, and shows on its `platform_usage` row and its FOCUS statement under the person who asked.  Once per box: the image routes in `site/litellm/config.yaml` and `errands-images` in the profiles (the errands' `images/README.md`, "On the gateway"; the errand's own key is for the testbench and isn't needed for courses).  Then per course: add `images` to its `errands:`, run `just course <slug>` so its team and service key are allowed the image model (students' own keys aren't), and `just render`.
 
 **Per course:** `errands:` in its record (`registrar/courses.example.yaml`).  `[]` for none, or a shorter list; `just course-check`, then `just render`.  The tools cost about 3,000 tokens of every turn in the course, so a course on a small local model (`context_tokens` under 32,000) gets a warning.
 

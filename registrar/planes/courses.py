@@ -22,6 +22,7 @@ from .config import (
     DEFAULT_ERRANDS,
     NOT_YET_ERRANDS,
     errands_on_box,
+    IMAGES_MODEL,
     DEFAULT_COURSE_BUDGET,
     DEFAULT_FUSE,
     EMAILISH_RE,
@@ -623,6 +624,10 @@ def validate_courses() -> tuple[list[str], list[str]]:
                 warnings.append(f"{where}.errands: the course has no `tools` capability, "
                                 f"so LibreChat drops the errands' tools from every turn "
                                 f"without a word")
+            if "images" in got:
+                warnings.append(f"{where}.errands: 'images' — each picture is about one "
+                                f"to four cents from the course's pool ({IMAGES_MODEL}); "
+                                f"`just course {slug}` allows the model on its key")
             if got and ctx < 32000:
                 warnings.append(f"{where}.errands: the tools' prompt sections and "
                                 f"schemas take about 3,000 tokens of every turn, and "
@@ -684,6 +689,17 @@ def _billing_findings(where: str, b, errors: list, warnings: list) -> None:
     if pi and not EMAILISH_RE.match(pi):
         warnings.append(f"{where}.pi_email: {pi!r} doesn't look like an email "
                         "address — OpenChargeback mails statements to it")
+
+
+def gateway_models(course: dict, courses: dict) -> list[str]:
+    """What the course's team and service key may call: its chat models, and
+    the image model when the course carries `images` here.  Not a student's
+    own key, and not the chat's picker: those stay course_models."""
+    models = course_models(course, courses)
+    got, _ = errands_on_box(course.get("errands", DEFAULT_ERRANDS))
+    if any(COURSE_ERRANDS[x].get("pays") for x in got) and IMAGES_MODEL not in models:
+        models.append(IMAGES_MODEL)
+    return models
 
 
 def course_models(course: dict, courses: dict) -> list[str]:

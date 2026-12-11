@@ -30,7 +30,7 @@ import tempfile
 # holds no credential and calls nothing — importing it here is a constant
 # lookup, not a plane reaching across the seam.
 from planes.config import (CHAT_HOST, COURSE_ERRANDS, DEFAULT_CAPABILITIES, DEFAULT_CONTEXT_TOKENS,
-                           DEFAULT_ERRANDS, ERRANDS_PROMPTS, INSTITUTION_NAME,
+                           DEFAULT_ERRANDS, ERRANDS_PROMPTS, INSTITUTION_NAME, PLATFORM,
                            WITHHELD_CAPABILITIES, errands_on_box)
 
 OUT_FLEET = os.environ.get("OUT_FLEET", "/out/fleet")
@@ -282,6 +282,8 @@ def errands_prompt(mounted: list[str]) -> str:
     text = "\n\n".join(parts)
     fills = {"[RUN_PYTHON]": read("run-python.txt") if "compute" in mounted else "",
              "[INSTITUTION_NAME]": INSTITUTION_NAME,
+             # "Image generated with ..." names the platform.
+             "[ASSISTANT_NAME]": PLATFORM,
              # A course has no hub of its own to open a program in.
              "[WHERE_THE_PROGRAM_RUNS]": "anywhere Python has matplotlib, numpy, scipy and sympy"}
     for k, v in fills.items():
@@ -293,9 +295,10 @@ def errands_prompt(mounted: list[str]) -> str:
     return text + "\n\nToday's date is {{current_date}}."
 
 
-# One errand in a course's mcpServers.  No X-User-Email and no door token: a
-# course call carries no person (the errands README, "In a course"), so a
+# One errand in a course's mcpServers.  No door token, and no X-User-Email
+# except where the course pays (the errands README, "In a course"), so a
 # hand-added server that types an email gets no further than this one does.
+# X-Course proves nothing; it lets compute share its workers among courses.
 # chatMenu false: it rides the course spec, and staff can still put it on an
 # agent.
 ERRAND_SERVER = """  {prefix}-{server}:
@@ -304,6 +307,17 @@ ERRAND_SERVER = """  {prefix}-{server}:
     title: "{title}"
     timeout: {timeout}
     chatMenu: false
+    headers:
+      X-Course: "{slug}"
+{pays}"""
+
+# Where the course pays (images): its own gateway key, so the picture bills
+# the course's pool and stops at its budget, with the person as the row's
+# `user`, the way its chat is billed.  LibreChat fills ${...} only in the
+# servers this file declares, so a hand-added server can't send the key, and
+# without it the errand won't draw.
+ERRAND_PAYS = """      X-User-Email: "{{{{LIBRECHAT_USER_EMAIL}}}}"
+      X-Gateway-Key: "${{COURSE_SERVICE_KEY}}"
 """
 
 
@@ -351,7 +365,9 @@ def render_course_librechat(slug: str, course: dict, models: list[str]) -> None:
     sources_address = ('    - "sources:8080"\n' if shelves else "") + "".join(
         f'    - "{h}:8080"\n' for h in errand_hosts)
     sources_server = (SOURCES_SERVER.format(prefix=MCP_SERVER_PREFIX, slug=slug) if shelves else "") + "".join(
-        ERRAND_SERVER.format(prefix=MCP_SERVER_PREFIX, **COURSE_ERRANDS[x]) for x in errands)
+        ERRAND_SERVER.format(prefix=MCP_SERVER_PREFIX, slug=slug,
+                             **{**COURSE_ERRANDS[x], "pays": ERRAND_PAYS.format()
+                                if COURSE_ERRANDS[x].get("pays") else ""}) for x in errands)
     spec_tools = ""
     if errands:
         names = ", ".join(f'"{MCP_SERVER_PREFIX}-{COURSE_ERRANDS[x]["server"]}"' for x in errands)
