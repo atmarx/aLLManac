@@ -1,0 +1,53 @@
+# Where a box's state lives, and what `just backup` takes of it.
+# docs/system-map.md explains it; docs/system_map.py draws it.
+title: Where the data lives, and what the backup takes
+width: 1480
+height: 735
+describe: >-
+  The left column is the state on a box: the databases and volumes, and the
+  files that sit in no container.  Every night a timer runs just backup,
+  which dumps the databases while they run and sorts everything into two
+  bundles.  The data bundle goes to one restic repository and the secrets
+  bundle to another, under two passwords, so a stolen copy of one is no use
+  without the other.  Each keeps BACKUP_KEEP_DAYS of copies, 14 unless the
+  box says.  Some things are left out on purpose because they rebuild
+  themselves or are held elsewhere.  No restore recipe is built yet.
+
+zones:
+  - {title: "On the box", note: "the state; everything else is a render or an image", x: 20, y: 56, w: 520, h: 590}
+  - {title: "just backup", note: "nightly, 04:30 UTC (just backup-install); nothing stops", x: 570, y: 56, w: 420, h: 590}
+  - {title: "Off the box", note: "site/backup.env names both", kind: outside, x: 1020, y: 56, w: 440, h: 590}
+
+boxes:
+  - {id: mongo, name: Conversations and agents, soft: ["mongo-data: every chat's database", "(BACKUP_CHATS=skip leaves chats out)"], x: 40, y: 110, w: 480}
+  - {id: ledger, name: "The ledger, and identity", soft: ["litellm-db: keys, budgets, every request", "keycloak-db: users, roles, sign-in clients"], x: 40, y: 185, w: 480}
+  - {id: vec, name: Knowledge-file embeddings, soft: ["vector-data, vector-<slug>-data"], x: 40, y: 260, w: 480, h: 50}
+  - {id: bao, name: The escrow, soft: ["bao-data (raft snapshot), bao-logs"], x: 40, y: 325, w: 480, h: 50}
+  - {id: files, name: "Uploads, pictures, certificates", soft: ["librechat-uploads/-images, chat-<slug>-uploads/-images,", "caddy-data"], x: 40, y: 385, w: 480}
+  - {id: state, name: The operator's files, soft: ["registrar/courses.yaml, reports, requests, nominations,", "front-door.md, site/agents-state.json"], kind: file, x: 40, y: 455, w: 480}
+  - {id: secrets, name: The secrets, soft: [".env, fleet/<slug>.env, site/", "(the backup's own passwords stay out)"], kind: file, x: 40, y: 530, w: 480}
+
+  - {id: dbundle, name: The data bundle, soft: ["database dumps, the escrow's snapshot,", "the volumes above, the operator's files", "(and a portal's sent intake records)"], x: 590, y: 230, w: 380, h: 80}
+  - {id: sbundle, name: The secrets bundle, soft: ["every credential, and site/"], x: 590, y: 530, w: 380, h: 60}
+
+  - {id: drepo, name: BACKUP_DATA_REPO, soft: ["restic, its own password; keeps", "BACKUP_KEEP_DAYS of copies (14)", "a path, s3:, azure:, sftp: or rest:"], h: 80, kind: outside, x: 1040, y: 230, w: 400}
+  - {id: srepo, name: BACKUP_SECRETS_REPO, soft: ["restic, a different password;", "keeps BACKUP_KEEP_DAYS too", "never the same place as the data"], h: 80, kind: outside, x: 1040, y: 520, w: 400}
+
+links:
+  - {from: mongo, to: dbundle, sides: e-w, via: [[550, 140], [550, 270]], to_at: [590, 270]}
+  - {from: ledger, to: dbundle, sides: e-w, via: [[550, 215], [550, 270]], to_at: [590, 270]}
+  - {from: vec, to: dbundle, sides: e-w, via: [[550, 285], [550, 270]], to_at: [590, 270]}
+  - {from: bao, to: dbundle, sides: e-w, via: [[550, 350], [550, 270]], to_at: [590, 270]}
+  - {from: files, to: dbundle, sides: e-w, via: [[550, 415], [550, 270]], to_at: [590, 270]}
+  - {from: state, to: dbundle, sides: e-w, via: [[550, 485], [550, 270]], to_at: [590, 270]}
+  - {from: secrets, to: sbundle, sides: e-w}
+  - {from: dbundle, to: drepo, kind: out}
+  - {from: sbundle, to: srepo, kind: out}
+
+notes:
+  - x: 24
+    y: 676
+    text:
+      - "Not taken, on purpose: the search indexes (they rebuild), the embedding model and LLM weights (they re-download), the chats' logs, and the testbench's own Mongo (its notice tells people)."
+      - "Below all of this, the institution may back up each whole server too; that layer is the institution's, and its copies hold everything on the disk, chats included."
+      - "just backup-list shows both repositories.  just restore isn't built yet: until the restore drill passes, these copies are not backups by the platform's own rule."

@@ -1,0 +1,53 @@
+# How a change reaches a box.  docs/system-map.md explains it;
+# docs/system_map.py draws it.  The steps are `just deploy`'s, in its order.
+title: How a change reaches a box
+width: 1480
+height: 640
+describe: >-
+  A push to main starts the box's CI, which does three things: ssh to the
+  box, sync the checkout, and run just deploy.  The deploy raises the
+  upgrade page, pulls and builds the pinned images, dumps any database whose
+  image is moving, brings the stack up and reopens the escrow, proves the
+  chat serves and sign-in works, and then takes the page down.  It goes on
+  to check the walls and refresh the guides.  A failed step tells the desk.
+  Two things a deploy never does: re-render the course fleet (just render,
+  when render-check says so) and the steps in docs/post-deploy.md.
+
+zones:
+  - {title: "Where it starts", x: 20, y: 56, w: 300, h: 330}
+  - {title: "just deploy, on the box", note: "one at a time (a lock on the checkout); every step in order, and a red step stops the rest", x: 340, y: 56, w: 1120, h: 330}
+  - {title: "What a deploy leaves to you", kind: dashed, x: 20, y: 410, w: 1440, h: 170}
+
+boxes:
+  - {id: push, name: A push to main, soft: ["the box's own git remote"], x: 40, y: 100, w: 260, h: 50}
+  - {id: ci, name: CI, soft: ["ssh to the box, sync the", "checkout, just deploy", "(docs/ci.md)"], x: 40, y: 185, w: 260, h: 75}
+  - {id: ff, name: A failed step, soft: ["mails or pings the desk;", "the page says it failed"], kind: outside, x: 40, y: 295, w: 260, h: 60}
+
+  - {id: images, name: Images, soft: [channel, pull, build], x: 360, y: 110, w: 170, h: 75}
+  - {id: before, name: Before up, soft: [secrets, migrate-dump], x: 545, y: 110, w: 170, h: 60}
+  - {id: up, name: Up, soft: [up, pg-reindex, config-refresh, bao-unseal], x: 730, y: 110, w: 170, h: 90}
+  - {id: serving, name: Serving and sign-in, soft: [smoke, oidc-settle, realm-lock], x: 915, y: 110, w: 170, h: 75}
+  - {id: walls, name: The walls, soft: [audit-check, egress-check, course-tokens-check, render-check], x: 1100, y: 110, w: 170, h: 90}
+  - {id: guides, name: The guides, soft: [docs-corpus, agents-refresh, agents-check], x: 1285, y: 110, w: 160, h: 75}
+  - {id: page, name: "The upgrade page is up", soft: ["from the first step until oidc-settle passes", "(status/upgrading; docs/upgrade-page.md)"], kind: dashed, x: 360, y: 260, w: 725, h: 60}
+
+  - {id: render, name: "just render", soft: ["when render-check is red: a change to", "registrar/render.py reaches no course", "until this runs"], kind: dashed, x: 40, y: 470, w: 330, h: 75}
+  - {id: post, name: docs/post-deploy.md, soft: ["the sequence after a deploy, and", "its three conditional follow-ups"], kind: dashed, x: 390, y: 470, w: 330, h: 75}
+  - {id: sitecfg, name: "A box's site/ by hand", soft: ["the flagship's LibreChat config and", "edge rules don't come from git"], kind: dashed, x: 740, y: 470, w: 330, h: 75}
+  - {id: bao, name: "The escrow after a reboot", soft: ["sealed again; the boot unit or", "just bao-unseal reopens it"], kind: dashed, x: 1090, y: 470, w: 350, h: 75}
+
+links:
+  - {from: push, to: ci}
+  - {from: ci, to: images, sides: e-w, to_at: [360, 147]}
+  - {from: images, to: before, to_at: [545, 140], from_at: [530, 140]}
+  - {from: before, to: up, from_at: [715, 140], to_at: [730, 140]}
+  - {from: up, to: serving, from_at: [900, 140], to_at: [915, 140]}
+  - {from: serving, to: walls, from_at: [1085, 140], to_at: [1100, 140]}
+  - {from: walls, to: guides, from_at: [1270, 140], to_at: [1285, 140]}
+  - {from: ci, to: ff, kind: dashed}
+
+notes:
+  - x: 24
+    y: 610
+    text:
+      - "Push only what's ready: every push to main deploys."

@@ -14,26 +14,9 @@ It is the sister project of Root Cellar, a research-data governance platform.  T
 
 **Shared control plane, per-course data plane.**  One identity provider, one gateway and ledger, one escrow, one registrar — and one LibreChat per course, rendered from a single course record.  Nothing a chat instance queries can reach another course, because it is only ever told about its own.  The reasoning, and the one room we found still shared, is [How do you keep the courses apart?](apex/how-we-built-it/keeping-courses-apart.md)
 
-```
-                        Browser
-                           │  HTTPS
-                           ▼
-                     ┌───────────┐   chat · auth · gateway · /help/
-                     │   Caddy   │   <course> · <course>-admin
-                     │   edge    │
-                     └─────┬─────┘
-                           │
-   ┌──────────┐  OIDC ┌────┴────────┐  keys  ┌──────────┐
-   │ Keycloak │◀──────│  LibreChat  │───────▶│ LiteLLM  │──▶ inference
-   └──────────┘       │ front door  │        │ ledger   │    ├─ vLLM (site/inference/)
-        ▲             │ + 1/course  │        └──────────┘    ├─ campus GPU box
-        │             └──────┬──────┘             ▲          └─ cloud (if you must)
-        │                    │ MCP tools          │
-        │             ┌──────┴──────┐             │
-        └─────────────│  registrar  │─────────────┘
-                      │  usage-mcp  │──▶ OpenBao (key escrow)
-                      └─────────────┘
-```
+![Every container on one box, what each talks to, and the four things that leave it](docs/system-map/overview.svg)
+
+The whole map, with where the data lives, what the backup takes and how a push becomes a deploy, is [docs/system-map.md](docs/system-map.md).
 
 | Part | Job |
 |---|---|

@@ -21,6 +21,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import maps  # noqa: E402  docs/maps.py
 import pillars  # noqa: E402  docs/pillars.py, which pages this box's pillar builds
 import help_layers  # noqa: E402  docs/help_layers.py, the institution's pages and this box's
+import system_map  # noqa: E402  docs/system_map.py, the operators' pictures
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "corpus"
@@ -703,6 +704,12 @@ def main() -> int:
                          "university's office: write the course service (students, "
                          "faculty) or the provisioner (builders, operators):\n  "
                          + "\n  ".join(unclear))
+
+    # The operators' system maps (docs/system-map.md): a picture older than
+    # its data, or a compose.yml service no map shows, is a map that lies.
+    drawn = system_map.stale() + system_map.unmapped()
+    if drawn:
+        raise SystemExit("the system maps have drifted from the box:\n  " + "\n  ".join(drawn))
 
     unsummed = [hit for rel, _fm, body in pages if rel.parts[0] in READER
                 for hit in plain(str(rel), body)]

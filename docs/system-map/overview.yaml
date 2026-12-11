@@ -1,0 +1,93 @@
+# What runs on one box, and what each part talks to.  docs/system-map.md
+# explains it; docs/system_map.py draws it.  Every service in compose.yml
+# must be on a box here (`services:`), or docs-corpus goes red.
+title: One box, everything on it
+covers_compose: true
+width: 1480
+height: 845
+describe: >-
+  People reach the box only through the edge, which publishes the web ports
+  and sends each hostname to its service.  The front office chat and every
+  course's chat sit behind it, each with its own search and knowledge-file
+  store.  The control plane is shared by all of them: sign-in, the gateway
+  and ledger, the course service, the usage tools, the key escrow, the
+  conversation database and the source search.  Four things leave the box:
+  sign-in to the campus identity provider, model calls to inference, mail
+  and webhooks, and source searches through their own proxy.
+
+zones:
+  - {title: "Outside the box: people", kind: outside, x: 20, y: 56, w: 640, h: 100}
+  - {title: "The front office", note: "one per box, at the chat host", x: 20, y: 265, w: 300, h: 350}
+  - {title: "Each course, times N", note: "rendered into fleet/ by just render", kind: dashed, x: 340, y: 265, w: 300, h: 350}
+  - {title: "The control plane", note: "one per box, shared by every chat", x: 660, y: 265, w: 560, h: 350}
+  - {title: "Outside: services", kind: outside, x: 1270, y: 265, w: 200, h: 350}
+  - {title: "Optional, per box", note: "COMPOSE_PROFILES in .env, or site/compose.yml", kind: dashed, x: 20, y: 640, w: 760, h: 130}
+  - {title: "On disk, in no container", note: "the files just backup takes besides the volumes", x: 800, y: 640, w: 670, h: 130}
+
+boxes:
+  # people
+  - {id: browsers, name: Browsers, soft: "students, staff, operators", x: 40, y: 92, w: 280}
+  - {id: harness, name: Scripts and harnesses, soft: "a person's API key", x: 360, y: 92, w: 280}
+  # the edge
+  - id: edge
+    name: "The edge: Caddy, the only published web ports (80, 443, 8443)"
+    soft: "edge  ·  chat host (+ /help/, /exports/, /sbom/)  ·  auth host  ·  gateway host  ·  <slug>.  ·  <slug>-admin."
+    services: [edge]
+    x: 40
+    y: 185
+    w: 1165
+  # front office
+  - {id: fchat, name: "Chat, with the guides", soft: [librechat, "loopback :3080"], services: [librechat], x: 40, y: 315, w: 260}
+  - {id: fpanel, name: Admin panel, soft: [admin-panel, "loopback :3082, tunnel only"], services: [admin-panel], x: 40, y: 390, w: 260}
+  - {id: fsearch, name: Search index, soft: [meilisearch, "rebuilds itself"], services: [meilisearch], x: 40, y: 465, w: 260}
+  - {id: frag, name: Knowledge files, soft: ["rag_api + vectordb", "the guides' embeddings"], services: [rag_api, vectordb], x: 40, y: 540, w: 260}
+  # each course
+  - {id: cchat, name: Course chat, soft: ["alm-chat-<slug>", "at <slug>.<domain>"], kind: dashed, x: 360, y: 315, w: 260}
+  - {id: cpanel, name: Course admin panel, soft: ["alm-panel-<slug>", "at <slug>-admin.<domain>"], kind: dashed, x: 360, y: 390, w: 260}
+  - {id: csearch, name: Search index, soft: ["alm-meili-<slug>"], kind: dashed, x: 360, y: 465, w: 260, h: 60}
+  - {id: crag, name: Knowledge files, soft: ["alm-rag-<slug>", "+ alm-vectordb-<slug>"], kind: dashed, x: 360, y: 540, w: 260}
+  # control plane, left column
+  - {id: mongo, name: Conversations, soft: [mongodb, "one database per chat"], services: [mongodb], x: 680, y: 315, w: 235}
+  - {id: usage, name: Usage tools, soft: [usage-mcp, "MCP; reads the ledger only"], services: [usage-mcp], x: 680, y: 390, w: 235}
+  - {id: bao, name: Key escrow, soft: [openbao, "sealed after every restart"], services: [openbao], x: 680, y: 465, w: 235}
+  - {id: sources, name: Source search, soft: [sources, "MCP; profile: sources"], services: [sources], kind: dashed, x: 680, y: 540, w: 235}
+  # control plane, right column
+  - {id: llm, name: Gateway and ledger, soft: ["litellm + litellm-db", "meters every token"], services: [litellm, litellm-db], x: 965, y: 315, w: 240}
+  - {id: kc, name: Sign-in, soft: ["keycloak + keycloak-db", "one client per chat"], services: [keycloak, keycloak-db], x: 965, y: 390, w: 240}
+  - {id: reg, name: Course service, soft: [registrar, "MCP; mints keys into escrow"], services: [registrar], x: 965, y: 465, w: 240}
+  - {id: egress, name: "Source search's way out", soft: [sources-egress, "the one proxy it may use"], services: [sources-egress], kind: dashed, x: 965, y: 540, w: 240}
+  # outside services
+  - {id: inf, name: Inference, soft: ["site vLLM, campus GPU,", "or a hosted provider"], kind: outside, x: 1285, y: 315, w: 180}
+  - {id: idp, name: Campus sign-in, soft: ["SSO, or Globus"], kind: outside, x: 1285, y: 390, w: 180, h: 60}
+  - {id: mail, name: Mail and webhooks, soft: [SMTP_HOST, NOTIFY_WEBHOOK_URL], kind: outside, x: 1285, y: 465, w: 180}
+  - {id: schol, name: Scholarly sources, soft: ["OpenAlex, Crossref,", "Europe PMC, arXiv ..."], kind: outside, x: 1285, y: 540, w: 180}
+  # optional
+  - {id: wb, name: Workbench, soft: [workbench, "profile: workbench"], services: [workbench], kind: dashed, x: 40, y: 690, w: 220}
+  - {id: mods, name: "Errands, testbench, Et Al", soft: ["their own repos, joined", "by site/compose.yml"], kind: dashed, x: 280, y: 690, w: 230}
+  - {id: vllm, name: Local inference, soft: ["site/inference/, its own", "project: just vllm-up"], kind: dashed, x: 530, y: 690, w: 230}
+  # on disk
+  - {id: env, name: .env, soft: ["every secret, and", "the unseal key"], kind: file, x: 815, y: 690, w: 150}
+  - {id: courses, name: courses.yaml, soft: ["registrar/: every", "course and roster"], kind: file, x: 975, y: 690, w: 150}
+  - {id: fleet, name: fleet/, soft: ["renders, plus each", "course's secrets"], kind: file, x: 1135, y: 690, w: 150}
+  - {id: site, name: site/, soft: ["this box's config,", "never tracked"], kind: file, x: 1295, y: 690, w: 150}
+
+links:
+  - {from: browsers, to: edge, from_at: [180, 137], to_at: [180, 185], label: HTTPS, anchor: start, dx: 8, dy: 4}
+  - {from: harness, to: edge, from_at: [500, 137], to_at: [500, 185], label: "HTTPS, with a key", anchor: start, dx: 8, dy: 4}
+  - {from: edge, to: fchat, from_at: [270, 230], to_at: [270, 315], label: chat host, anchor: start, dx: 8, dy: -18}
+  - {from: edge, to: cchat, from_at: [595, 230], to_at: [595, 315], label: "<slug>.  <slug>-admin.", anchor: start, dx: 8, dy: -18}
+  - {from: edge, to: llm, from_at: [1085, 230], to_at: [1085, 315], label: gateway host, anchor: start, dx: 8, dy: -18}
+  - {from: edge, to: kc, from_at: [940, 230], via: [[940, 420]], to_at: [965, 420], label: auth host, label_at: 0, anchor: end, dx: -6, dy: -72}
+  - {from: reg, to: bao, sides: w-e}
+  - {from: sources, to: egress}
+  - {from: llm, to: inf, kind: out, label: model calls, dy: -6}
+  - {from: kc, to: idp, kind: out, label: brokers, dy: -6}
+  - {from: reg, to: mail, kind: out, label: notices, dy: -6}
+  - {from: egress, to: schol, kind: out, label: searches, dy: -6}
+
+notes:
+  - x: 24
+    y: 805
+    text:
+      - "Every chat, the front office's and each course's, reaches the control plane the same way: sign-in (OIDC), the gateway (on its own key), the tools (MCP, with the person in trusted headers), and its own database in Mongo."
+      - "Solid: always there.  Dashed: rendered per course, or switched on per box.  Orange: what leaves the box.  The admin screens (:3080, :3082, :4000, :8080) bind loopback; reach them by ssh tunnel."
