@@ -87,7 +87,7 @@ When you share an agent, the people you share it with can get at the files attac
 
 {{PLATFORM}} is run with care, and it is not guaranteed.  It goes down for upgrades, a model can be slow or unavailable, and a course's chat is closed and then archived after the course ends.  Backups exist to recover from a failed machine.  They are not a way to get back one thing you deleted.
 
-Keep your own copy of anything you would hate to lose.  You can export your conversations and agents from a course while it runs and for 14 days after it closes.
+Keep your own copy of anything you would hate to lose.  You can export your conversations and agents from any course you were in, even after it closes, by asking a guide in the {{PLATFORM}} chat.
 
 ## When access ends
 

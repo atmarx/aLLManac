@@ -24,7 +24,7 @@ tethered_to:
 
 *For the people teaching with {{PLATFORM}}, and the students building on it.*
 
-Your class has its own AI service on {{PLATFORM}}, run by your campus on campus models.  A whole team can build **one shared assistant together**, and every token is recorded on a ledger your course can see.  Working in a course on {{PLATFORM}} comes down to three things:
+Your class has its own AI service on {{PLATFORM}}, run by your institution.  A whole team can build **one shared assistant together**, and every token is recorded on a ledger your course can see.  Working in a course on {{PLATFORM}} comes down to three things:
 
 1. Build an agent (everyone)
 2. Build an agent as a group, and share it with the class (the main goal)
@@ -52,7 +52,7 @@ Sign in at the chat URL your instructor gave you, using the SSO button and your 
    - **Instructions**: the system prompt.  Give it a role, its boundaries, and its tone.  Concrete instructions work better than clever ones.  For example:
 
      > You are the lab assistant for ENGR 301 (Materials Characterization).  Help students reason through XRD and SEM sample-prep problems using the attached lab manual.  Ask what they've already tried before offering steps.  Never give final answers to the numbered pre-lab questions.  Guide students toward the answers instead.
-   - **Model**: `{{MODEL}}` (the campus model; your instructor may add more)
+   - **Model**: `{{MODEL}}` (the course's model; your instructor may add more)
 4. **Save**.  The agent now appears in your agent dropdown, and you can call it into any chat by typing `@` followed by its name.
 
 To attach knowledge to an agent, upload files in the Agent Builder under one of two options:
@@ -123,11 +123,11 @@ The API key works with **any OpenAI-compatible tool** pointed at the campus gate
 
 ## Part 4: The coding harness (pi)
 
-[pi](https://pi.dev) is an open-source coding agent that runs in your terminal.  It reads your project, edits files and runs commands in an agentic-coding loop, using campus models and metered to your key.  pi is the harness to start with on {{PLATFORM}}.  opencode and Codex are covered on the same harnesses page if you prefer them.  pi never asks before it acts, so start it read-only the first time.
+[pi](https://pi.dev) is an open-source coding agent that runs in your terminal.  It reads your project, edits files and runs commands in an agentic-coding loop, using your course's models and metered to your key.  pi is the harness to start with on {{PLATFORM}}.  opencode and Codex are covered on the same harnesses page if you prefer them.  pi never asks before it acts, so start it read-only the first time.
 
 Install, configure and test pi using [Coding harnesses](building-with-code/harnesses.md#pi).  The configuration is kept on that page only, so there is one copy to keep up to date.  You'll need the **gateway address**, which comes with your key, and the **context size** the model is served with.  The context size comes from whoever runs your platform, and your instructor can find it out.
 
-A small campus model can run the coding loop and teach you the workflow, but it is not a frontier model.  Expect occasional mistakes, such as a mis-named tool or a premature "done."  Catching those mistakes is part of the lesson: you're learning to supervise an agent, not to trust one.  When larger models are added to the campus gateway, the same pi configuration will work better with no changes.
+A small model can run the coding loop and teach you the workflow, but it is not a frontier model.  Expect occasional mistakes, such as a mis-named tool or a premature "done."  Catching those mistakes is part of the lesson: you're learning to supervise an agent, not to trust one.  When larger models are added to the campus gateway, the same pi configuration will work better with no changes.
 
 ---
 

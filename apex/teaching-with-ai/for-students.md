@@ -97,7 +97,7 @@ If a detector flags your work:
 - **Offer your process.**  Outlines, drafts, notes, a conversation about your sources.  A student who did the work can talk about the work.
 - **Keep your drafts.**  Version history costs nothing to have and is the only thing that helps if you ever need it.
 
-Your instructors have been pointed at [the same evidence](integrity-and-detection.md), including the arithmetic: at a **1% false-positive rate**, an institution reading 75,000 submissions a year flags 750 submissions that were the students' own work.  Most instructors here will not be running your work through a detector at all.
+Your instructors have been pointed at [the same evidence](integrity-and-detection.md), including the arithmetic: at a **1% false-positive rate**, an institution reading 75,000 submissions a year flags 750 submissions that were the students' own work.  That evidence says a score alone should not start a case.  Keep your drafts anyway.
 
 ## Say what you used
 

@@ -65,7 +65,7 @@ If you would rather not use the chat, send your report to whoever pointed you at
 We already know about the following problems, so you do not need to spend time reporting them:
 
 - **Backups are half built.**  They run nightly, but a restore is not built.  [Backups](your-data/how-long-we-keep-it.md#backups) has the details.
-- **Nothing expires on its own** except a temporary chat, which is deleted after 30 days.  There is no per-student deletion path.
+- **Nothing expires on its own** except a temporary chat, which the chat software deletes after a set time (30 days unless the deployment changes it).  Apart from what a student deletes themselves, nothing removes one student's material.
 - **Some pages on this site are unfinished**, and say so on the page.
 - **Knowledge files belong to the course they were uploaded in.**  If you build an agent in one course and want it in another, the documents have to be attached again in the other course.  This follows from how courses are kept apart, and it is not going to change.
 - **Agent knowledge files were broken until September 18**, with no visible error: the upload appeared to succeed, and the agent never used the document.  The bug is fixed, and every course now runs its own document service.  If your course was set up before that date and attaching a file still does nothing, tell us immediately.  That symptom means your course has not been re-rendered.  The whole episode is [written up](how-we-built-it/keeping-courses-apart.md).

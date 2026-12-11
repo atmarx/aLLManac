@@ -76,7 +76,7 @@ A one-line disclosure at the end of a submission is usually enough.  [Your sylla
 
 ## The conversation to have in week one
 
-Students arrive with wildly different assumptions about what is allowed, and some of them are frightened of being accused and won't say so.  Saying out loud that you know detectors are unreliable, that you will not run their work through one and act on the result, and that you would rather talk to them than accuse them, gets you more candor than a policy paragraph will.
+Students arrive with wildly different assumptions about what is allowed, and some of them are frightened of being accused and won't say so.  Saying out loud that you know detectors are unreliable, that a score alone will never start a case, that you would rather talk to them than accuse them, and, where your institution leaves it to you, that you will not run their work through one, gets you more candor than a policy paragraph will.
 
 The week-one conversation also models what you are trying to teach: judgment about a tool, stated openly, with its limits named.
 

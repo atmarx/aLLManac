@@ -19,7 +19,7 @@ A testbed lends you machines to experiment on, with full control.  On a testbed 
 
 Each testbed's own pages were read for this page on 2026-11-29.
 
-On every testbed here, a faculty member or senior staff member opens the project and adds students to it.  A student can't open a testbed project alone.  If you are a student, ask your instructor or advisor, and bring them this page.
+On Chameleon, CloudLab and FABRIC, a faculty member or senior staff member opens the project and adds students to it, and a student can't open one alone.  Jetstream2 follows the ACCESS rules, which let a graduate student lead a small project with an advisor's letter.  If you are a student, ask your instructor or advisor, and bring them this page.
 
 ## Which testbed fits
 

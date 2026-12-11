@@ -2,6 +2,7 @@
 
 import json
 import os
+import pathlib
 import re
 import sys
 
@@ -160,7 +161,26 @@ POLICY_SLOTS = {
     "{{MODEL_NOTICE}}": ("MODEL_NOTICE",
                          "This deployment has not published which models it uses or where they run, "
                          "so ask your instructor."),
+    # The periods a deployment chooses (@xram, 2026-12-11: "they're all up to
+    # the institution/deployer to set").  Each is the setting the system itself
+    # reads, so a page states the box's number; unset, the system's default.
+    "{{BACKUP_DAYS}}": ("BACKUP_KEEP_DAYS", "14"),       # just backup, site/backup.env
+    "{{EXPORT_DAYS}}": ("REGISTRAR_EXPORT_DAYS", "14"),  # registrar/planes/config.py
 }
+
+
+def _setting(env: str) -> str:
+    """A box's setting: the environment first, then site/backup.env, which
+    `just backup` reads and the docs recipes don't load."""
+    if os.environ.get(env, "").strip():
+        return os.environ[env]
+    backup = pathlib.Path(__file__).resolve().parent.parent / "site" / "backup.env"
+    if backup.is_file():
+        for line in backup.read_text().splitlines():
+            key, eq, value = line.strip().partition("=")
+            if eq and key == env:
+                return value.strip().strip("'\"")
+    return ""
 
 
 # A policy page can carry a box for the institution adopting it: what the
@@ -188,7 +208,7 @@ def _public_brand(value: str) -> str:
     # first: a deployment's contact line may itself say {{PLATFORM}}.
     value = until_adopted(value)
     for slot, (env, default) in POLICY_SLOTS.items():
-        value = value.replace(slot, (os.environ.get(env) or default).strip())
+        value = value.replace(slot, (_setting(env) or default).strip())
     return value.replace("{{PLATFORM}}", product).replace("{{MODEL}}", model)
 
 

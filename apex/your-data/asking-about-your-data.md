@@ -48,7 +48,7 @@ Treating chat conversations as education records is a working assumption, not a 
 
 **See your own usage.**  Ask the **Usage Guide** in the {{PLATFORM}} chat about your own activity and it will tell you which models you used, how many tokens, and when.  The Usage Guide reads the ledger by your email address, so it covers every course you are in.
 
-**See your own conversations.**  Your conversations are in your account, in the course's chat, while a course is running and for 14 days after it closes.  Nobody has to send them to you.
+**See your own conversations.**  Your conversations are in your account, in the course's chat, while a course is running and for {{EXPORT_DAYS}} days after it closes.  Nobody has to send them to you.
 
 **Take a copy of your own work.**  Ask the **Student Guide** in the {{PLATFORM}} chat to export your data, naming the course.  You get a zip of every conversation you had in that course, both sides, and every agent you own, behind a link that works for 24 hours.  The export works on a course that has closed or been archived, too.  Files you uploaded are listed in the export but not included, and conversations with the guides in the {{PLATFORM}} chat are not part of it.
 

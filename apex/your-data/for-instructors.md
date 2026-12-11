@@ -126,7 +126,7 @@ If you are considering AI-assisted grading, talk to your institution's privacy o
 The platform does not yet have the following, so do not plan a course around them:
 
 - **No restore.**  Backups run nightly, but the way back from them is not built, so plan as if there were no backup.  [Backups](how-long-we-keep-it.md#backups) has the detail.
-- **No retention policy.**  The one automatic deletion is a temporary chat, after 30 days.  Every other conversation stays until someone removes it, and that removal is currently a manual act.
+- **No retention policy.**  The one automatic deletion is a temporary chat, which the chat software deletes after a set time (30 days unless the deployment changes it).  Every other conversation stays until someone removes it, and that removal is currently a manual act.
 - **Deletion is self-service only, and partial.**  A student can delete their own account in your course's chat (Settings, Account, Delete account), which removes their conversations, files and agents there, including work you may have expected to see.  Nothing removes a student's material for them, and the usage record and backups keep theirs.
 - **No way to deny all outbound domains.**  The allowlist can narrow where agents send requests; it cannot express "nowhere."  Leaving actions off is the only complete answer.  That limit comes from the underlying chat software, and it is not a setting waiting to be built.
 

@@ -35,7 +35,7 @@ Several {{PLATFORM}} systems store data about you.  The inventory table lists ea
 | Your account, roles, and course membership | The identity system | Yes |
 | API keys issued to you | The key escrow, versioned | Yes |
 | Chat search index | Per-course search service | Rebuilt from your conversations; contains nothing original |
-| Backup copies of all of the above | Off-machine storage, 14 days | Yes |
+| Backup copies of all of the above | Off-machine storage, {{BACKUP_DAYS}} days | Yes |
 
 Conversations and the usage ledger need more explanation than a table row.  They are covered under [Your conversations](#your-conversations) and [The ledger](#the-ledger-which-is-the-one-that-surprises-people).
 
@@ -60,7 +60,7 @@ To see your own usage, ask the **Usage Guide** in the {{PLATFORM}} chat.  The Us
 - **Conversation content is not in the ledger.**  The ledger and the conversation database are separate systems, and only the conversation database stores what you wrote.
 - **This platform does not use your conversations to fine-tune its models.**  If a deployment uses a hosted model, that provider's retention and training terms are a separate promise the operator should publish.
 - **No keystroke, screen, or attention telemetry.**  There is no record of how long you paused before sending, what else was on your screen, or whether you were reading.
-- **Content can leave the institution through a hosted model or an agent action.**  Both routes are configuration choices your instructor or operator should be able to name.  See [Who can see it](who-can-see-it.md#paths-that-can-leave-the-building).
+- **Content can leave the institution through a hosted model, an agent action, a course's source search or an outside tool server.**  Each route is a configuration choice your instructor or operator should be able to name.  See [Who can see it](who-can-see-it.md#paths-that-can-leave-the-building).
 
 ## For anyone building something like this
 

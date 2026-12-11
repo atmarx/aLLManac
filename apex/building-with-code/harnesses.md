@@ -85,7 +85,7 @@ Then `cd` into a project and run `pi` for the full interface.  `pi --version` pr
 
 ## opencode
 
-[opencode](https://opencode.ai) is a fuller open-source harness, with more tools, more built in, and several thousand tokens of its own on every step.  opencode is also the harness inside the platform's own workbench, the container its operators use to try the gateway from code, so it is the most-run harness on this platform.  Any harness that speaks the OpenAI API is set up the same way, with the gateway address and your key.
+[opencode](https://opencode.ai) is a fuller open-source harness, with more tools, more built in, and roughly eight thousand tokens of its own on every step.  opencode is also the harness inside the platform's own workbench, the container its operators use to try the gateway from code, so it is the most-run harness on this platform.  Any harness that speaks the OpenAI API is set up the same way, with the gateway address and your key.
 
 **Install** one of these ways:
 

@@ -97,7 +97,7 @@ Treating coursework as high risk also shaped what happens to a student's records
 
 - **Custody that outlives enrollment.**  The key escrow keeps a versioned history of which key was issued to whom.  Leaving a course revokes the key and keeps the record.  [Why is there a vault?](why-a-vault.md) explains the escrow.
 - **A way out for the student's own work.**  Ask the Student Guide in the {{PLATFORM}} chat to export your data from a course and you get a zip of your conversations and agents behind a link that lasts 24 hours.  It works on a closed or archived course, too.
-- **An end of term that doesn't destroy anything by accident.**  Closing a course stops the spending and leaves 14 days to take work out.  Archiving revokes every key and switches off the course's sign-in.  Neither one deletes a byte.  The code says so in a comment, because a verb named "archive" is where someone would expect a delete.
+- **An end of term that doesn't destroy anything by accident.**  Closing a course stops the spending and leaves {{EXPORT_DAYS}} days to take work out (`REGISTRAR_EXPORT_DAYS`).  Archiving revokes every key and switches off the course's sign-in.  Neither one deletes a byte.  The code says so in a comment, because a verb named "archive" is where someone would expect a delete.
 
 The University of British Columbia made the opposite choice.  UBC built a locally hosted LLM sandbox and made it *stateless*: "For straightforward privacy and security, the Sandbox will not store user prompts or responses from the LLM" ([UBC, 2024](https://tlef.ubc.ca/uncategorized/genai-sandbox-architecture/)).  Responsibility for sensitive data went to the applications built on top: any application that stores data takes its own storage to a privacy impact assessment.
 
@@ -120,10 +120,10 @@ The costs of treating coursework as high risk:
 The open gaps in data protection are kept up to date against the running system.  A real gap list teaches more than a finished story, and the next cohort can close these gaps.
 
 !!! warning "Open gaps: backups, retention and deletion"
-    - **Restore is not built.**  `just backup` runs two bundles off the box and keeps 14 days of copies (`BACKUP_KEEP_DAYS`).  `just restore` and the drill that proves it have not shipped, and the spec's own rule is that a backup nobody has restored from is a rumor.  So by our definition there are no backups yet.
-    - **No retention policy, so no expiry.**  Ordinary conversations stay until an operator removes them.  The only thing that deletes itself is a *temporary chat*, on the chat software's shipped default of 30 days.  That default was read from the source at our pinned version and has not yet been watched expiring.
+    - **Restore is not built.**  `just backup` runs two bundles off the box and keeps {{BACKUP_DAYS}} days of copies (`BACKUP_KEEP_DAYS`).  `just restore` and the drill that proves it have not shipped, and the spec's own rule is that a backup nobody has restored from is a rumor.  So by our definition there are no backups yet.
+    - **No retention policy, so no expiry.**  Ordinary conversations stay until an operator removes them.  The only thing that deletes itself is a *temporary chat*, on the chat software's shipped default of 30 days, which a deployment can change.  That default was read from the source at our pinned version and has not yet been watched expiring.
     - **No per-student deletion path.**  Nothing walks a course database and removes one person's material.
-    - **The backups would outlive a deletion anyway**, for up to 14 days, and a restore is all-or-nothing.  [Backups](../your-data/how-long-we-keep-it.md#backups) has both.
+    - **The backups would outlive a deletion anyway**, for up to {{BACKUP_DAYS}} days, and a restore is all-or-nothing.  [Backups](../your-data/how-long-we-keep-it.md#backups) has both.
 
 !!! warning "Open gaps: exports, archived courses, isolation and egress"
     - **The export is not everything.**  It contains a student's conversations and agents.  It does not include their usage records, their identity record, the history of keys issued to them, or their chats with the guides in the {{PLATFORM}} chat.  A request for those is handled by a person, by hand.

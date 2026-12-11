@@ -60,7 +60,7 @@ Adapt these samples freely.  They are written in the second person, addressed to
 >
 > Whether AI assistance is permitted depends on the assignment.  Different assignments assess different things.  Each assignment sheet states its level.  When it is not clear, ask me.  Asking is never held against you.
 >
-> If I have a concern about a submission, I will talk to you about it.  I do not use AI detectors; they are unreliable and they misfire hardest against students who write English as a second language.  What I will ask you to do is walk me through your sources and your process, which is a normal thing to ask of any scholar.
+> If I have a concern about a submission, I will talk to you about it.  A detector score on its own will never start a case against you: detectors are unreliable, and they misfire hardest against students who write English as a second language.  What I will ask you to do is walk me through your sources and your process, which is a normal thing to ask of any scholar.
 
 ### Level 1: No AI assistance
 

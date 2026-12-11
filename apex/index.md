@@ -16,7 +16,7 @@ tags: [librechat, tenancy, ai-literacy, student-right, faculty-duty]
 
 Sign in with the account you already use for everything else on campus, and in about five minutes you can have an assistant that has read your syllabus and will answer questions about it.
 
-Each course on {{PLATFORM}} has its own AI service: an instance with the course's name on it, running on hardware your institution owns.  A whole project team can build **one shared assistant together**, and every token spent is recorded on a ledger your course can see.
+Each course on {{PLATFORM}} has its own AI chat: an instance with the course's name on it, running on hardware your institution owns.  The models behind it may run there too or at a hosted provider, depending on the deployment.  A whole project team can build **one shared assistant together**, and every token spent is recorded on a ledger your course can see.
 
 The sign-in button is on the front page of your course's instance.  If you do not know that address yet, ask the Front Desk in the {{PLATFORM}} chat which courses you're on.  The Front Desk lists each of your courses with its address.  You can also ask your instructor.
 
@@ -63,7 +63,7 @@ The platform is also course material.  The reasons behind every significant deci
 
 Coursework generates records about you, and records about students come with obligations.
 
-Your conversations are stored in your own course's database, and nobody in another course can read them.  Your usage is recorded against your email address: which model, how many tokens, and when, but not what you said.  Nothing expires on its own except a temporary chat, which is deleted after 30 days.  Nothing you build is shared until you share it.
+Your conversations are stored in your own course's database, and nobody in another course can read them.  Your usage is recorded against your email address: which model, how many tokens, and when, but not what you said.  Nothing expires on its own except a temporary chat, which the chat software deletes after a set time (30 days unless the deployment changes it).  Nothing you build is shared until you share it.
 
 The full account, including the parts that are not built yet, is in [Your data](your-data/index.md).
 

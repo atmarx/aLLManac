@@ -60,7 +60,7 @@ These systems took ACCESS credits when this page was checked on 2026-11-29.  The
 | Delta and DeltaAI | NCSA, Illinois | GPU clusters |
 | Expanse (CPU and GPU) | SDSC, San Diego | A general cluster |
 | Stampede3 | TACC, Texas | A large general cluster |
-| Bridges-2 | PSC, Pittsburgh | A general cluster.  Offline from 2026-11-09 for a data center move, expected back in December 2026 |
+| Bridges-2 | PSC, Pittsburgh | A general cluster.  Offline from 2026-11-09 for a data center move.  As of 2026-12-11, [PSC's migration page](https://www.psc.edu/b2-migration-2026/) says the hardware has moved and services are being restored, with a return expected in December 2026 |
 | Jetstream2 | Indiana | Cloud virtual machines you control |
 | Derecho | NSF NCAR | For earth system science |
 | ACES and Launch | Texas A&M | Clusters with unusual accelerators |
