@@ -21,16 +21,6 @@ Something broke after the agent's third session, and the question was simple: wh
 
 With version control, finding yesterday's version of the function takes `git log` and one more command.  Set up version control first.  **Version control, tests and a deployment pipeline matter more to working with an agent than any choice of model or harness.**  The research on [choosing a harness](choosing-a-harness.md) is about which pairing scores best on a benchmark, and those benchmarks mostly hand the agent a prepared repository and score its work with tests.  The benchmarks assume the repository and the tests exist.  In your own work, they exist only if you create them.
 
-## Why this comes first
-
-A coding agent changes a lot of things quickly, and it will be wrong some of the time.  Whether a wrong change is cheap or expensive to fix depends on what you have in place:
-
-- **Without version control**, you can't see exactly what it changed, and you can't undo it.  You're left reading logs and transcripts to reconstruct what the code used to say.
-- **Without tests**, the only way to know whether it worked is to check by hand, or to ask the agent to check, which means more steps, more file reads, and more tokens.  In a harness every one of those reads [is re-sent on every later step](harnesses.md#the-loop-and-why-it-spends).  A test suite answers in a few lines of pass and fail.
-- **Without a pipeline**, deploying is a sequence of steps someone remembers, and an agent asked to deploy will improvise that sequence differently each time.
-
-Version control, tests and pipelines are not new with agents.  Software engineering developed them for *people* who change code quickly and are wrong some of the time.  With an agent, the cost of skipping them shows up sooner.
-
 ## Scale it to the work
 
 Homework doesn't need a deployment pipeline.  The principle is the same at every size: **before an agent touches your work, have a way back and a way to check.**  How much machinery that takes depends on what you're building.
@@ -96,8 +86,6 @@ A pipeline is the deployment written down as code, so it happens the same way ev
 
 Once deploying is one command, an agent doesn't improvise it, you don't spend tokens walking it through the steps, and **a rollback is a revert plus the same command.**
 
-{{PLATFORM}} itself deploys with one command.  All of its deployment logic is in one `justfile`.  Its CI pipeline is three lines: connect to the server, sync, run `just deploy`.  Every change, by a person or an agent, is a commit with a reason.  When a fix turns out to have its own bug, the next commit fixes the fix, and the history shows both.  The operators' version is in the repository.
-
 ## The order
 
 If you're setting up to work with an agent, do it in this order:
@@ -110,3 +98,17 @@ If you're setting up to work with an agent, do it in this order:
 People spend the most time choosing the harness and model, and that choice matters least.  A good model in a folder with no git and no tests can still make changes quickly that you can't see or undo.  A modest model in a repository with tests and a pipeline is something you can [supervise](supervising-an-agent.md).
 
 In the opening example, yesterday's version of the function existed only in a terminal transcript.  With git, it would have been in the history, one command away.
+
+## In more depth
+
+??? info "Why this comes first"
+    A coding agent changes a lot of things quickly, and it will be wrong some of the time.  Whether a wrong change is cheap or expensive to fix depends on what you have in place:
+
+    - **Without version control**, you can't see exactly what it changed, and you can't undo it.  You're left reading logs and transcripts to reconstruct what the code used to say.
+    - **Without tests**, the only way to know whether it worked is to check by hand, or to ask the agent to check, which means more steps, more file reads, and more tokens.  In a harness every one of those reads [is re-sent on every later step](harnesses.md#the-loop-and-why-it-spends).  A test suite answers in a few lines of pass and fail.
+    - **Without a pipeline**, deploying is a sequence of steps someone remembers, and an agent asked to deploy will improvise that sequence differently each time.
+
+    Version control, tests and pipelines are not new with agents.  Software engineering developed them for *people* who change code quickly and are wrong some of the time.  With an agent, the cost of skipping them shows up sooner.
+
+??? info "How the platform itself deploys"
+    {{PLATFORM}} itself deploys with one command.  All of its deployment logic is in one `justfile`.  Its CI pipeline is three lines: connect to the server, sync, run `just deploy`.  Every change, by a person or an agent, is a commit with a reason.  When a fix turns out to have its own bug, the next commit fixes the fix, and the history shows both.  The operators' version is in the repository.

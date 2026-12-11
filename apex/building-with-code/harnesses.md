@@ -49,8 +49,6 @@ curl -fsSL https://pi.dev/install.sh | sh                          # the easy wa
 npm install -g --ignore-scripts @earendil-works/pi-coding-agent    # if you live in npm
 ```
 
-The older `@mariozechner/pi-coding-agent` package is deprecated.  If a tutorial names it, install `@earendil-works/pi-coding-agent` instead.
-
 **Configure** in `~/.pi/agent/models.json`:
 
 ```json
@@ -163,3 +161,8 @@ A model small enough to run on institutional hardware will run the loop and teac
 **Tool calling is the part most likely to fail.**  Whether a model can call tools at all depends on the model *and* on how its server is configured.  The server has to be told how that model family writes a tool call, and there is no universal setting.  When the server hasn't been told, the model writes something that looks like a tool call into ordinary text, the harness doesn't recognize it, and the loop stalls.  A stall like that is a server configuration problem, and not yours to fix; [report it](when-it-breaks.md).
 
 A campus model's mistakes are useful practice.  You are learning to supervise an agent, and a model that makes visible mistakes teaches supervision better than one whose mistakes are rare enough that you stop checking.  → [Supervising an agent](supervising-an-agent.md)
+
+## In more depth
+
+??? info "The older pi package name"
+    The older `@mariozechner/pi-coding-agent` package is deprecated.  If a tutorial names it, install `@earendil-works/pi-coding-agent` instead.

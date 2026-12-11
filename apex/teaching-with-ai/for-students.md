@@ -51,8 +51,6 @@ The rule behind all four: **the more confident and fluent the model sounds, the 
 
 LLM stands for large language model.  **Large language models produce large amounts of language.**  Producing language quickly is what the tool is built to do, and it is also the main risk.
 
-A model writes a page in seconds.  Reading that page properly takes minutes.  If you take the output at the speed it shows up, you are not reading it.  That is arithmetic, and it says nothing about your discipline.  The text also arrives polished and confident, so skimming *feels* like enough.
-
 The speed of generated text runs into the one rule: you cannot answer for something you have not read.  So read the output at the speed reading takes, and try to understand it.  Checking that it looks okay is a different activity.
 
 **Ask the model for less.**  Most people resist this advice, since it gives up the tool's apparent advantage.  Three paragraphs you read are worth more to you than five pages you scanned, and only the three paragraphs are something you can defend.
@@ -80,15 +78,9 @@ Citations go wrong three ways, and they take very different amounts of time to c
 
 **The paper exists, is cited correctly, and does not say that.**  This failure is the most common, and the only one that requires reading.  Find the specific claim in the source itself.  Do not rely on the abstract, which routinely overstates what the paper found.
 
-Looking over a citation list does not catch any of these failures.  Fabricated citations *look right*: a real journal, plausible author names, correct formatting, and nothing suspicious.  Language models are very good at producing exactly that.
-
 [Checking a source](../checking-sources.md) has the failure rates and the checking technique in full.  What your instructors are told about grading it is in [Teaching source verification](verifying-sources.md), and you are welcome to read that too.  Knowing the standard you are held to is your business as much as your instructors'.
 
 ## If you are accused because of a detector
-
-**AI detectors are unreliable, and they are unreliable unevenly.**  [Stanford researchers](https://pmc.ncbi.nlm.nih.gov/articles/PMC10382961/) ran seven detectors against essays by non-native English writers: on average **61.3% were flagged as AI-generated**, and **97.8% were flagged by at least one detector**.  On essays by US eighth-graders writing in their first language, the same tools were near-perfect.
-
-The detectors' failure on non-native writers is not a bug someone will fix.  Detectors score text as machine-generated when word choice is predictable and sentence construction is simple.  That is a fair description of machine text, and also a fair description of good second-language writing.  The bias comes from the method itself.
 
 If a detector flags your work:
 
@@ -96,8 +88,6 @@ If a detector flags your work:
 - **Ask what the specific concern is**, and what it rests on besides the score.
 - **Offer your process.**  Outlines, drafts, notes, a conversation about your sources.  A student who did the work can talk about the work.
 - **Keep your drafts.**  Version history costs nothing to have and is the only thing that helps if you ever need it.
-
-Your instructors have been pointed at [the same evidence](integrity-and-detection.md), including the arithmetic: at a **1% false-positive rate**, an institution reading 75,000 submissions a year flags 750 submissions that were the students' own work.  That evidence says a score alone should not start a case.  Keep your drafts anyway.
 
 ## Say what you used
 
@@ -118,3 +108,18 @@ If an AI rule seems arbitrary, ask what the assignment is assessing.  A restrict
 A conversation with the model in your course is data, and it is stored somewhere.  Before you paste something in, find out who can see it and how long it is kept.  That applies to a draft, a personal situation you are explaining for context, someone else's work, or anything you would not hand directly to your instructor.
 
 [Your data in {{PLATFORM}}](../your-data/index.md) answers both questions, and says where the answers are incomplete.
+
+## In more depth
+
+??? info "The gap between writing speed and reading speed"
+    A model writes a page in seconds.  Reading that page properly takes minutes.  If you take the output at the speed it shows up, you are not reading it.  That is arithmetic, and it says nothing about your discipline.  The text also arrives polished and confident, so skimming *feels* like enough.
+
+??? info "Why a citation list that looks right proves nothing"
+    Looking over a citation list does not catch a paper that does not exist, wrong details, or a real paper that does not say what it is cited for.  Fabricated citations *look right*: a real journal, plausible author names, correct formatting, and nothing suspicious.  Language models are very good at producing exactly that.
+
+??? info "The evidence on AI detectors"
+    **AI detectors are unreliable, and they are unreliable unevenly.**  [Stanford researchers](https://pmc.ncbi.nlm.nih.gov/articles/PMC10382961/) ran seven detectors against essays by non-native English writers: on average **61.3% were flagged as AI-generated**, and **97.8% were flagged by at least one detector**.  On essays by US eighth-graders writing in their first language, the same tools were near-perfect.
+
+    The detectors' failure on non-native writers is not a bug someone will fix.  Detectors score text as machine-generated when word choice is predictable and sentence construction is simple.  That is a fair description of machine text, and also a fair description of good second-language writing.  The bias comes from the method itself.
+
+    Your instructors have been pointed at [the same evidence](integrity-and-detection.md), including the arithmetic: at a **1% false-positive rate**, an institution reading 75,000 submissions a year flags 750 submissions that were the students' own work.  That evidence says a score alone should not start a case.  Keep your drafts anyway.

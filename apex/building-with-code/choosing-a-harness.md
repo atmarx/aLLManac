@@ -30,16 +30,6 @@ With the same model and the same tasks, the scores spread over sixteen points.  
 
 Asking only which model to use, or only which harness, leaves out half the choice.  The question that has an answer is **which pairing of model and harness, for what goal.**
 
-## What the research says
-
-The harness can move one model a long way.  The earliest careful result held GPT-4 Turbo fixed and changed only the interface the harness gave it: how files are viewed, how edits are made, and whether a linter checks them.  GPT-4 Turbo's bug-fixing score went from 11% to 18%, a 64% relative gain from the harness alone ([SWE-agent, Yang et al., NeurIPS 2024](https://arxiv.org/html/2405.15793v3)).  Since then the gaps have grown: on a benchmark of reproducing scientific results, one 2026 study found Codex CLI outscoring the benchmark's own reference harness by about 44 points with the same model, GPT-5.4 ([Nadgir et al., Jun 2026](https://arxiv.org/pdf/2606.26158)).
-
-Which harness wins depends on the model.  The Holistic Agent Leaderboard ran many models through many scaffolds and concluded that "optimal agent design requires carefully matching models to scaffolds."  On its web-browsing tasks, one model family did better with one scaffold, and another family with a different one ([HAL, Kapoor et al., Oct 2025](https://arxiv.org/pdf/2510.11977)).  A maker's own harness isn't guaranteed to be the best one for its own model.  In the Terminal-Bench 2.0 table, Claude Opus 4.5 scored 57.8% in a neutral harness and 52.1% in Claude Code, and Gemini 2.5 Pro scored 32.6% in a neutral harness against 19.6% in Gemini CLI.
-
-Models are trained toward particular harnesses, and the vendors document it.  OpenAI describes GPT-5-Codex as "optimized for agentic coding tasks in Codex or similar environments" ([OpenAI](https://developers.openai.com/api/docs/models/gpt-5-codex)), and its guide to the Codex models says of the file-editing format that "the model has been trained to excel at this diff format" ([OpenAI](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide)).  Anthropic's file-editing tool has a schema that is "built into Claude's model and can't be modified" ([Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool)).  A harness that asks a model to edit files in a format it wasn't trained on puts the model at a disadvantage.
-
-The list of tools a harness offers also changes the result.  Two studies held the models fixed and changed only the tools on offer: offering fewer improved how well models called them ([Less is More, 2024](https://arxiv.org/abs/2411.15399)), and renaming them gained up to 17% ([Lee et al., ACL 2026](https://arxiv.org/abs/2510.07248)).  Neither study was about coding agents, but the finding applies to them: a harness decides, among other things, what the model is shown.
-
 ## What it does not say
 
 The research does not say the model stops mattering.  The same Terminal-Bench paper that shows the sixteen-point spread concludes that "model selection is usually more important than agent scaffold when optimizing for performance."  METR, measuring how long a task a model can finish, found, with a hedge of its own, that "neither Claude Code nor Codex outperform the default scaffolds METR uses" for the models it tested ([METR, Feb 2026](https://metr.org/notes/2026-02-13-measuring-time-horizon-using-claude-code-and-codex/)).
@@ -49,15 +39,6 @@ A fair reading of the research: **the model sets the upper limit, and the harnes
 A pairing of model and harness also has a version on both sides.  Harnesses ship weekly, and a release can change the instructions the model sees, the tools it is offered, and the format it edits in.  Those are the things the research found move the score.  Model releases matter too: a vendor's new model can arrive supported only by the newest release of the vendor's own harness, so last month's install can't run this month's model at all.  A complete pairing names the versions and the context, such as "pi 1.1 with model X, served at a 32k context," and not only "pi with model X."
 
 The studies are also benchmarks: fixed tasks and frontier models, measured on a date.  Your task is not on any leaderboard, and the numbers will be out of date by the time you read them.  What carries over to your own work is the pattern that the pairing matters, not the specific scores.
-
-## Small models are a different problem
-
-Most of the harness research is about frontier models.  A model small enough to run on your institution's own hardware has two further problems in a harness, and they pull in different directions:
-
-- **Harnesses are built for big models.**  Small models "typically fall short when swapped into a harness designed for a frontier LLM" ([Yang et al., Jul 2026](https://arxiv.org/abs/2607.08938)), and they often invent a tool name that doesn't exist ([Lee et al.](https://arxiv.org/abs/2510.07248)).  A harness's own instructions also take up room in a context window that is smaller to begin with.
-- **Less structure is not automatically better.**  A 2026 study of harness design found that predefined tools help models that are weak with a raw shell, while models that are good with a shell do fine with it alone ([Fan et al., Sep 2026](https://arxiv.org/abs/2609.20804)).  A minimal harness is easier on the context window and harder on a model that needed the help.
-
-Neither approach rescues a model that is too small.  A 20-billion-parameter open model scored about 3% on Terminal-Bench in each of two different harnesses.
 
 ## Three harnesses, two tested here
 
@@ -111,10 +92,29 @@ Then run the task once with a different model in the same harness.  You will the
 | pi (`@earendil-works/pi-coding-agent`) | 1.1.0 | 2026-10-07 |
 | pi, run here end to end | 1.1.0 | Two campus-size models, 2026-10-11 |
 
-The versions were checked on 2026-09-22 against each project's own documentation and source, and pi's again on 2026-10-11.  Only the two "run here" rows have been run against this platform's gateway.  The studies cited under [What the research says](#what-the-research-says) used whatever versions each study ran; where a paper names its harness version, look there.  **If your version is newer than this table, the facts in the comparison table may have changed**, especially the permission defaults and API requirements.
+The versions were checked on 2026-09-22 against each project's own documentation and source, and pi's again on 2026-10-11.  Only the two "run here" rows have been run against this platform's gateway.  The studies cited under "What the research says" under [In more depth](#in-more-depth) used whatever versions each study ran; where a paper names its harness version, look there.  **If your version is newer than this table, the facts in the comparison table may have changed**, especially the permission defaults and API requirements.
 
 ## What we don't know yet
 
 - **Beyond one small task, nobody has measured these pairings on the models this platform serves.**  The research is about frontier models on benchmark tasks.  If you run the experiment in [Try it yourself](#try-it-yourself), your result is data we don't have.  Tell us through the report tool in the {{PLATFORM}} chat.
 - **Codex through this gateway is untested.**  Codex speaks only the Responses API, and the gateway has to translate that for models whose servers only speak Chat Completions.  Nobody has checked whether tool calls survive that translation on our models.  A translation like that can look correct in the documentation and still fail in the agent loop.
 - **The research numbers are dated.**  Harnesses release weekly, and every model generation reshuffles the rankings.  So far, every reshuffle has kept one finding: performance depends on the pairing of model and harness.
+
+## In more depth
+
+??? info "What the research says"
+    The harness can move one model a long way.  The earliest careful result held GPT-4 Turbo fixed and changed only the interface the harness gave it: how files are viewed, how edits are made, and whether a linter checks them.  GPT-4 Turbo's bug-fixing score went from 11% to 18%, a 64% relative gain from the harness alone ([SWE-agent, Yang et al., NeurIPS 2024](https://arxiv.org/html/2405.15793v3)).  Since then the gaps have grown: on a benchmark of reproducing scientific results, one 2026 study found Codex CLI outscoring the benchmark's own reference harness by about 44 points with the same model, GPT-5.4 ([Nadgir et al., Jun 2026](https://arxiv.org/pdf/2606.26158)).
+
+    Which harness wins depends on the model.  The Holistic Agent Leaderboard ran many models through many scaffolds and concluded that "optimal agent design requires carefully matching models to scaffolds."  On its web-browsing tasks, one model family did better with one scaffold, and another family with a different one ([HAL, Kapoor et al., Oct 2025](https://arxiv.org/pdf/2510.11977)).  A maker's own harness isn't guaranteed to be the best one for its own model.  In the Terminal-Bench 2.0 table, Claude Opus 4.5 scored 57.8% in a neutral harness and 52.1% in Claude Code, and Gemini 2.5 Pro scored 32.6% in a neutral harness against 19.6% in Gemini CLI.
+
+    Models are trained toward particular harnesses, and the vendors document it.  OpenAI describes GPT-5-Codex as "optimized for agentic coding tasks in Codex or similar environments" ([OpenAI](https://developers.openai.com/api/docs/models/gpt-5-codex)), and its guide to the Codex models says of the file-editing format that "the model has been trained to excel at this diff format" ([OpenAI](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide)).  Anthropic's file-editing tool has a schema that is "built into Claude's model and can't be modified" ([Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool)).  A harness that asks a model to edit files in a format it wasn't trained on puts the model at a disadvantage.
+
+    The list of tools a harness offers also changes the result.  Two studies held the models fixed and changed only the tools on offer: offering fewer improved how well models called them ([Less is More, 2024](https://arxiv.org/abs/2411.15399)), and renaming them gained up to 17% ([Lee et al., ACL 2026](https://arxiv.org/abs/2510.07248)).  Neither study was about coding agents, but the finding applies to them: a harness decides, among other things, what the model is shown.
+
+??? info "Small models are a different problem"
+    Most of the harness research is about frontier models.  A model small enough to run on your institution's own hardware has two further problems in a harness, and they pull in different directions:
+
+    - **Harnesses are built for big models.**  Small models "typically fall short when swapped into a harness designed for a frontier LLM" ([Yang et al., Jul 2026](https://arxiv.org/abs/2607.08938)), and they often invent a tool name that doesn't exist ([Lee et al.](https://arxiv.org/abs/2510.07248)).  A harness's own instructions also take up room in a context window that is smaller to begin with.
+    - **Less structure is not automatically better.**  A 2026 study of harness design found that predefined tools help models that are weak with a raw shell, while models that are good with a shell do fine with it alone ([Fan et al., Sep 2026](https://arxiv.org/abs/2609.20804)).  A minimal harness is easier on the context window and harder on a model that needed the help.
+
+    Neither approach rescues a model that is too small.  A 20-billion-parameter open model scored about 3% on Terminal-Bench in each of two different harnesses.

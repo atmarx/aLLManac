@@ -46,17 +46,6 @@ Keep a copy of an agent's instructions outside {{PLATFORM}}, the way you keep a 
 
 Conversation starters are suggested first messages that appear when someone opens an agent.  Starters show a new user what the agent is good at, so write them as questions a real user would ask: "How do I mount a powder sample for XRD?" works better than "Ask me about XRD!"
 
-## How an agent uses its files
-
-An agent with files under **File Search** does not read whole files.  For each question, the agent searches its files and gets back a handful of short passages, ten at most and each a few paragraphs long, drawn from all of its files together.  The agent answers from those passages alone.  Anything outside them, including the rest of the same page, it does not see for that question.
-
-Two things follow from how File Search works:
-
-- **Each section of a file should make sense on its own.**  A passage that says "as described above" arrives without the description.  Headings help, and so do paragraphs that name their subject instead of starting with "it" or "this."
-- **A few focused files work better than many loose ones.**  The ten passages are shared among all of an agent's files.  An agent with a lab manual and twenty unrelated readings finds less of the lab manual.
-
-**File Context** works differently, and only if your course has it switched on.  A File Context file is added whole to the agent's instructions and sent with every message.  File Context suits something short the agent always needs, such as a rubric or a formula sheet.  If File Context isn't in your Agent Builder, your course doesn't have it, and File Search is the option to use.
-
 ## What never goes into an agent
 
 Anyone who can chat with an agent can get it to repeat what is in its files.  Asking the right way works, and no instruction reliably stops it.  A shared agent's Editors can also open and change its files directly.  So treat every knowledge file as something every user of the agent can read.
@@ -81,8 +70,6 @@ An agent can only find what it can read in a file, and file formats differ in ho
 
 If your source is a PDF, the best fix is to go back to the document the PDF was made from and attach that document instead, or save it as Word or plain text.  If a PDF is all you have, copy its text into a new document, add a heading where each section starts, and rebuild any tables by hand.  Afterward, check every date, number and name against the original.
 
-The Agent Design Guide can help with that cleanup.  Paste the text in, and it will suggest where headings belong and which parts to split.  The Agent Design Guide won't retype your document for you, because retyping is how a date or a policy changes without anyone noticing.  The words in your files stay yours.
-
 ## Testing before you share
 
 Test an agent the way its users will use it, before anyone else sees it:
@@ -98,4 +85,20 @@ When an answer is wrong, change one instruction that would fix it and ask the sa
 
 To share an agent with your team or your class, see [Sharing the agent to the team](user-guide.md#sharing-the-agent-to-the-team).  Sharing stays inside your course.
 
-An agent that works well beyond your own course can be offered as a template for other courses.  The Student Guide and the Instructor Guide both take nominations.  Each guide needs the agent's id, which is on the agent's edit page, and a line on what the agent does.
+## In more depth
+
+??? info "How an agent uses its files"
+    An agent with files under **File Search** does not read whole files.  For each question, the agent searches its files and gets back a handful of short passages, ten at most and each a few paragraphs long, drawn from all of its files together.  The agent answers from those passages alone.  Anything outside them, including the rest of the same page, it does not see for that question.
+
+    Two things follow from how File Search works:
+
+    - **Each section of a file should make sense on its own.**  A passage that says "as described above" arrives without the description.  Headings help, and so do paragraphs that name their subject instead of starting with "it" or "this."
+    - **A few focused files work better than many loose ones.**  The ten passages are shared among all of an agent's files.  An agent with a lab manual and twenty unrelated readings finds less of the lab manual.
+
+    **File Context** works differently, and only if your course has it switched on.  A File Context file is added whole to the agent's instructions and sent with every message.  File Context suits something short the agent always needs, such as a rubric or a formula sheet.  If File Context isn't in your Agent Builder, your course doesn't have it, and File Search is the option to use.
+
+??? info "Help cleaning up a document"
+    The Agent Design Guide can help with that cleanup.  Paste the text in, and it will suggest where headings belong and which parts to split.  The Agent Design Guide won't retype your document for you, because retyping is how a date or a policy changes without anyone noticing.  The words in your files stay yours.
+
+??? info "Offering an agent to other courses"
+    An agent that works well beyond your own course can be offered as a template for other courses.  The Student Guide and the Instructor Guide both take nominations.  Each guide needs the agent's id, which is on the agent's edit page, and a line on what the agent does.

@@ -29,8 +29,6 @@ Stanford researchers ran seven widely used GPT detectors against TOEFL essays wr
 - Around **a fifth** were unanimously misclassified by every detector tested.
 - On essays by US eighth-graders writing in their first language, the detectors were **near-perfect**.
 
-The detectors' failure on non-native writers is not random noise that better models will remove.  The failure follows from how the detectors work: they score text as machine-generated when word choice is predictable and sentence construction is simple.  That is a reasonable proxy for machine text, and it is also an accurate description of competent second-language writing.  For detectors that work this way, the bias is structural.
-
 Scale makes the problem worse.  Even at a **1% false-positive rate**, which is about what [the leading vendor claims](https://www.turnitin.com/blog/understanding-the-false-positive-rate-for-sentences-of-our-ai-writing-detection-capability) for its own product, an institution processing 75,000 submissions a year flags **750 submissions that were the students' own work**.  Those flags do not fall evenly across the student body.
 
 !!! note "The finding is contested, and by whom matters"
@@ -81,3 +79,8 @@ Students arrive with wildly different assumptions about what is allowed, and som
 The week-one conversation also models what you are trying to teach: judgment about a tool, stated openly, with its limits named.
 
 **Sources:** the detector figures are from Liang et al., [*GPT detectors are biased against non-native English writers*](https://pmc.ncbi.nlm.nih.gov/articles/PMC10382961/) (Stanford, published in *Patterns*, 2023), with [independent reporting by The Markup](https://themarkup.org/machine-learning/2023/08/14/ai-detection-tools-falsely-accuse-international-students-of-cheating).
+
+## In more depth
+
+??? info "Why detectors misread second-language writing"
+    The detectors' failure on non-native writers is not random noise that better models will remove.  The failure follows from how the detectors work: they score text as machine-generated when word choice is predictable and sentence construction is simple.  That is a reasonable proxy for machine text, and it is also an accurate description of competent second-language writing.  For detectors that work this way, the bias is structural.

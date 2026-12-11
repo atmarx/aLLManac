@@ -52,14 +52,13 @@ Before you attach an outside tool server to an agent:
 - **Tell your students.**  Your syllabus policy should say that the agent can call an outside service and what it sends there.  [Your syllabus policy](teaching-with-ai/syllabus-policy.md) has the shape.
 - **Test it as a student would.**  Share the agent with a TA or a test account and ask it something real before the class sees it.
 
-## If a tool goes quiet
+## In more depth
 
-If a domain is later removed from your course, tool servers at that domain stop working without an error.  The agent still lists the tools, and it answers without them.  If an agent that used to look things up starts guessing instead, ask your operators whether its server's domain is still on your course, and report it with the Student or Instructor Guide's report tool.
+??? info "If a tool goes quiet"
+    If a domain is later removed from your course, tool servers at that domain stop working without an error.  The agent still lists the tools, and it answers without them.  If an agent that used to look things up starts guessing instead, ask your operators whether its server's domain is still on your course, and report it with the Student or Instructor Guide's report tool.
 
-## The platform's own tools
+??? info "The platform's own tools"
+    Two tool servers come with every course: one reads usage numbers, and one handles course business such as keys, enrollment, and exports.  A course with a [scholarly source search](searching-sources.md) has a third, which its students use in the course chat itself.  Students and instructors use the first two through the guides in the {{PLATFORM}} chat.  In a course chat, those tools would spend the course's budget on bookkeeping.  They are still declared in your course, so you can attach them to an agent if you want them there.
 
-Two tool servers come with every course: one reads usage numbers, and one handles course business such as keys, enrollment, and exports.  A course with a [scholarly source search](searching-sources.md) has a third, which its students use in the course chat itself.  Students and instructors use the first two through the guides in the {{PLATFORM}} chat.  In a course chat, those tools would spend the course's budget on bookkeeping.  They are still declared in your course, so you can attach them to an agent if you want them there.
-
----
-
-**For operators:** a course's `mcp_domains:` list in `registrar/courses.yaml` takes public hostnames (`tools.example.org`, `*.example.org`, `https://host:port`), and `just course-check` refuses IP addresses, container names and localhost.  Listing a host also lifts the chat software's private-address block for it.  Run `just render` after a change.  `just egress-check` asserts that every course refuses unlisted hosts and that the platform's own servers still connect.  The measured behavior behind all of this is in `docs/design-walls.md`, under "MCP servers staff add".
+??? info "For operators: a course's domain list"
+    **For operators:** a course's `mcp_domains:` list in `registrar/courses.yaml` takes public hostnames (`tools.example.org`, `*.example.org`, `https://host:port`), and `just course-check` refuses IP addresses, container names and localhost.  Listing a host also lifts the chat software's private-address block for it.  Run `just render` after a change.  `just egress-check` asserts that every course refuses unlisted hosts and that the platform's own servers still connect.  The measured behavior behind all of this is in `docs/design-walls.md`, under "MCP servers staff add".

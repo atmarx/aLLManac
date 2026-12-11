@@ -31,8 +31,6 @@ Almost all conversations are *not* temporary chats.  The sections on retention, 
 
 ## Why there is no clock
 
-Retention is a policy question before it is an engineering one.  Deciding that coursework should disappear after eighteen months means deciding what happens to a student's work when they want to look back at it, what an instructor can still reference, and what the institution is obliged to keep for its own reasons.
-
 A retention policy does not exist here yet, so neither does the timer that would enforce it.  Building the timer first would mean guessing at the policy, and a deletion job is a bad place to guess.
 
 !!! warning "Not built yet"
@@ -78,16 +76,21 @@ A course ends in two steps, {{EXPORT_DAYS}} days apart, and an operator runs eac
 
 Archiving a course is not deleting it.  The course's database is still there, and nobody can get into it through the chat anymore.  [Asking about your data](asking-about-your-data.md) covers exporting your own conversations and agents.
 
-If your course has a stable address (`engr301.` instead of `engr301-2026fall.`), that address moves to the next term's course when the current course closes, so a syllabus link keeps working.
-
 ## Asking for your data to be deleted
 
 **You can delete your own account in a course's chat, and that is the only deletion built.**  Settings, Account, Delete account removes your conversations, messages, files, agents, memories and prompts in that course, then signs you out.  Signing in again starts a new, empty account.  It doesn't reach your usage record (which names you by email), your roster entry and key, your other courses, or the backups.  On the chat software's current version it also leaves your chat projects and tool favorites behind, and the pictures and charts a tool made for you stay on the server's disk, where nothing lists them any more; a newer version fixes both.  Nothing removes a student's material for them: removing a student from the roster revokes access and leaves what they wrote.
 
 **FERPA does not include a right to erasure**, so per-student deletion here is a **policy choice an institution may make**.  It is not an obligation the institution is currently failing, though state student-privacy laws may impose one.  Which rules apply is a question for the institution running the platform.  [What FERPA gives you](asking-about-your-data.md#what-ferpa-gives-you) has the rights that do exist and the requests that have answers today.
 
-## What would have to change
+## In more depth
 
-Per-student deletion is harder than it looks once backups exist, and that is the engineering problem waiting behind the policy one.  Removing a record from a live database is easy.  Removing it from every archive of that database is not, and an archive you can selectively edit is an archive you cannot trust.
+??? info "Why retention is a policy question first"
+    Retention is a policy question before it is an engineering one.  Deciding that coursework should disappear after eighteen months means deciding what happens to a student's work when they want to look back at it, what an instructor can still reference, and what the institution is obliged to keep for its own reasons.
 
-The technique mature systems use is **crypto-shredding**: encrypt each subject's data under its own key, and destroy the key instead of hunting for the data.  Crypto-shredding is written up in [How do you protect data you can't delete?](../how-we-built-it/protecting-data-you-cant-delete.md), which treats this problem as engineering.
+??? info "A course with a stable address"
+    If your course has a stable address (`engr301.` instead of `engr301-2026fall.`), that address moves to the next term's course when the current course closes, so a syllabus link keeps working.
+
+??? info "What would have to change"
+    Per-student deletion is harder than it looks once backups exist, and that is the engineering problem waiting behind the policy one.  Removing a record from a live database is easy.  Removing it from every archive of that database is not, and an archive you can selectively edit is an archive you cannot trust.
+
+    The technique mature systems use is **crypto-shredding**: encrypt each subject's data under its own key, and destroy the key instead of hunting for the data.  Crypto-shredding is written up in [How do you protect data you can't delete?](../how-we-built-it/protecting-data-you-cant-delete.md), which treats this problem as engineering.

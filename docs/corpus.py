@@ -522,6 +522,42 @@ def plain(label: str, text: str) -> list[str]:
     return []
 
 
+# The other end of the page (@xram, 2026-12-11: "make people feel a little
+# less overwhelmed").  What most readers can skip folds shut under one last
+# heading, "## In more depth"; a fold anywhere else, or loose prose under that
+# heading, is a page that hides the wrong things (docs/pedagogy-authoring.md,
+# "In more depth").
+DEPTH = "## In more depth"
+FOLD = re.compile(r'^\?\?\? \w+ "[^"]+"$')
+# A term or a privacy promise folded shut reads as one hidden on purpose.
+UNFOLDED = {"apex/terms.md", "apex/privacy.md"}
+
+
+def folds(label: str, text: str) -> list[str]:
+    """A fold outside the closing "In more depth" section, or anything in
+    that section that isn't a fold."""
+    if label in UNFOLDED:
+        return [f"{label}: the terms and the privacy notice never fold"] if DEPTH in text or "\n???" in text else []
+    lines, fenced, at, hits = text.splitlines(), False, None, []
+    for i, ln in enumerate(lines):
+        if ln.lstrip().startswith("```"):
+            fenced = not fenced
+        if fenced:
+            continue
+        if ln.startswith("## "):
+            if at is not None:
+                hits.append(f"{label}: '{ln}' comes after '{DEPTH}', which must be the last section")
+            at = i if ln.strip() == DEPTH else None
+        elif ln.startswith("???"):
+            if at is None:
+                hits.append(f"{label}: a fold outside '{DEPTH}': {ln}")
+            elif not FOLD.match(ln):
+                hits.append(f"{label}: a fold needs a closed type and a title, ??? info \"...\": {ln}")
+        elif at is not None and ln.strip() and not ln.startswith("    "):
+            hits.append(f"{label}: loose text under '{DEPTH}' (only folds go there): {ln[:60]}")
+    return hits
+
+
 def ambiguous(label: str, text: str) -> list[str]:
     """Every line where "registrar" could be read as our service."""
     hits = []
@@ -717,6 +753,12 @@ def main() -> int:
         raise SystemExit("these need the plain-language callout every reader-facing "
                          "page opens with (docs/pedagogy-authoring.md, \"The 'In "
                          "plain terms' callout\"):\n  " + "\n  ".join(unsummed))
+
+    folded = [hit for rel, _fm, body in pages if rel.parts[0] in READER
+              for hit in folds(str(rel), body)]
+    if folded:
+        raise SystemExit("these fold the wrong way (docs/pedagogy-authoring.md, "
+                         "\"In more depth\"):\n  " + "\n  ".join(folded))
 
     # Every apex/ page names its pillars, and every page is checked above
     # whatever its pillar: a slip on a portal page fails the classroom's

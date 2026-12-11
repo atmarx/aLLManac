@@ -45,9 +45,6 @@ Killercoda, at [killercoda.com](https://killercoda.com/), gives you a real Kuber
 The official Kubernetes tutorials, at [kubernetes.io/docs/tutorials](https://kubernetes.io/docs/tutorials/), teach the concepts in order.  The Kubernetes tutorials expect you to bring a cluster, and a laptop can be one:
 
 - **minikube** runs one small Kubernetes cluster on a laptop, and the official tutorials assume it.  Pick minikube first.  It needs 2 CPUs, 2 GB of free memory and 20 GB of disk.
-- **kind** runs a Kubernetes cluster inside Docker containers.  Pick kind when Docker is already installed and you want clusters you can throw away quickly.
-- **k3s** is a small full Kubernetes for a real Linux machine.  Pick k3s to build a cluster on a spare computer or a virtual machine.
-- **k3d** runs k3s inside Docker.  Pick k3d for k3s on a laptop.
 
 For Kubernetes on a real shared cluster with GPUs, see [the National Research Platform](nautilus.md).
 
@@ -58,17 +55,6 @@ Software Carpentry, at [software-carpentry.org/lessons](https://software-carpent
 HPC Carpentry, at [hpc-carpentry.org](https://www.hpc-carpentry.org/), teaches how to use a cluster: logging in, moving files, and submitting jobs to a scheduler.  HPC Carpentry's lessons are free to read.  HPC Carpentry expects you to know the shell first and to have a cluster to log in to, which your campus or an [ACCESS project](access-credits.md) can supply.
 
 The Cornell Virtual Workshop, at [cvw.cac.cornell.edu](https://cvw.cac.cornell.edu/), has self-paced topics from an introduction to Linux through parallel programming, schedulers, GPUs and containers.  The Cornell Virtual Workshop's pages open without an account.
-
-## Training from the national centers
-
-The national computing centers publish their training, and most of it can be watched without an account on their machines.
-
-- **NERSC** posts recordings of most past trainings on its YouTube channel, and has a beginner's guide on its [training page](https://www.nersc.gov/users/training).
-- **Oak Ridge** keeps a public [archive of past training](https://docs.olcf.ornl.gov/training/training_archive.html) with recordings and slides, and runs a hands-on crash course for newcomers that a group can ask for.
-- **TACC** posts short videos, starting with how to connect.  TACC's week-long Institutes in Austin are in person and charge a fee.
-- **Argonne** runs a student series on AI for science on supercomputers, with its materials public on GitHub.
-- **The OSG School** is a free week each summer on running thousands of jobs.  [The Open Science Pool](ospool.md) page has the dates.
-- **ACCESS** lists free events from all of these on [one calendar](https://support.access-ci.org/events).
 
 ## Real servers
 
@@ -84,3 +70,20 @@ Cloud companies give students small credits.  These offers are enough to learn o
 - **Google Cloud** gives students credits for its hands-on labs, and gives course credits through an instructor who applies.
 
 Research credit programs from the same companies are for faculty and graduate students with a described project, and take months.  For research computing, the national programs on [the other pages in this section](index.md) give far more.
+
+## In more depth
+
+??? info "kind, k3s and k3d: other ways to run Kubernetes yourself"
+    - **kind** runs a Kubernetes cluster inside Docker containers.  Pick kind when Docker is already installed and you want clusters you can throw away quickly.
+    - **k3s** is a small full Kubernetes for a real Linux machine.  Pick k3s to build a cluster on a spare computer or a virtual machine.
+    - **k3d** runs k3s inside Docker.  Pick k3d for k3s on a laptop.
+
+??? info "Training from the national centers"
+    The national computing centers publish their training, and most of it can be watched without an account on their machines.
+
+    - **NERSC** posts recordings of most past trainings on its YouTube channel, and has a beginner's guide on its [training page](https://www.nersc.gov/users/training).
+    - **Oak Ridge** keeps a public [archive of past training](https://docs.olcf.ornl.gov/training/training_archive.html) with recordings and slides, and runs a hands-on crash course for newcomers that a group can ask for.
+    - **TACC** posts short videos, starting with how to connect.  TACC's week-long Institutes in Austin are in person and charge a fee.
+    - **Argonne** runs a student series on AI for science on supercomputers, with its materials public on GitHub.
+    - **The OSG School** is a free week each summer on running thousands of jobs.  [The Open Science Pool](ospool.md) page has the dates.
+    - **ACCESS** lists free events from all of these on [one calendar](https://support.access-ci.org/events).

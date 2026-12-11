@@ -32,8 +32,6 @@ The case for checking does not depend on how often citations fail.  The principl
 
 The 45.4% figure shapes how to check.  **In the Linardon study, most bad citations were not inventions.**  They are real papers with the wrong metadata, or real papers that do not support the claim attached to them.  Checking only whether a source exists catches the smaller half of the problem.
 
-The rates fall as models improve.  In the Walters and Wilder study, GPT-4 fabricated a third as often as GPT-3.5.  A third as often is still about one citation in five.
-
 ## Experts miss it too
 
 After NeurIPS 2025, [an audit of accepted papers](https://gptzero.me/news/neurips/) reported **more than 50 with fabricated citations that had passed peer review.**  (The audit was run by a detector vendor, so weigh the source.  The papers can be checked, though, and the finding was widely reported and not disputed.)
@@ -53,8 +51,6 @@ Professional researchers and a top venue's review process missed this failure at
 **3. The publication exists, is cited correctly, and does not say that.**  This failure is the hardest to catch, the most common in practice, and the only one that requires reading.
 
 *Check:* find the specific claim in the source.  Do not rely on the abstract.  Abstracts routinely overstate relative to the paper's own results.  One study of trials with null primary results found spin in the conclusions of 58% of their abstracts ([Boutron et al., *JAMA*, 2010](https://doi.org/10.1001/jama.2010.651)).  Ask whether the sample, scope, and conditions match what the citing text implies.
-
-Failure mode three is also where the interesting human failures occur.  One example is the telephone-game chain: a paper cites another paper for a claim that the second paper attributed to a third, which never said it at all.
 
 ## When the source is not a paper
 
@@ -82,3 +78,11 @@ The three failure modes are the same in every field.  What changes is which chec
 Check everything you are going to rest an argument on, and everything a reader is likely to follow up.  For a reference list you will sign, resolving every DOI takes minutes and catches the most common failure.  Reading for the third failure mode takes real time, so spend it where a wrong claim would cost the most: the central claim, the surprising number, the source you had never heard of.
 
 Keep what you checked.  A note beside each source with the link that resolved and the sentence that supports your claim is quick to write while you are looking at it, and it is what you will want when someone asks.
+
+## In more depth
+
+??? info "Do newer models fabricate less?"
+    The rates fall as models improve.  In the Walters and Wilder study, GPT-4 fabricated a third as often as GPT-3.5.  A third as often is still about one citation in five.
+
+??? info "The telephone-game chain"
+    Failure mode three is also where the interesting human failures occur.  One example is the telephone-game chain: a paper cites another paper for a claim that the second paper attributed to a third, which never said it at all.

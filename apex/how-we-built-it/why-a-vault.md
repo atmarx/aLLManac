@@ -51,8 +51,6 @@ Because the gateway shows a key only once, the platform has to store it.  **A st
 - **It has no access record.**  Anything that can read the file can read every key in it, and nothing records that it did.
 - **It is all or nothing.**  A file is readable whole or not at all.  A file cannot express a permission like "this tool may read the caller's key and nobody else's."
 
-Minting keys also caused a second failure.  A key exists in two places: the gateway, where it is used to spend, and the store where it can be read back.  A key that is live at the gateway but stored nowhere is an orphan.  It spends the course's budget, and nobody can find it to revoke it.  An early helper recipe minted keys directly at the gateway, so every key it made was an orphan.  The resulting design wall reads *mint and escrow are one transaction* (`docs/design-walls.md`), and no code path now mints a key without storing it.
-
 ## What we did, and the bill
 
 **The platform uses OpenBao as an escrow.**  OpenBao is an open-source fork of HashiCorp Vault, and it runs as one more container.  Only two things use it: the provisioner, and a backup role that can take a snapshot and read nothing.  Every other service still reads its environment file.
@@ -80,10 +78,6 @@ The costs of running OpenBao:
 - **Unsealing is an operational task.**
 
 Every time OpenBao restarts, it comes back **sealed**: running and answering, but unable to read anything until it is given the unseal key.  OpenBao is designed to work that way.  For the platform's first few weeks, only a deploy unsealed it.
-
-On 2026-09-23, the docker host rebooted on its own for the first time.  Every container came back.  Chat worked, because the course chat's key was already in its rendered config.  The health check passed, because "sealed" is a normal boot state and the check had been written to treat it as one.  But everything that needed the escrow failed: enrolling a student, fetching a key, rotating one, and approving a new course.
-
-Nothing looked broken.  **A sealed vault fails closed, and the failure is invisible to everything that doesn't need a new secret.**  At any given minute, most of the platform doesn't.  The sealed vault was found by someone checking, and no alarm fired.
 
 The fix is a boot-time unit that unseals OpenBao from `.env` as soon as Docker is up.  The health check now prints a warning line when the escrow is sealed.  Five days later the same unit got a second line, for a separate problem with the same lesson: a reboot also broke sign-in without any warning.
 
@@ -128,3 +122,13 @@ docker rm -f bao-try
 The `delete` succeeds.  Then the metadata lists both versions, the second one stamped with a deletion time.  The last command returns `sk-first`, the key from before the rotation, still stored after the "student" is gone.
 
 A `.env` file would have kept only the current line, with no record that `sk-first` ever existed.
+
+## In more depth
+
+??? info "Orphan keys, the second thing minting broke"
+    Minting keys also caused a second failure.  A key exists in two places: the gateway, where it is used to spend, and the store where it can be read back.  A key that is live at the gateway but stored nowhere is an orphan.  It spends the course's budget, and nobody can find it to revoke it.  An early helper recipe minted keys directly at the gateway, so every key it made was an orphan.  The resulting design wall reads *mint and escrow are one transaction* (`docs/design-walls.md`), and no code path now mints a key without storing it.
+
+??? info "The reboot that sealed the vault"
+    On 2026-09-23, the docker host rebooted on its own for the first time.  Every container came back.  Chat worked, because the course chat's key was already in its rendered config.  The health check passed, because "sealed" is a normal boot state and the check had been written to treat it as one.  But everything that needed the escrow failed: enrolling a student, fetching a key, rotating one, and approving a new course.
+
+    Nothing looked broken.  **A sealed vault fails closed, and the failure is invisible to everything that doesn't need a new secret.**  At any given minute, most of the platform doesn't.  The sealed vault was found by someone checking, and no alarm fired.

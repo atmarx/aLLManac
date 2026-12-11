@@ -40,8 +40,6 @@ An **agent** is what other tools call a custom GPT: a system prompt, knowledge f
 
 Sign in at the chat URL your instructor gave you, using the SSO button and your campus credentials.  There's no separate account to create.  Enrolling you created your account, and your first sign-in links your campus login to it.
 
-**If the course turns you away after you sign in**, your password is not the problem.  A course opens only for the people on its roster.  The message may say "This course hasn't added you yet," or it may say "Authentication failed.  Please check your login method and try again."  Both nearly always mean the same thing: the address you signed in with isn't on the roster yet.  Ask your instructor to add you, and tell them the email address you sign in with.  If you have more than one account, sign in with the one your instructor has.  You don't need a course to use the {{PLATFORM}} chat, where the guides are.
-
 **To create an agent:**
 
 1. In the model/endpoint menu at the top of a new chat, select **My Agents**.
@@ -59,10 +57,6 @@ To attach knowledge to an agent, upload files in the Agent Builder under one of 
 
 - **File Search**: the usual choice.  Files are indexed for retrieval, and the agent quotes and cites from them when relevant.  Use File Search for course readings, lab manuals and syllabi.
 - **File Context**: short reference text added directly to the agent's instructions, such as rubrics, formula sheets, or a style guide.  Keep File Context small.  It is sent with every request.  **File Context is off unless your course has it switched on**, so if you don't see it in the builder, use File Search.
-
-Uploads are capped at course-materials scale: 10 files per upload, 25 MB each.  If you're hitting the caps, you're probably attaching the wrong thing.
-
-Charts and diagrams open in a panel.  Ask an agent for a chart, a diagram, a table you can sort or a small web page, and a panel opens beside the chat with the result in it.  You can switch between the result and the code that made it.  The panel works for every agent on {{PLATFORM}}, with nothing to switch on.  The panel is a preview, not a saved file, so copy out anything you want to keep.  A chart is lost when the conversation it was drawn in is gone.
 
 Improve an agent by talking to it.  When it answers wrong, add an instruction that fixes that answer.  Getting from a working assistant to a good one takes about fifteen rounds of this.
 
@@ -111,8 +105,6 @@ A shared agent has only one copy.  Edits overwrite each other, the last save win
 Chat needs no API key.  You sign in, and the ledger already knows who you are.  The API key is for **code**: your own scripts, notebooks, and the coding harness in Part 4.
 
 - You fetch your API key yourself.  In the {{PLATFORM}} chat (where the guides are, not your course's chat), ask the **Coder Guide** for your key ([step by step](building-with-code/your-key.md)).  If you are in more than one course, the guide asks which one.  The reply includes the gateway address too.  Your key is minted when your instructor enrolls you, so if the guide says you're not on the roster yet, ask your instructor.  Nobody emails the key to you, and nobody else can fetch it for you.
-- You get one key per course, with your name on it.  If you are in two courses, you have two keys, each spending against its own course, and every request made with either key is recorded against you.
-- Each key has a small budget of its own, which stops a runaway loop before it uses up your course's budget.  The key budget counts dollars, so on a model your deployment records at $0 it never moves.  [Your key](building-with-code/your-key.md#what-it-is) explains.
 - **Treat the key like a password.**  Don't commit it to a repo or paste it into a shared doc.  If your key leaks or you lose it, ask the Coder Guide to **rotate** it.  You get a new key, the old one stops working, and whatever was left on the old key's budget moves to the new one.  Rotation takes seconds and needs nobody's permission.
 - If you hit your key's budget, requests start failing with a budget-exceeded error.  Hitting the budget is not a punishment.  Talk to your instructor about it.
 - To check your usage, ask the **Usage Guide** in the {{PLATFORM}} chat "how much have I used this week?"  It answers with your numbers, chat and API keys combined, without spending your course's budget.  The Usage Guide only ever shows your own numbers, never anyone else's.
@@ -127,8 +119,24 @@ The API key works with **any OpenAI-compatible tool** pointed at the campus gate
 
 Install, configure and test pi using [Coding harnesses](building-with-code/harnesses.md#pi).  The configuration is kept on that page only, so there is one copy to keep up to date.  You'll need the **gateway address**, which comes with your key, and the **context size** the model is served with.  The context size comes from whoever runs your platform, and your instructor can find it out.
 
-A small model can run the coding loop and teach you the workflow, but it is not a frontier model.  Expect occasional mistakes, such as a mis-named tool or a premature "done."  Catching those mistakes is part of the lesson: you're learning to supervise an agent, not to trust one.  When larger models are added to the campus gateway, the same pi configuration will work better with no changes.
-
 ---
 
 *If you teach a course on {{PLATFORM}}, see [Teaching a course on {{PLATFORM}}](teaching-a-course.md).*
+
+## In more depth
+
+??? info "What if the course turns me away after I sign in?"
+    **If the course turns you away after you sign in**, your password is not the problem.  A course opens only for the people on its roster.  The message may say "This course hasn't added you yet," or it may say "Authentication failed.  Please check your login method and try again."  Both nearly always mean the same thing: the address you signed in with isn't on the roster yet.  Ask your instructor to add you, and tell them the email address you sign in with.  If you have more than one account, sign in with the one your instructor has.  You don't need a course to use the {{PLATFORM}} chat, where the guides are.
+
+??? info "Upload limits"
+    Uploads are capped at course-materials scale: 10 files per upload, 25 MB each.  If you're hitting the caps, you're probably attaching the wrong thing.
+
+??? info "Charts, diagrams and the preview panel"
+    Charts and diagrams open in a panel.  Ask an agent for a chart, a diagram, a table you can sort or a small web page, and a panel opens beside the chat with the result in it.  You can switch between the result and the code that made it.  The panel works for every agent on {{PLATFORM}}, with nothing to switch on.  The panel is a preview, not a saved file, so copy out anything you want to keep.  A chart is lost when the conversation it was drawn in is gone.
+
+??? info "One key per course, and each key's own budget"
+    - You get one key per course, with your name on it.  If you are in two courses, you have two keys, each spending against its own course, and every request made with either key is recorded against you.
+    - Each key has a small budget of its own, which stops a runaway loop before it uses up your course's budget.  The key budget counts dollars, so on a model your deployment records at $0 it never moves.  [Your key](building-with-code/your-key.md#what-it-is) explains.
+
+??? info "What to expect from a small model in pi"
+    A small model can run the coding loop and teach you the workflow, but it is not a frontier model.  Expect occasional mistakes, such as a mis-named tool or a premature "done."  Catching those mistakes is part of the lesson: you're learning to supervise an agent, not to trust one.  When larger models are added to the campus gateway, the same pi configuration will work better with no changes.

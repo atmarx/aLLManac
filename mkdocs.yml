@@ -8,6 +8,9 @@ site_description: >-
   classroom platform.
 
 docs_dir: apex
+# A link to a heading that moved into a folded section fails the strict build.
+validation:
+  anchors: warn
 site_dir: site-dist
 use_directory_urls: true
 
@@ -36,6 +39,10 @@ extra_css:
 
 markdown_extensions:
   - admonition
+  # The "In more depth" sections at the foot of a page fold shut
+  # (docs/pedagogy-authoring.md); superfences lets a fence sit inside one.
+  - pymdownx.details
+  - pymdownx.superfences
   - attr_list
   - md_in_html
   - toc:

@@ -27,8 +27,6 @@ Four groups can see what you write in {{PLATFORM}}: you, your instructor, the pe
 
 You reach {{PLATFORM}} through your institution's single sign-on.  There is no separate password to create; you authenticate with campus identity.  The platform keeps an account for you, created when you are added to a course's roster, or the first time you sign in if no roster has you yet.  The account contains your email and name from the campus sign-in, and which courses the platform's own roster says you are in.  Signing in without a course gets you as far as the guides in the {{PLATFORM}} chat; each course's chat still turns away anyone its roster doesn't name.
 
-The identity layer is Keycloak.  Keycloak can broker your campus identity provider, including Globus, and none of the chat software needs to know which provider you used.
-
 **If you come from research computing:** Globus here is only a way to log in.  In research settings Globus also moves data around, with collections and group permissions attached to real datasets.  None of that applies here.  No {{PLATFORM}} data is stored in a Globus collection, nothing transfers over Globus, and there are no Globus group permissions on your conversations.  Globus establishes who you are and plays no further part.
 
 ## Your course is its own room
@@ -79,7 +77,7 @@ A course whose instructor has chosen sources to search sends the words searched 
 
 Agents can be given **actions**, the ability to call an outside web service as part of answering.  An agent with actions can send whatever it is working with to whatever address it was pointed at.  Sending data out is what the feature is for: an agent that looks up live data has to send its query somewhere.
 
-Actions are **off unless a course turns them on.**  The platform's default capability set gives courses file search, tools, and artifacts, and leaves actions out.  Turning actions on is a per-course setting in the platform's course record.  An instructor asks for it, and the operator who runs the platform sets it, along with the list of addresses those actions may call.  A course that leaves actions off has no *additional action route* beyond whichever model route the deployment selected.
+Actions are **off unless a course turns them on.**  The platform's default capability set gives courses file search and tools, and leaves actions out.  Turning actions on is a per-course setting in the platform's course record.  An instructor asks for it, and the operator who runs the platform sets it, along with the list of addresses those actions may call.  A course that leaves actions off has no *additional action route* beyond whichever model route the deployment selected.
 
 A course that enables actions can also declare a list of domains agents may call.  Know what the list does before you rely on it:
 
@@ -93,3 +91,8 @@ If you are building an agent with actions in a course that allows them, you are 
 ## If something looks wrong
 
 Access problems, an agent you did not expect to see, a course you should not have: ask any guide in the {{PLATFORM}} chat to file a report, or tell your instructor.  There is usually an ordinary explanation.  If there isn't, the sooner someone looks, the better.
+
+## In more depth
+
+??? info "The sign-in system, by name"
+    The identity layer is Keycloak.  Keycloak can broker your campus identity provider, including Globus, and none of the chat software needs to know which provider you used.

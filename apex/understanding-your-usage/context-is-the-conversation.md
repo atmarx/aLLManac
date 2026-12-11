@@ -58,16 +58,11 @@ The total grows much faster than the number of turns:
 
 In the same example, a conversation of eighty turns runs about 1.6 million tokens.  The way cost grows with conversation length is the most important fact about using these tools well.  The growth is invisible from inside the chat window.  It is the reason for the first lever in [what actually costs something](what-actually-costs.md): start a new conversation when the subject changes.
 
-The figures in the table are token counts, and usage is recorded in tokens.  Some hosted providers discount input they have seen recently.  OpenAI's [prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) is on by default and takes up to 95% off reused tokens.  In dollars, the cost of a long conversation can grow more gently as a result, but it still grows faster than the number of turns.
-
 ## Why it forgets the beginning specifically
 
 Every model's server has a ceiling on how much it will take at once.  The chat software in front of the model usually sets a limit of its own as well: a cap on how many tokens of one conversation are sent with each request.  The people who run the chat choose that number, and it is often well below what the model could take.
 
-When your re-sent conversation grows past the limit, something has to give, and what gives is **the oldest part**.  One of two things happens to it, depending on the software and how it is set up.
-
-- **The oldest turns are dropped.**  They are removed outright, whole messages at a time, starting from the first.
-- **The oldest turns are replaced by a summary.**  The chat asks the model to write a short account of the conversation so far, and from then on it sends that account in place of the turns it covers.  Writing the summary is a request of its own: you wait for it, and it is paid for like any other.
+When your re-sent conversation grows past the limit, something has to give, and what gives is **the oldest part**.  One of two things happens to it, depending on the software and how it is set up, and "Dropping or summarizing the oldest turns" under [In more depth](#in-more-depth) describes both.
 
 Either way, the model no longer has the words you wrote at the start.  A summary keeps the gist and loses the particulars: the exact figure, the wording of a constraint, the third item in a list of five.
 
@@ -105,8 +100,6 @@ Whether you can watch your context fill depends on the chat you are using.  Some
 
 Nothing warns you when a conversation hits the limit.  The chat does not announce that it just dropped or summarized your opening message.  The model stops seeing that message and goes on confidently.
 
-An assistant's own instructions are usually kept.  Chat software and model servers generally hold on to the instructions and shed your early messages instead.  One exception: on some servers, a single message so large that the instructions plus that message overflow the window can push the instructions out too.  What you lose is what you said at the start: the constraints you set, the document you pasted, the correction you made on turn three.  You get no error.  You get answers that ignore what you established, or repeat a mistake you already fixed.
-
 **The sign of a lost beginning is a model that works fine in a new conversation and strangely in a long one.**  If you see that, the model is fine and the conversation has outgrown its limit.  Start a new conversation, and tell the people who run the chat.  The limit is a setting on their side, and you will notice the problem long before they do.
 
 ## Try it yourself
@@ -114,3 +107,15 @@ An assistant's own instructions are usually kept.  Chat software and model serve
 Not every chat shows you your own usage.  If yours does, open that report and compare the two token figures, the "in" number against the "out" number.
 
 On almost any real account, "in" is ten to fifty times larger than "out."  The size of that ratio comes from your conversations being re-sent on every turn.
+
+## In more depth
+
+??? info "Prompt caching and the dollar cost of a long conversation"
+    The figures in the table are token counts, and usage is recorded in tokens.  Some hosted providers discount input they have seen recently.  OpenAI's [prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) is on by default and takes up to 95% off reused tokens.  In dollars, the cost of a long conversation can grow more gently as a result, but it still grows faster than the number of turns.
+
+??? info "Dropping or summarizing the oldest turns"
+    - **The oldest turns are dropped.**  They are removed outright, whole messages at a time, starting from the first.
+    - **The oldest turns are replaced by a summary.**  The chat asks the model to write a short account of the conversation so far, and from then on it sends that account in place of the turns it covers.  Writing the summary is a request of its own: you wait for it, and it is paid for like any other.
+
+??? info "Why an assistant's own instructions usually survive"
+    An assistant's own instructions are usually kept.  Chat software and model servers generally hold on to the instructions and shed your early messages instead.  One exception: on some servers, a single message so large that the instructions plus that message overflow the window can push the instructions out too.  What you lose is what you said at the start: the constraints you set, the document you pasted, the correction you made on turn three.  You get no error.  You get answers that ignore what you established, or repeat a mistake you already fixed.

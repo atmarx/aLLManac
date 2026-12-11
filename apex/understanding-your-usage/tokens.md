@@ -24,15 +24,6 @@ A subway token is a unit of access.  One token buys one ride, and it costs the s
 
 The model does not read words, so a word count does not match what the model processes.
 
-Before any text reaches the model, the text is split into pieces from a fixed list of tens of thousands to a few hundred thousand fragments, depending on the model.  Common words are usually one piece.  Longer or rarer words get broken into several.  Spaces and punctuation are in the list too.  The list was built by looking at an enormous amount of text and finding which fragments repeat.  As a result, ordinary writing splits into few pieces, and anything unusual becomes a series of small parts.
-
-Some examples of how text splits into tokens:
-
-- `notebook` is a common enough word to be a piece or two.
-- `nOTEbooK` is not a word at all, so it gets taken apart into something like `n` + `OTE` + `boo` + `K`.  The scattered capital letters make it roughly twice the tokens for the same eight letters.
-- Numbers get split in ways that have nothing to do with how you would say them.  `2026` may be one piece or two, and `20260921` is several.
-- Languages other than English, code, and text with unusual spacing all use more tokens relative to their length.
-
 You do not need to optimize around how text splits.  Tokenization explains why a token count never quite matches your sense of how long a text is, and why counting words does not work.
 
 ## The numbers you need
@@ -64,3 +55,15 @@ Total: 412 requests · 1,840,220 tokens (1,790,118 in / 50,102 out)
 ```
 
 Compare the "in" and "out" token figures.  In this example, the person sent thirty-five times more text than they received, and they did not type thirty-five times more than they read.  The reason is that every turn re-sends the whole conversation to the model, as [What context actually is](context-is-the-conversation.md) explains.
+
+## In more depth
+
+??? info "How text is split into tokens, with examples"
+    Before any text reaches the model, the text is split into pieces from a fixed list of tens of thousands to a few hundred thousand fragments, depending on the model.  Common words are usually one piece.  Longer or rarer words get broken into several.  Spaces and punctuation are in the list too.  The list was built by looking at an enormous amount of text and finding which fragments repeat.  As a result, ordinary writing splits into few pieces, and anything unusual becomes a series of small parts.
+
+    Some examples of how text splits into tokens:
+
+    - `notebook` is a common enough word to be a piece or two.
+    - `nOTEbooK` is not a word at all, so it gets taken apart into something like `n` + `OTE` + `boo` + `K`.  The scattered capital letters make it roughly twice the tokens for the same eight letters.
+    - Numbers get split in ways that have nothing to do with how you would say them.  `2026` may be one piece or two, and `20260921` is several.
+    - Languages other than English, code, and text with unusual spacing all use more tokens relative to their length.

@@ -56,16 +56,9 @@ Nothing in the system broke here.  What broke was an assumption almost everyone 
 
 **FERPA is not an erasure regime.**  It gives students the rights to inspect, amend, consent to disclosure and complain ([the full list](../your-data/asking-about-your-data.md#what-ferpa-gives-you)), and no delete-my-data right.  Engineers expect one, because GDPR's Article 17 and the state consumer privacy laws trained the instinct on consumer products.  A team that builds a deletion pipeline "for FERPA" is satisfying a requirement FERPA never stated, and quite possibly missing the ones it did.
 
-The federal security frameworks are not triggered by student data either.  NIST SP 800-53 is the control catalog for federal information systems under FISMA.  NIST SP 800-171 covers Controlled Unclassified Information in nonfederal systems, and it applies by *contract*: a DFARS clause, or similar language flowed down from a federal sponsor.  So colleagues in sponsored research deal with NIST SP 800-171, and a teaching platform usually does not.  Neither framework attaches because student data is sensitive.
-
 Course data is governed by less famous, more local rules: FERPA, the state student-privacy statutes (well over a hundred of them, and many *do* impose retention and deletion duties FERPA does not), and the institution's own data classification policy, which is the one that binds day to day.
 
 **The trigger for a regime is usually data type plus contract, not a general duty to be secure.**  An engineer who learns to ask *"what makes this regime apply to me?"* stops applying the wrong one.
-
-Wrong answers about FERPA and AI tools are also easy to find:
-
-- **"There is no such thing as a 'FERPA seal of approval.'"**  That is Michael Hawes, a former director of the Department of Education's Student Privacy Policy and Assistance Division, as quoted in the Future of Privacy Forum's [*Vetting Generative AI Tools for Use in Schools*](https://fpf.org/wp-content/uploads/2024/10/Ed_AI_legal_compliance.pdf_FInal_OCT24.pdf) (April 2024).  FERPA binds the institutions that receive federal funding and reaches the companies that sell to them only through those institutions, so no product can *be* FERPA-compliant.  The real question is whether an institution can use it in a compliant way.  Search for "FERPA-compliant AI" anyway and most of the results are selling something that cannot exist.
-- **Most of the available guidance is shaped for K-12.**  That FPF brief is explicitly written for schools and districts: parents, COPPA, district procurement.  Higher-ed guides built from it then inherit its parental-consent framing, when FERPA rights transfer to the student once they enroll in postsecondary education, at any age.
 
 None of this is obscure, but it is not where engineers usually start.  Starting in the wrong place can produce a carefully built feature for the wrong law.
 
@@ -83,10 +76,6 @@ This platform's guides treat coursework as high risk and write down what that re
 
 The platform's data inventory came from the backup plan.  The list of what stores whose data is the volume table in the operators' guide: chat databases, the usage ledger, identity, the key escrow, the search indexes, and the uploaded files.  The volume table exists because planning backups forced someone to write down every place the platform stores state.  That happens often, and it helps: the backup table becomes the data map.
 
-The volume table also turned out to be wrong.  While building the export that gives a student their own work, we read the chat software's file schema and found that **uploaded files had never been kept.**  The chat wrote every non-image upload (agent knowledge files and attachments) inside the container itself, and no volume was mounted at that path.  Every image bump and every re-render threw the uploads away.  Nobody noticed, because file search reads the embeddings, and those were stored elsewhere and survived.  The fix was one volume per course (`3ae82a9`, 2026-09-25), and it shipped before any faculty member had uploaded a syllabus worth losing.
-
-So the first data-protection bug this project found was data being deleted without anyone choosing to delete it.  An inventory is how you find out what your system does with data.
-
 Treating coursework as high risk led to three protections for how course data is stored:
 
 - **Isolation by instance instead of by permission check.**  Each course has its own chat, its own database, its own search index and, since `e5abb56`, its own document store.  The one shared component left is the database server, which asks for no credentials.  [How do you keep the courses apart?](keeping-courses-apart.md) covers the details.
@@ -98,12 +87,6 @@ Treating coursework as high risk also shaped what happens to a student's records
 - **Custody that outlives enrollment.**  The key escrow keeps a versioned history of which key was issued to whom.  Leaving a course revokes the key and keeps the record.  [Why is there a vault?](why-a-vault.md) explains the escrow.
 - **A way out for the student's own work.**  Ask the Student Guide in the {{PLATFORM}} chat to export your data from a course and you get a zip of your conversations and agents behind a link that lasts 24 hours.  It works on a closed or archived course, too.
 - **An end of term that doesn't destroy anything by accident.**  Closing a course stops the spending and leaves {{EXPORT_DAYS}} days to take work out (`REGISTRAR_EXPORT_DAYS`).  Archiving revokes every key and switches off the course's sign-in.  Neither one deletes a byte.  The code says so in a comment, because a verb named "archive" is where someone would expect a delete.
-
-The University of British Columbia made the opposite choice.  UBC built a locally hosted LLM sandbox and made it *stateless*: "For straightforward privacy and security, the Sandbox will not store user prompts or responses from the LLM" ([UBC, 2024](https://tlef.ubc.ca/uncategorized/genai-sandbox-architecture/)).  Responsibility for sensitive data went to the applications built on top: any application that stores data takes its own storage to a privacy impact assessment.
-
-UBC designed its sandbox to avoid holding the data.  This platform holds it, because persistence is part of the teaching: students build agents and come back to them across a term, and faculty need attribution and budgets.  Every page in [your data](../your-data/index.md) describes the cost of that choice.  The two institutions faced the same privacy pressure and chose opposite architectures, and both choices are defensible.  If you build one of these systems, know which approach you chose, and why.
-
-Harvard's AI Sandbox takes a third approach.  It publishes its ceiling: approved for data up to its Level 3 (medium-risk confidential) under its own classification scheme.  It promises interactions are not used for training, and it publishes little about retention, who can read stored conversations, or deletion.  Publish a ceiling like Harvard's: "what may I put in here?" is the most useful single line an instructor can be handed.  This platform's documentation also covers the parts Harvard leaves unpublished.  (Harvard's tiers are Harvard's, and every register differs.  The comparison is about what gets published, not about whose tier is right.)
 
 **Self-hosting removes a class of paperwork for storage.**  The usual route for a third-party tool is a vendor contract, a data processing agreement, and a "school official with a legitimate educational interest" designation with a direct-control clause.  When the institution runs the servers, there is no third party to designate for *storage*.  Owning the stack removes that whole class of paperwork.
 
@@ -149,3 +132,26 @@ This exercise needs nothing from this platform.  Pick one system you already run
 Most people can't finish the first item.  This platform couldn't either: the uploads we thought we were protecting had never been kept, because nobody had listed where they were stored.
 
 Then draft a reply to the student who asked you to delete everything they typed into the course chat this term.  If your reply says "done," check your list again.  A correct reply today says what you can give back, what you can't remove yet, and why.  That reply is harder to write than "deleted," and more useful to receive.
+
+## In more depth
+
+??? info "Why NIST SP 800-53 and 800-171 usually do not apply to coursework"
+    The federal security frameworks are not triggered by student data either.  NIST SP 800-53 is the control catalog for federal information systems under FISMA.  NIST SP 800-171 covers Controlled Unclassified Information in nonfederal systems, and it applies by *contract*: a DFARS clause, or similar language flowed down from a federal sponsor.  So colleagues in sponsored research deal with NIST SP 800-171, and a teaching platform usually does not.  Neither framework attaches because student data is sensitive.
+
+??? info "Wrong answers about FERPA and AI tools"
+    Wrong answers about FERPA and AI tools are also easy to find:
+
+    - **"There is no such thing as a 'FERPA seal of approval.'"**  That is Michael Hawes, a former director of the Department of Education's Student Privacy Policy and Assistance Division, as quoted in the Future of Privacy Forum's [*Vetting Generative AI Tools for Use in Schools*](https://fpf.org/wp-content/uploads/2024/10/Ed_AI_legal_compliance.pdf_FInal_OCT24.pdf) (April 2024).  FERPA binds the institutions that receive federal funding and reaches the companies that sell to them only through those institutions, so no product can *be* FERPA-compliant.  The real question is whether an institution can use it in a compliant way.  Search for "FERPA-compliant AI" anyway and most of the results are selling something that cannot exist.
+    - **Most of the available guidance is shaped for K-12.**  That FPF brief is explicitly written for schools and districts: parents, COPPA, district procurement.  Higher-ed guides built from it then inherit its parental-consent framing, when FERPA rights transfer to the student once they enroll in postsecondary education, at any age.
+
+??? info "The uploads that were never kept"
+    The volume table also turned out to be wrong.  While building the export that gives a student their own work, we read the chat software's file schema and found that **uploaded files had never been kept.**  The chat wrote every non-image upload (agent knowledge files and attachments) inside the container itself, and no volume was mounted at that path.  Every image bump and every re-render threw the uploads away.  Nobody noticed, because file search reads the embeddings, and those were stored elsewhere and survived.  The fix was one volume per course (`3ae82a9`, 2026-09-25), and it shipped before any faculty member had uploaded a syllabus worth losing.
+
+    So the first data-protection bug this project found was data being deleted without anyone choosing to delete it.  An inventory is how you find out what your system does with data.
+
+??? info "How UBC and Harvard answered the same question"
+    The University of British Columbia made the opposite choice.  UBC built a locally hosted LLM sandbox and made it *stateless*: "For straightforward privacy and security, the Sandbox will not store user prompts or responses from the LLM" ([UBC, 2024](https://tlef.ubc.ca/uncategorized/genai-sandbox-architecture/)).  Responsibility for sensitive data went to the applications built on top: any application that stores data takes its own storage to a privacy impact assessment.
+
+    UBC designed its sandbox to avoid holding the data.  This platform holds it, because persistence is part of the teaching: students build agents and come back to them across a term, and faculty need attribution and budgets.  Every page in [your data](../your-data/index.md) describes the cost of that choice.  The two institutions faced the same privacy pressure and chose opposite architectures, and both choices are defensible.  If you build one of these systems, know which approach you chose, and why.
+
+    Harvard's AI Sandbox takes a third approach.  It publishes its ceiling: approved for data up to its Level 3 (medium-risk confidential) under its own classification scheme.  It promises interactions are not used for training, and it publishes little about retention, who can read stored conversations, or deletion.  Publish a ceiling like Harvard's: "what may I put in here?" is the most useful single line an instructor can be handed.  This platform's documentation also covers the parts Harvard leaves unpublished.  (Harvard's tiers are Harvard's, and every register differs.  The comparison is about what gets published, not about whose tier is right.)

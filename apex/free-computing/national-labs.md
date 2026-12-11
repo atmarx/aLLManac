@@ -48,21 +48,12 @@ A Director's Discretionary award is the way in at both leadership facilities.  A
 - **Argonne:** the [Director's Discretionary program page](https://www.alcf.anl.gov/science/directors-discretionary-allocation-program).  Argonne also runs an AI Testbed of unusual accelerators, requested the same way.
 - **Oak Ridge:** the [project application](https://my.olcf.ornl.gov/project-application-new), choosing Director's Discretionary.  Oak Ridge needs a signed user agreement with your institution, and its account checks can take more than two weeks.
 
-## INCITE and ALCC, the large competitions
-
-INCITE and ALCC are the Department of Energy's two yearly competitions for very large awards on the leadership machines.  Neither one is a first step.  A proposal has to show the code already runs well at scale, which is what a Director's Discretionary award is for.
-
-- **INCITE** is open to researchers anywhere, in academia, labs and industry, whatever funds them.  A typical INCITE award is 500,000 to 2 million node-hours.  INCITE's last call opened in April and closed in June, for the following calendar year.  See [doeleadershipcomputing.org](https://doeleadershipcomputing.org).
-- **ALCC** is for funded projects in areas the Department of Energy's mission covers.  ALCC's last call opened in November and closed in January, for a year that starts July 1.  See the Department of Energy's [ALCC page](https://science.osti.gov/ascr/Facilities/Accessing-ASCR-Facilities/ALCC).
-
 ## TACC, reached through ACCESS and NAIRR
 
 The Texas Advanced Computing Center at the University of Texas at Austin runs several NSF systems.  A researcher outside Texas doesn't apply to TACC directly.
 
 - **Stampede3**, TACC's large general cluster, takes [ACCESS credits](access-credits.md).
 - **Vista**, TACC's GPU system for AI, is reached through the [NAIRR Pilot](nairr.md).
-- **Horizon** is TACC's new leadership machine.  Horizon opened to early users on 2026-11-17 and is not yet in full production.  Horizon's time goes through large peer-reviewed proposals, and TACC says startup and classroom awards on Horizon will come once it is in production.
-- **Frontera**, TACC's earlier flagship, was shut down in October 2026.  Older guides that send you to Frontera are out of date.
 
 A TACC project is led by faculty, staff or a postdoc at a U.S. institution, and a student's advisor is the leader.
 
@@ -71,3 +62,15 @@ A TACC project is led by faculty, staff or a postdoc at a U.S. institution, and 
 NSF NCAR runs Derecho, a supercomputer, and Casper, a cluster for data analysis.  Both are for earth system science and work related to it: weather, climate, oceans and the like.  NSF NCAR's computing costs nothing for those it accepts, and it accepts researchers at U.S. colleges, universities and nonprofits.
 
 NSF NCAR has an allocation a graduate student can lead.  An NSF NCAR Exploratory allocation gives up to 500,000 core-hours or 1,500 GPU-hours once, with no grant required, to a graduate student, a postdoc or a new faculty member, with a letter from an advisor or department head.  An NSF NCAR Classroom allocation is the same size for a course, and every student gets an account.  NSF NCAR usually answers both within a few days.  Start at [arc.ucar.edu](https://arc.ucar.edu), and for a course ask at least two weeks before it begins.
+
+## In more depth
+
+??? info "INCITE and ALCC, the large competitions"
+    INCITE and ALCC are the Department of Energy's two yearly competitions for very large awards on the leadership machines.  Neither one is a first step.  A proposal has to show the code already runs well at scale, which is what a Director's Discretionary award is for.
+
+    - **INCITE** is open to researchers anywhere, in academia, labs and industry, whatever funds them.  A typical INCITE award is 500,000 to 2 million node-hours.  INCITE's last call opened in April and closed in June, for the following calendar year.  See [doeleadershipcomputing.org](https://doeleadershipcomputing.org).
+    - **ALCC** is for funded projects in areas the Department of Energy's mission covers.  ALCC's last call opened in November and closed in January, for a year that starts July 1.  See the Department of Energy's [ALCC page](https://science.osti.gov/ascr/Facilities/Accessing-ASCR-Facilities/ALCC).
+
+??? info "Horizon and Frontera at TACC"
+    - **Horizon** is TACC's new leadership machine.  Horizon opened to early users on 2026-11-17 and is not yet in full production.  Horizon's time goes through large peer-reviewed proposals, and TACC says startup and classroom awards on Horizon will come once it is in production.
+    - **Frontera**, TACC's earlier flagship, was shut down in October 2026.  Older guides that send you to Frontera are out of date.

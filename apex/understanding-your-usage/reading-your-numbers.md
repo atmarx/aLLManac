@@ -45,13 +45,9 @@ You can ask the Usage Guide for a different stretch of time in plain words.  "My
 
 When you ask for a month, the first line of the usage report names the dates it used, like this: `November 2026 so far (2026-11-01 to 2026-11-10, UTC)`.  Check that line before you read the totals, so you know the numbers cover the dates you meant.
 
-A month in the usage report is a calendar month on the UTC clock, which is the clock the usage ledger keeps.  If your own clock runs behind UTC, as every clock in the Americas does, a request you send late in the evening can be counted on the next day's date.  On the last evening of a month, that request can land in the next month's total.
-
 ## Requests
 
 One request is one time the platform asked a model for something.  Usually one request is one message you sent.
-
-Some requests are made on your behalf without you typing anything.  Naming a new conversation is one: when a thread gets a title by itself, that was a small extra request against your account.  The bigger source is an agent looking something up.  Searching its knowledge files or calling a tool is a request of its own, made before the request that writes your answer.  If your request count runs ahead of the messages you remember sending, these extra requests are almost certainly why.
 
 ## Tokens in, and tokens out
 
@@ -70,8 +66,6 @@ The usage report splits your requests between the two ways you can reach a model
 **Chat** is the browser.  **API keys** covers everything else: your own editor, a script, or a coding tool pointed at the platform gateway.
 
 Chat and API keys are limited by different things.  The chat [trims a conversation to the course's length limit](context-is-the-conversation.md) and draws on the course's budget.  A key skips the course's length limit and gets whatever the model's server will take.  A key stops when the key's own budget or the course's budget runs out.
-
-Neither chat nor an API key limits how often you send.  There are no per-message rate limits on this platform, in the chat or on a key.  The budget is the limit.  The chat does keep a few counters against abuse (on attaching files, on importing and copying conversations, and on voice), and ordinary use stays well under them.  If a coding tool reports a 429, the model's server is busy.  [When it breaks](../building-with-code/when-it-breaks.md) explains what to do.
 
 If you have never set up a key, the API keys figure reads `API keys: 0 requests` and you can ignore it.  If you use a key, expect it to account for most of your usage.  Coding tools send a great deal of context by design, and that context is what makes them useful.
 
@@ -106,3 +100,14 @@ What your instructor can read is a separate question, answered in [Who can see i
 **The ledger runs about ten seconds behind.**  A request you just made may not be in the total yet.  Ask again in a moment before deciding it was not counted.
 
 **A key belongs to one course.**  If you are enrolled in three courses you have three keys, and each key spends its own course's budget.  There is no single personal API key on this platform, only a key for each course.  Pasting the wrong course's key into a tool means a different course pays for that work.
+
+## In more depth
+
+??? info "Months on the UTC clock, and a late-evening request"
+    A month in the usage report is a calendar month on the UTC clock, which is the clock the usage ledger keeps.  If your own clock runs behind UTC, as every clock in the Americas does, a request you send late in the evening can be counted on the next day's date.  On the last evening of a month, that request can land in the next month's total.
+
+??? info "Requests made without you typing anything"
+    Some requests are made on your behalf without you typing anything.  Naming a new conversation is one: when a thread gets a title by itself, that was a small extra request against your account.  The bigger source is an agent looking something up.  Searching its knowledge files or calling a tool is a request of its own, made before the request that writes your answer.  If your request count runs ahead of the messages you remember sending, these extra requests are almost certainly why.
+
+??? info "Rate limits, and a 429 from a coding tool"
+    Neither chat nor an API key limits how often you send.  There are no per-message rate limits on this platform, in the chat or on a key.  The budget is the limit.  The chat does keep a few counters against abuse (on attaching files, on importing and copying conversations, and on voice), and ordinary use stays well under them.  If a coding tool reports a 429, the model's server is busy.  [When it breaks](../building-with-code/when-it-breaks.md) explains what to do.

@@ -62,10 +62,6 @@ One reason is not commercial, and for a Provost it may be the strongest: **the p
 
 Most people assume one limit covers both the chat window and personal API keys.  It doesn't, and the mistake costs money.
 
-The chat window is capped in length.  A chat conversation may grow to a set size, about a few hundred pages of text, and past that size the chat software drops the oldest part, or swaps it for a summary, before sending the rest.  We choose that size per course.  The cap looks like a capability limit, but it is a cost control: it bounds what one conversation can spend against a metered model.
-
-A personal API key is capped in money.  When a student points their own editor or scripts at the gateway, that traffic never goes through the chat software, so the chat length cap does not apply.  The request can use whatever context the model itself serves.  What stops key traffic is the dollar fuse on the key.
-
 **Chat is bounded per conversation in tokens; keys are bounded per key in dollars.**  Chat and keys both also draw on the course's pool, which is a dollar ceiling over all of the course's use.  In practice, a student's conversation gets trimmed in the chat window, while the same student using a harness with a key can send an enormous request and pay for it.  On a priced model, the key's fuse stops the student when the key's dollars run out.  On a campus model with no price, the fuse never moves, and the only limits are the student's own judgment and the model's own context window.
 
 The difference between chat limits and key limits is by design, and it is the part of the platform most likely to be taught wrong.  Cover it in the first hour of any training.
@@ -134,3 +130,10 @@ We are not asking for a commitment to replace anything.  We are asking for four 
 4. **A judgment on backups:** what class of coursework may depend on this platform before scheduled off-box backups with a tested restore exist.  We have an opinion, but the decision is not ours.
 
 Every other part of the platform is either working now or documented as not working.  We would rather be asked about the parts that are not working.
+
+## In more depth
+
+??? info "How the chat length cap and the key fuse each work"
+    The chat window is capped in length.  A chat conversation may grow to a set size, about a few hundred pages of text, and past that size the chat software drops the oldest part, or swaps it for a summary, before sending the rest.  We choose that size per course.  The cap looks like a capability limit, but it is a cost control: it bounds what one conversation can spend against a metered model.
+
+    A personal API key is capped in money.  When a student points their own editor or scripts at the gateway, that traffic never goes through the chat software, so the chat length cap does not apply.  The request can use whatever context the model itself serves.  What stops key traffic is the dollar fuse on the key.

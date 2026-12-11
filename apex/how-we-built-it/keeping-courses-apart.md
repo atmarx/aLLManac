@@ -80,12 +80,6 @@ Nobody chose the shared document store.  It came as one service in the stack, an
 
 The design document had flagged the shared document store.  The tenancy decision, written in July, contained the line *"pgvector/RAG likely shared (verify file-id isolation)"* as an aside in parentheses.  The line was accurate when it was written and stayed accurate, and nobody did the verification it asked for.  **Treat every caveat in your own design notes as an open task, and verify it.**  Caveats written as asides in parentheses tend to stay unresolved the longest.
 
-The shared document store caused two problems in one week, and both were found while people were doing something else.
-
-First, the store turned out to be readable by anything on the internal network.  When its secret is missing, the document service starts anyway with no authentication configured, instead of refusing to start.  It logs one warning line, which reads like a note about an optional feature.  The team found the problem by measuring and closed it the same day.
-
-Second, while someone was checking a statement in the documentation against the system, it turned out that each course signs its document requests with its own secret, and the shared service did not have those secrets.  Nothing was leaking.  Every call was being rejected.  Knowledge files had never worked on any course instance.  The health check does not use the same path as real requests, so every course reported the document service as up and then refused every real call.  The first person to notice would have been a professor uploading a syllabus.
-
 The fix was to remove the shared document store.  Each course now gets its own document service and its own vector database, with its own secret and its own volume, next to its own chat and search.  Only the embedding model's files are shared, and those are identical for every course.  The cost went from three containers per course to five.
 
 Inside one course, the document store still relies on a permission check.  Between courses, separate containers keep the documents apart.  The way the document service decides who may read a file has not changed: it still reads an identity from the request and compares it.  A mistake in that logic can now expose only the one course whose documents are in that container.  Separate instances do not remove permission checks, but they limit how much a wrong check can expose.
@@ -105,3 +99,12 @@ Last, open `registrar/render.py`, which holds the template every course's config
 The Mongo URI line is the whole boundary between course databases.  It contains no username or password, which is the database-server gap described in [What we did, and the bill](#what-we-did-and-the-bill).
 
 Don't look for the boundary in the rendered `librechat.yaml`.  Several lines there differ per course (the name, the model, the context size), and the one that sounds like a boundary is a header added to outgoing tool calls.  That header is scoping: it tells a tool which course the call came from.  Isolation is the Mongo line.  Telling scoping and isolation apart on sight is most of the skill.
+
+## In more depth
+
+??? info "The two problems the shared document store caused"
+    The shared document store caused two problems in one week, and both were found while people were doing something else.
+
+    First, the store turned out to be readable by anything on the internal network.  When its secret is missing, the document service starts anyway with no authentication configured, instead of refusing to start.  It logs one warning line, which reads like a note about an optional feature.  The team found the problem by measuring and closed it the same day.
+
+    Second, while someone was checking a statement in the documentation against the system, it turned out that each course signs its document requests with its own secret, and the shared service did not have those secrets.  Nothing was leaking.  Every call was being rejected.  Knowledge files had never worked on any course instance.  The health check does not use the same path as real requests, so every course reported the document service as up and then refused every real call.  The first person to notice would have been a professor uploading a syllabus.

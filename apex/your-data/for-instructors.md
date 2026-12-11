@@ -34,29 +34,7 @@ Much of the guidance on student data and its obligations was written for K-12, s
 
 **FERPA does not give students a right to deletion**, though state student-privacy laws may.  [What FERPA gives you](asking-about-your-data.md#what-ferpa-gives-you) has the rights it does give, written for your students.
 
-### On the standards you may have heard named
-
-NIST **800-53** covers federal information systems under FISMA.  NIST **800-171** covers Controlled Unclassified Information in nonfederal systems and arrives through contract flow-down.  Colleagues with federal research awards run into it; you may never.  Neither attaches to your course because student data is sensitive.
-
-The NIST framework about AI is the **AI Risk Management Framework** (AI RMF 1.0, 2023), and it is voluntary.  The AI RMF is a way to organize thinking about AI risk, with no compliance obligation attached.
-
 What governs your course day to day is FERPA, applicable state law, and your institution's own data classification policy.
-
-### Risk tiers, and what "high risk" buys you
-
-Most institutions maintain a **risk register**.  A system's tier is an entry someone makes in the register: a determination about a *system*.  A tier is not a label for how sensitive the data feels.  The entry is what comes with obligations, so the tier matters more than the adjective.
-
-The guides on this site treat FERPA-protected coursework as high-risk data.  That is the conservative choice, and it is not a warning.  A high tier means the handling is planned.  Typically a high tier requires something like:
-
-- **Encryption** at rest and in transit
-- **Backups** on a defined schedule, kept off the machine they protect, with restores that have been tested
-- **Access review** on a cadence: someone checks who can get to the system, more than once
-- **Documented retention and disposal**: how long records stay, and what happens at the end
-- **A named owner** who is accountable for the system
-
-Whatever your institution's register calls this platform, its answer will turn into questions about encryption, backups and restores, access review, retention and disposal, and a named owner.
-
-**Your institution's register is the authority.**  Tiers, names, and thresholds vary, and the same records can be classified differently depending on what the system is for.  Data inside a research project and the same data inside an operational teaching platform are separate entries with separate arguments, and an institution may reasonably put them a tier apart.  If yours classifies this platform differently, the handling standards move with it, and your privacy or compliance office is who tells you.
 
 ## What you may put in here
 
@@ -141,3 +119,25 @@ If any of these gaps matter to how you are planning a course, say so.  They are 
 - If a student asks me what is stored about them, where do I send them?
 
 For that last question, send students to [Your data in {{PLATFORM}}](index.md).  It is written for them, and you are welcome to assign it.
+
+## In more depth
+
+??? info "On the standards you may have heard named"
+    NIST **800-53** covers federal information systems under FISMA.  NIST **800-171** covers Controlled Unclassified Information in nonfederal systems and arrives through contract flow-down.  Colleagues with federal research awards run into it; you may never.  Neither attaches to your course because student data is sensitive.
+
+    The NIST framework about AI is the **AI Risk Management Framework** (AI RMF 1.0, 2023), and it is voluntary.  The AI RMF is a way to organize thinking about AI risk, with no compliance obligation attached.
+
+??? info "Risk tiers, and what a high-risk tier buys you"
+    Most institutions maintain a **risk register**.  A system's tier is an entry someone makes in the register: a determination about a *system*.  A tier is not a label for how sensitive the data feels.  The entry is what comes with obligations, so the tier matters more than the adjective.
+
+    The guides on this site treat FERPA-protected coursework as high-risk data.  That is the conservative choice, and it is not a warning.  A high tier means the handling is planned.  Typically a high tier requires something like:
+
+    - **Encryption** at rest and in transit
+    - **Backups** on a defined schedule, kept off the machine they protect, with restores that have been tested
+    - **Access review** on a cadence: someone checks who can get to the system, more than once
+    - **Documented retention and disposal**: how long records stay, and what happens at the end
+    - **A named owner** who is accountable for the system
+
+    Whatever your institution's register calls this platform, its answer will turn into questions about encryption, backups and restores, access review, retention and disposal, and a named owner.
+
+    **Your institution's register is the authority.**  Tiers, names, and thresholds vary, and the same records can be classified differently depending on what the system is for.  Data inside a research project and the same data inside an operational teaching platform are separate entries with separate arguments, and an institution may reasonably put them a tier apart.  If yours classifies this platform differently, the handling standards move with it, and your privacy or compliance office is who tells you.

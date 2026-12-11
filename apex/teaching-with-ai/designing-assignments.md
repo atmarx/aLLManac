@@ -79,28 +79,26 @@ Requiring a paid tool disadvantages students.  A course platform exists partly s
 
 Verification requirements are the fair kind of demand.  Checking that your sources say what you claim is work every student can do.  It does not depend on having good instincts about a tool, and the standard is the same for everyone.
 
-## Two worked examples
-
-### A research paper in a mid-level seminar
-
-*Capability:* can they locate relevant scholarship, read it accurately, and build an argument that accounts for what it says.
-
-*Category:* one.  A model produces a competent version of this deliverable.
-
-*What changed:* the paper stays, and three things get added.  Sources must be submitted as a verified list, each with a resolving link and one sentence on what it specifically supports.  Two claims of the instructor's choosing must be traceable to a quoted passage.  The final section asks the student to name the strongest objection to their own argument.  Models do that part blandly, and students do it well once asked.
-
-*What it cost:* about ten extra minutes of grading per paper, concentrated on the source list, where problems surface fastest.
-
-### An introductory programming assignment
-
-*Capability:* can they decompose a problem into steps a machine can execute.
-
-*Category:* it looks like category one, but it is mostly category two.  The model writes the syntax instantly.  The capability being assessed is decomposition, and syntax was never part of it.
-
-*What changed:* the code is no longer the submission on its own.  Students submit the decomposition first, in plain language, before writing anything.  The code follows, from whatever source.  The grade weights the decomposition and a short defense of one design choice.
-
-*What it cost:* less than the old version.  A plain-language decomposition is faster to grade than debugging everyone's syntax, and it assesses the thing the course was always about.
-
 ## Where this connects
 
 Once assignments are sorted, the rule for each one is short and easy to write.  [Your syllabus policy](syllabus-policy.md) covers writing those rules, which is the easier half of this work.
+
+## In more depth
+
+??? info "A worked example: a research paper in a mid-level seminar"
+    *Capability:* can they locate relevant scholarship, read it accurately, and build an argument that accounts for what it says.
+
+    *Category:* one.  A model produces a competent version of this deliverable.
+
+    *What changed:* the paper stays, and three things get added.  Sources must be submitted as a verified list, each with a resolving link and one sentence on what it specifically supports.  Two claims of the instructor's choosing must be traceable to a quoted passage.  The final section asks the student to name the strongest objection to their own argument.  Models do that part blandly, and students do it well once asked.
+
+    *What it cost:* about ten extra minutes of grading per paper, concentrated on the source list, where problems surface fastest.
+
+??? info "A worked example: an introductory programming assignment"
+    *Capability:* can they decompose a problem into steps a machine can execute.
+
+    *Category:* it looks like category one, but it is mostly category two.  The model writes the syntax instantly.  The capability being assessed is decomposition, and syntax was never part of it.
+
+    *What changed:* the code is no longer the submission on its own.  Students submit the decomposition first, in plain language, before writing anything.  The code follows, from whatever source.  The grade weights the decomposition and a short defense of one design choice.
+
+    *What it cost:* less than the old version.  A plain-language decomposition is faster to grade than debugging everyone's syntax, and it assesses the thing the course was always about.

@@ -44,10 +44,6 @@ Typing *"Show me the usage for dean@example.edu"* takes no skill.  A model train
 
 The general rule is older than language models: **anything the caller can type is an assertion, not an identity.**  A web application does not trust a `user_id` in a query string for the same reason.  Language models make the mistake easier, because tool parameters look like function arguments but behave like user input.
 
-The obvious fix has its own trap.  The usual fix is to take identity from the request instead of the arguments, and to prove the request came from a trusted caller with a bearer token in the `Authorization` header.  The MCP library this platform's tools are built on, `fastmcp`, returns request headers through `get_http_headers()`, but it strips `authorization` from the result unless you ask for that header by name.  The function was designed for forwarding headers, and it drops `authorization` without any warning.  From inside the tool, that looks exactly like a client that forgot to send the token.
-
-The platform's token check refuses when the token is missing, so the `fastmcp` header stripping showed up as refusals that seemed to be the client's fault.  A check written the other way around, one that verifies the token only *if one is present*, would have turned the same quirk into no authentication at all, with no error.  The behavior is recorded as a design wall (`docs/design-walls.md`, "fastmcp 3.x"), and both services ask for the header by name.
-
 ## What we did, and the bill
 
 On this platform, identity comes with the request and never from the tool arguments.  The chat software adds it.  Each LibreChat instance's configuration declares its tool servers with three headers, and LibreChat fills in two of them on each request from the signed-in account:
@@ -68,8 +64,6 @@ The current course can be passed the same way, in one more header.  The provisio
 Some tools *do* take a course as an argument, and the reason that is safe applies well beyond this platform.  An instructor can enroll students from the {{PLATFORM}} chat by naming the course, and anyone can ask the Coder Guide there for their API key, naming the course or letting the tool find their only one.  The course argument only *chooses* which course.  The next line of the tool *decides* whether you may touch it, by checking your injected email against that course's roster.  A student who names a course they aren't in gets no key, and a student who names a course to enroll people in gets the same refusal they would get inside it.
 
 The key tools moved to the {{PLATFORM}} chat for a practical reason: every tool attached to a course's chat is sent along with every turn of that chat, so key bookkeeping there was billed to coursework.  The move cost nothing in safety, since a course argument only chooses.  Inside a course chat, the `X-Course` header still wins, and a named course that disagrees with it is refused.  The header is configuration the provisioner rendered, and the argument is a model repeating what somebody typed.  Before moving anything from a header to an argument, ask one question: **is it choosing, or deciding?**  Only a value that chooses can move.
-
-Usage metering follows the same rule.  Every chat request LibreChat sends to the gateway includes the signed-in email as `x-litellm-end-user-id`, so the ledger records who asked even though a course's chat runs on one shared service key.  A personal API key works differently.  The key is minted with your email as its owner, so whatever a script does with it is recorded against you, and the script never has to say who you are.  Chat usage and key usage are recorded under the same email, so `my_usage` can show both.
 
 The costs of passing identity in headers:
 
@@ -98,3 +92,13 @@ Then ask the Usage Guide for `course_usage` on your own course.  Unless you teac
 Last, open `usage-mcp/server.py` in the repository and read the signatures: `my_usage(days: int = 7, month: str = "")`.  Then find `_ident()`, a short function that reads a token and two headers.  `_ident()` is why the chatbot never asks who you are: the tool already has your identity from the headers, and the model has no way to change it.
 
 When you build your first agent with a tool of its own, write the tool's signature first.  For every parameter, ask: *if a student typed a different value into the chat, would I mind?*  If the answer is yes, that value should not be a parameter.
+
+## In more depth
+
+??? info "The fastmcp header trap"
+    The obvious fix has its own trap.  The usual fix is to take identity from the request instead of the arguments, and to prove the request came from a trusted caller with a bearer token in the `Authorization` header.  The MCP library this platform's tools are built on, `fastmcp`, returns request headers through `get_http_headers()`, but it strips `authorization` from the result unless you ask for that header by name.  The function was designed for forwarding headers, and it drops `authorization` without any warning.  From inside the tool, that looks exactly like a client that forgot to send the token.
+
+    The platform's token check refuses when the token is missing, so the `fastmcp` header stripping showed up as refusals that seemed to be the client's fault.  A check written the other way around, one that verifies the token only *if one is present*, would have turned the same quirk into no authentication at all, with no error.  The behavior is recorded as a design wall (`docs/design-walls.md`, "fastmcp 3.x"), and both services ask for the header by name.
+
+??? info "How usage metering gets the email"
+    Usage metering follows the same rule.  Every chat request LibreChat sends to the gateway includes the signed-in email as `x-litellm-end-user-id`, so the ledger records who asked even though a course's chat runs on one shared service key.  A personal API key works differently.  The key is minted with your email as its owner, so whatever a script does with it is recorded against you, and the script never has to say who you are.  Chat usage and key usage are recorded under the same email, so `my_usage` can show both.

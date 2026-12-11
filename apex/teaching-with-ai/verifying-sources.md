@@ -69,14 +69,15 @@ Be realistic about scope.  Full verification of every citation in every submissi
 
 For the assignments where verification matters most, such as capstones, theses, and anything that will be cited by someone else, full verification justifies its cost.
 
-## Why this transfers
-
-The reason to teach verification goes beyond citations.  "Someone is answerable for this output" is a habit, and habits formed under low stakes are the ones people keep when the stakes rise.
-
-Automated systems already make consequential decisions about people, and the accountability question there is considerably less settled than it is in scholarship.  Facial recognition misidentification has produced documented wrongful arrests, in which people were held on the strength of a machine's output that nobody was required to verify ([Williams v. City of Detroit](https://www.aclu.org/cases/williams-v-city-of-detroit-face-recognition-false-arrest)).  We ask a sophomore to confirm that a cited paper says what they claim it says, while systems that can take someone's liberty ran for years under no comparable obligation.  Only a settlement and a few state laws have started to impose one.
-
-Students who internalize *I own what I put my name on* are the ones who might build automated systems that close that accountability gap, or refuse to ship the ones that widen it.  Building that habit is a better reason to run verification exercises than catching anyone.
-
 ## For students
 
 The student-facing version of the argument is in [Using AI well in your coursework](for-students.md).  The student page makes the same point from the student's side: every claim you make is yours to support, whatever helped you write it.
+
+## In more depth
+
+??? info "Why verification transfers beyond citations"
+    The reason to teach verification goes beyond citations.  "Someone is answerable for this output" is a habit, and habits formed under low stakes are the ones people keep when the stakes rise.
+
+    Automated systems already make consequential decisions about people, and the accountability question there is considerably less settled than it is in scholarship.  Facial recognition misidentification has produced documented wrongful arrests, in which people were held on the strength of a machine's output that nobody was required to verify ([Williams v. City of Detroit](https://www.aclu.org/cases/williams-v-city-of-detroit-face-recognition-false-arrest)).  We ask a sophomore to confirm that a cited paper says what they claim it says, while systems that can take someone's liberty ran for years under no comparable obligation.  Only a settlement and a few state laws have started to impose one.
+
+    Students who internalize *I own what I put my name on* are the ones who might build automated systems that close that accountability gap, or refuse to ship the ones that widen it.  Building that habit is a better reason to run verification exercises than catching anyone.

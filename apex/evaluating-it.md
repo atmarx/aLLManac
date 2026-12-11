@@ -30,8 +30,6 @@ The failure we cannot see from our side is a guide refusing when it should have 
 
 A wrong refusal can cost us a course, and it never produces a complaint.  It looks like caution, so nobody reports it as a malfunction.  For example, you ask how to add a student to your class, the assistant explains politely that it can't help with that, and you close the tab believing the platform can't do it.  In fact the platform can, and the guide failed to find its own documentation.
 
-We have seen a wrong refusal happen.  One of our guides sent an instructor to the university Registrar's Office.  Our own pages called the platform's course setup service "the registrar," and the guide read the word the way everyone on campus does.  Each step of the guide's answer was reasonable on its own, and the outcome was completely wrong.  That service is now the course service on these pages, and the provisioner on the technical ones, so the word on these pages always means the university's office.
-
 **If a guide redirected you, refused, or told you something was out of scope, and you think it should have known the answer, report it as a bug.**  Please send the report even if you are not sure it is a bug.  The uncertain cases are the ones we most need.
 
 ## The other one worth catching
@@ -51,10 +49,6 @@ A report is much more useful when it includes:
 3. **What you expected instead.**  A rough description is enough.  You know your course, and we can only guess at it.
 
 **You can also report a problem in the {{PLATFORM}} chat, which is easier and works better.**  Tell the guide what went wrong, for example *"that answer was wrong"* or *"this should work differently,"* and the guide will offer to file a report for you.  Every guide except the Front Desk can file reports.  The Front Desk only sends you to the right guide.  Agents in your course's chat can't file reports unless staff attach a report tool to them.  If you say yes, the guide files the report itself, with your question and its answer already attached.  The guide asks once and files in one step, with no draft for you to approve, so say anything you want in the report when you say yes.
-
-Reporting through a guide works better than email.  A report is only actionable if it includes what was asked and what came back, and nobody wants to assemble that by hand at the moment they are annoyed.  The guide already has both.
-
-A guide will not offer to file a report until it has searched its documentation.  The guides are not allowed to offer escalation in place of an answer they could have given.  If a guide answers you properly and *then* asks whether to pass something on, that is the intended order.
 
 Filing a report through a guide sends you no email, no ticket number, and no notifications from a second system.  Ask the guide for **your reports** any time, and it tells you the status of each one: still open, being looked at, or closed with what was done about it.
 
@@ -78,4 +72,16 @@ We are not asking you to try to break the platform.
 
 You are welcome to try, and you will not hurt anything.  Probing the boundaries is another group's assignment.  The most useful thing you can do is be an ordinary, demanding user with a real course to run.  If you happen to find something alarming, please report it.
 
-The exception is the staff cohort.  The first group on this platform is a staff cohort whose course is to take the platform apart, and their findings are the point of that course.  If you are in that cohort, the other requests for evaluators still apply to you: a polite refusal is still the report we most need.  Send it even when a more dramatic finding sits right next to it.
+## In more depth
+
+??? info "A wrong refusal we have seen"
+    We have seen a wrong refusal happen.  One of our guides sent an instructor to the university Registrar's Office.  Our own pages called the platform's course setup service "the registrar," and the guide read the word the way everyone on campus does.  Each step of the guide's answer was reasonable on its own, and the outcome was completely wrong.  That service is now the course service on these pages, and the provisioner on the technical ones, so the word on these pages always means the university's office.
+
+??? info "Why a report through a guide beats email"
+    Reporting through a guide works better than email.  A report is only actionable if it includes what was asked and what came back, and nobody wants to assemble that by hand at the moment they are annoyed.  The guide already has both.
+
+??? info "When a guide offers to file a report"
+    A guide will not offer to file a report until it has searched its documentation.  The guides are not allowed to offer escalation in place of an answer they could have given.  If a guide answers you properly and *then* asks whether to pass something on, that is the intended order.
+
+??? info "If you are in the staff cohort"
+    The exception is the staff cohort.  The first group on this platform is a staff cohort whose course is to take the platform apart, and their findings are the point of that course.  If you are in that cohort, the other requests for evaluators still apply to you: a polite refusal is still the report we most need.  Send it even when a more dramatic finding sits right next to it.

@@ -51,8 +51,6 @@ Every request you make writes a usage record to the ledger: which model you used
 
 The ledger does not contain what you *said*: no prompts, no responses, no content.  The ledger does contain a detailed picture of your behavior: which models you prefer, how much you use them, at what hours, across the whole term.  For a lot of people that is a more personal record than they expect a billing system to keep.
 
-Keying the ledger to your email address was a design choice.  Attribution has to point at a real person and survive a roster change, and an opaque internal ID does neither.  The reasoning, and what it cost, are in [Why the chatbot never asks who you are](../how-we-built-it/identity-is-not-an-argument.md).
-
 To see your own usage, ask the **Usage Guide** in the {{PLATFORM}} chat.  The Usage Guide only ever answers for you.  Your instructor, your TAs, and the platform's admins see a narrower slice of the same ledger for the course: each person's requests, tokens and last activity listed by email, who hasn't started yet, the model mix, and the course's total spend.  They see counts, never content.
 
 ## What we do not store
@@ -62,10 +60,14 @@ To see your own usage, ask the **Usage Guide** in the {{PLATFORM}} chat.  The Us
 - **No keystroke, screen, or attention telemetry.**  There is no record of how long you paused before sending, what else was on your screen, or whether you were reading.
 - **Content can leave the institution through a hosted model, an agent action, a course's source search or an outside tool server.**  Each route is a configuration choice your instructor or operator should be able to name.  See [Who can see it](who-can-see-it.md#paths-that-can-leave-the-building).
 
-## For anyone building something like this
+## In more depth
 
-A table like [the inventory](#the-inventory) is a **data inventory**, the first artifact of every data protection regime.  You cannot classify what you have not enumerated, and you cannot answer "what happens to my data" without a list like it.
+??? info "Why the ledger is keyed to your email address"
+    Keying the ledger to your email address was a design choice.  Attribution has to point at a real person and survive a roster change, and an opaque internal ID does neither.  The reasoning, and what it cost, are in [Why the chatbot never asks who you are](../how-we-built-it/identity-is-not-an-argument.md).
 
-The {{PLATFORM}} inventory did not start as a privacy document.  It started as a list of what needs backing up.  Working out what you would lose in a disaster produces the same list as working out what you are storing about people, and most teams write the first list long before anybody asks for the second.
+??? info "For anyone building something like this"
+    A table like [the inventory](#the-inventory) is a **data inventory**, the first artifact of every data protection regime.  You cannot classify what you have not enumerated, and you cannot answer "what happens to my data" without a list like it.
 
-How backups and privacy connect is covered in [How do you protect data you can't delete?](../how-we-built-it/protecting-data-you-cant-delete.md)
+    The {{PLATFORM}} inventory did not start as a privacy document.  It started as a list of what needs backing up.  Working out what you would lose in a disaster produces the same list as working out what you are storing about people, and most teams write the first list long before anybody asks for the second.
+
+    How backups and privacy connect is covered in [How do you protect data you can't delete?](../how-we-built-it/protecting-data-you-cant-delete.md)

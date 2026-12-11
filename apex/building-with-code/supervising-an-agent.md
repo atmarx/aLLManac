@@ -67,21 +67,6 @@ The permission behavior of pi, opencode and Codex was checked against each proje
 - **Run the tests yourself.**  An agent that ran the tests may also have edited them, like the agent that removed the date check from `test_invoice.py`.
 - **You are responsible for what the agent ran.**  Every command ran in your repository, under your account.  Every token went through [your key](your-key.md), under your name.  A model can't take responsibility for anything, so all of it is on the person who started the agent.
 
-## A harness we haven't tested
-
-The harnesses documented here are pi, opencode and Codex, and pi and opencode have been run against this platform.  You are allowed to use others.  New harnesses appear every week, many with good ideas, and most of them are young projects.  If you want to try one, go ahead, but check it the way you'd check an agent's plan.
-
-Before the first run of an untested harness:
-
-- **Connect it as an "OpenAI-compatible" or "custom" provider**, pointed at [the gateway](the-gateway.md) with `/v1` on the end.  A harness's built-in Anthropic, Gemini or OpenRouter adapters are untested here, however many providers its README lists.  The OpenAI-compatible provider is the one known to work.
-- **Find out what it does on its own.**  Look for telemetry, cloud sync, session sharing, web search and browsing, and anything that opens a tunnel to the internet.  Turn off what you don't need.  Keep your key in an environment variable, never in a config file the harness might sync.  If the key ever left your machine, [rotate it](your-key.md#replacing-it).
-- **Set its context to what the model is served with.**  Young harnesses tend to assume frontier-sized windows, and when a prompt is too long, some servers [drop the oldest part of it without warning](the-gateway.md#chat-and-code-are-limited-by-different-things).
-
-While you use an untested harness for coursework:
-
-- **Turn off memory or "self-learning" features.**  Memory features change how the agent behaves from one session to the next, so a result from yesterday may not repeat today.  What they store can include your code.
-- **Write down what you ran:** harness, version, model.  We can't debug a harness we don't support.  But a result like "harness X, version 1.2, on {{MODEL}}: tool calls never fire" is something [nobody has measured yet](choosing-a-harness.md#what-we-dont-know-yet), and the report tool in the {{PLATFORM}} chat accepts it.
-
 !!! warning "On a campus model, nothing stops a runaway loop but you"
     Your key's fuse counts dollars, and a model on your institution's own hardware may be recorded at **$0** ([why](your-key.md#what-it-is)).  On that model the fuse never moves.  A harness stuck retrying all weekend hits no ceiling, and every token is still recorded under your name.  Set the harness's own turn or step limit if it has one, and don't leave a harness you haven't tested running while you're away.
 
@@ -96,3 +81,19 @@ Whether you may use a coding agent on a given assignment is your instructor's de
 A frontier model makes mistakes rarely, and rare mistakes teach people to stop checking.  A campus model makes visible mistakes often enough that reading the agent's output becomes a habit.  That habit is the skill to learn here, and it applies to every model you'll use after this one.
 
 In the `test_invoice.py` example, the agent told the student in English that it was going to delete the date check.  Reading that one sentence before pressing enter would have kept the bug from going out with a passing test suite.
+
+## In more depth
+
+??? info "A harness we haven't tested"
+    The harnesses documented here are pi, opencode and Codex, and pi and opencode have been run against this platform.  You are allowed to use others.  New harnesses appear every week, many with good ideas, and most of them are young projects.  If you want to try one, go ahead, but check it the way you'd check an agent's plan.
+
+    Before the first run of an untested harness:
+
+    - **Connect it as an "OpenAI-compatible" or "custom" provider**, pointed at [the gateway](the-gateway.md) with `/v1` on the end.  A harness's built-in Anthropic, Gemini or OpenRouter adapters are untested here, however many providers its README lists.  The OpenAI-compatible provider is the one known to work.
+    - **Find out what it does on its own.**  Look for telemetry, cloud sync, session sharing, web search and browsing, and anything that opens a tunnel to the internet.  Turn off what you don't need.  Keep your key in an environment variable, never in a config file the harness might sync.  If the key ever left your machine, [rotate it](your-key.md#replacing-it).
+    - **Set its context to what the model is served with.**  Young harnesses tend to assume frontier-sized windows, and when a prompt is too long, some servers [drop the oldest part of it without warning](the-gateway.md#chat-and-code-are-limited-by-different-things).
+
+    While you use an untested harness for coursework:
+
+    - **Turn off memory or "self-learning" features.**  Memory features change how the agent behaves from one session to the next, so a result from yesterday may not repeat today.  What they store can include your code.
+    - **Write down what you ran:** harness, version, model.  We can't debug a harness we don't support.  But a result like "harness X, version 1.2, on {{MODEL}}: tool calls never fire" is something [nobody has measured yet](choosing-a-harness.md#what-we-dont-know-yet), and the report tool in the {{PLATFORM}} chat accepts it.

@@ -223,6 +223,41 @@ Every reader-facing page opens with one, directly under its H1 (@xram, 2026-12-1
 
 The label is "In plain terms", not "TL;DR", which readers took as condescending on a sister site's pass.  `apex/tags.md` is a generated index and has none.
 
+## In more depth
+
+The other end of the page (@xram, 2026-12-11: "I want to make people feel a little less overwhelmed (even though the content is SO good!)").  What most readers can skip folds shut at the foot of the page, under one last heading:
+
+```
+## In more depth
+
+??? info "Sizing the course pool, and each key's fuse"
+    The paragraph, moved here whole, indented four spaces.
+
+    A second paragraph in the same fold, blank line between.
+```
+
+**What stays open** is what the reader acts on or would be hurt by missing: the steps, the rule that applies to them, the default and how to change it, and every caveat that goes with an open claim.  A reader who stops at the last open section should have done the task right.
+
+**What folds** is what a reader reaches for once they're curious or stuck:
+
+- the mechanism behind a behavior (why the fuse counts dollars, how the chunker splits);
+- edge cases and the rare path (a section of 300, a student with two addresses);
+- tool names, settings and numbers a guide uses but a reader never types;
+- history, comparisons, upstream issue numbers, and "how this looks on other stacks";
+- long tables and worked examples that back up a claim already made above.
+
+The rules:
+
+- **Move, don't rewrite.**  A fold holds the original paragraphs.  Where a move leaves an open paragraph pointing at something that's gone, fix the pointer ("under [In more depth](#in-more-depth)"), not the claim.
+- **A fold's title says what's inside**, as a noun phrase or a question a reader would ask, never "Details" or "More".
+- **Nothing but folds** under `## In more depth`, and it is the last section.  No `???+` (open by default): if it should be open, it belongs above.
+- **Mind the links.**  A heading moved into a fold loses its anchor, and `mkdocs build --strict` fails on any link to it (`validation: anchors`).  Point the link at `#in-more-depth` or keep the content open.
+- **The terms and the privacy notice never fold.**  A term folded shut reads as one hidden on purpose.
+- **The guides still read everything.**  A fold is markup; the chunker sees the indented paragraphs like any others, so the chunker rules above still apply inside one.
+- **A show-the-work page keeps its beats open**, except beat 6 ("how this looks on other stacks"), which folds, along with long evidence under any beat.
+
+`just docs-corpus` fails on a fold outside `## In more depth`, loose text under it, a section after it, an open-by-default fold, or any fold on the terms or the privacy notice.
+
 ## Writing for the chunker
 
 The guides don't read pages whole.  `rag_api` cuts every page into 1,500-character chunks with 100 characters of overlap, splitting on blank lines first, then newlines, then spaces.  A `file_search` call returns the 10 best chunks across all of a guide's files, and each chunk arrives alone (`docs/agent-contract.md`, "The correction nobody could cite").  So a paragraph is the unit a guide quotes from, and it has to stand on its own:
