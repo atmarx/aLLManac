@@ -11,12 +11,16 @@ describe: >-
   course's chat sit behind it, each with its own search and knowledge-file
   store.  The control plane is shared by all of them: sign-in, the gateway
   and ledger, the course service, the usage tools, the key escrow, the
-  conversation database and the source search.  Four things leave the box:
-  sign-in to the campus identity provider, model calls to inference, mail
-  and webhooks, and source searches through their own proxy.
+  conversation database and the source search.  Four things leave the box
+  all the time: sign-in to the campus identity provider, model calls to
+  inference, mail and webhooks, and source searches through their own proxy.
+  Two more leave now and then: the edge asks a certificate authority for its
+  certificates, and each knowledge-file service downloads its models the
+  first time it needs them.
 
 zones:
   - {title: "Outside the box: people", kind: outside, x: 20, y: 56, w: 640, h: 100}
+  - {title: "Outside, now and then", kind: outside, x: 680, y: 56, w: 545, h: 100}
   - {title: "The front office", note: "one per box, at the chat host", x: 20, y: 265, w: 300, h: 350}
   - {title: "Each course, times N", note: "rendered into fleet/ by just render", kind: dashed, x: 340, y: 265, w: 300, h: 350}
   - {title: "The control plane", note: "one per box, shared by every chat", x: 660, y: 265, w: 560, h: 350}
@@ -28,6 +32,9 @@ boxes:
   # people
   - {id: browsers, name: Browsers, soft: "students, staff, operators", x: 40, y: 92, w: 280}
   - {id: harness, name: Scripts and harnesses, soft: "a person's API key", x: 360, y: 92, w: 280}
+  # what leaves now and then
+  - {id: dl, name: Model downloads, soft: ["Hugging Face, GitHub: the", "embedder and spaCy, once"], kind: outside, x: 700, y: 92, w: 260}
+  - {id: acme, name: Certificate authority, soft: ["ACME, unless EDGE_TLS", "is internal"], kind: outside, x: 1000, y: 92, w: 205}
   # the edge
   - id: edge
     name: "The edge: Caddy, the only published web ports (80, 443, 8443)"
@@ -63,7 +70,7 @@ boxes:
   - {id: schol, name: Scholarly sources, soft: ["OpenAlex, Crossref,", "Europe PMC, arXiv ..."], kind: outside, x: 1285, y: 540, w: 180}
   # optional
   - {id: wb, name: Workbench, soft: [workbench, "profile: workbench"], services: [workbench], kind: dashed, x: 40, y: 690, w: 220}
-  - {id: mods, name: "Errands, testbench, Et Al", soft: ["their own repos, joined", "by site/compose.yml"], kind: dashed, x: 280, y: 690, w: 230}
+  - {id: mods, name: "Errands, testbench, Et Al", soft: ["own repos, by site/compose.yml;", "each course joins its errands"], kind: dashed, x: 280, y: 690, w: 230}
   - {id: vllm, name: Local inference, soft: ["site/inference/, its own", "project: just vllm-up"], kind: dashed, x: 530, y: 690, w: 230}
   # on disk
   - {id: env, name: .env, soft: ["every secret, and", "the unseal key"], kind: file, x: 815, y: 690, w: 150}
@@ -84,10 +91,12 @@ links:
   - {from: kc, to: idp, kind: out, label: brokers, dy: -6}
   - {from: reg, to: mail, kind: out, label: notices, dy: -6}
   - {from: egress, to: schol, kind: out, label: searches, dy: -6}
+  - {from: edge, to: acme, kind: out, from_at: [1150, 185], to_at: [1150, 152], label: renewals, anchor: start, dx: 8, dy: 4}
 
 notes:
   - x: 24
     y: 805
     text:
       - "Every chat, the front office's and each course's, reaches the control plane the same way: sign-in (OIDC), the gateway (on its own key), the tools (MCP, with the person in trusted headers), and its own database in Mongo."
-      - "Solid: always there.  Dashed: rendered per course, or switched on per box.  Orange: what leaves the box.  The admin screens (:3080, :3082, :4000, :8080) bind loopback; reach them by ssh tunnel."
+      - "Solid: always there.  Dashed: rendered per course, or switched on per box.  Orange: what leaves the box.  The model downloads come from the knowledge-file services, the front office's and each course's."
+      - "Loopback only, reached by ssh tunnel: the admin screens (:3080, :3082, :4000, :8080), unless PUBLISH_BIND says otherwise, and the course service, usage tools and escrow (:8091, :8090, :8200) always."

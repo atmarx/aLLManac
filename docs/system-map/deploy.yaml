@@ -29,7 +29,7 @@ boxes:
   - {id: serving, name: Serving and sign-in, soft: [smoke, oidc-settle, realm-lock], x: 915, y: 110, w: 170, h: 75}
   - {id: walls, name: The walls, soft: [audit-check, egress-check, course-tokens-check, render-check], x: 1100, y: 110, w: 170, h: 90}
   - {id: guides, name: The guides, soft: [docs-corpus, agents-refresh, agents-check], x: 1285, y: 110, w: 160, h: 75}
-  - {id: page, name: "The upgrade page is up", soft: ["from the first step until oidc-settle passes", "(status/upgrading; docs/upgrade-page.md)"], kind: dashed, x: 360, y: 260, w: 725, h: 60}
+  - {id: page, name: "The upgrade page is up", soft: ["from just before up until oidc-settle passes", "(status/upgrading; docs/upgrade-page.md)"], kind: dashed, x: 360, y: 260, w: 725, h: 60}
 
   - {id: render, name: "just render", soft: ["when render-check is red: a change to", "registrar/render.py reaches no course", "until this runs"], kind: dashed, x: 40, y: 470, w: 330, h: 75}
   - {id: post, name: docs/post-deploy.md, soft: ["the sequence after a deploy, and", "its three conditional follow-ups"], kind: dashed, x: 390, y: 470, w: 330, h: 75}

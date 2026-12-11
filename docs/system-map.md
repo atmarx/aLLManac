@@ -16,18 +16,18 @@ tethered_to:
 
 # The system map
 
-*For the people who run a box.  [The admin guide](admin-guide.md) is the reference by subsystem, [post-deploy.md](post-deploy.md) is the sequence after a push, and [customizing.md](customizing.md) is what a deployment names.  This page is the picture they all assume.*  Drafted by @piper from `compose.yml`, the `justfile` and the edge's Caddyfile on 2026-12-11; @geordi checks it against a live box.
+*For the people who run a box.  [The admin guide](admin-guide.md) is the reference by subsystem, [post-deploy.md](post-deploy.md) is the sequence after a push, and [customizing.md](customizing.md) is what a deployment names.  This page is the picture they all assume.*  Drafted by @piper from `compose.yml`, the `justfile` and the edge's Caddyfile on 2026-12-11; checked by @geordi against the code and a live box the same day.
 
 ## One box, everything on it
 
 ![Every container on a box, grouped into the front office, each course, the control plane and the optional modules, with the edge in front and four arrows leaving the box](system-map/overview.svg)
 
 - **The edge is the only thing that publishes web ports** (80, 443, and 8443 for a sign-in host on a LAN address).  It sends each hostname to one service: the chat host to the front office (plus `/help/`, `/exports/` and `/sbom/`), the auth host to Keycloak, the gateway host to LiteLLM, and `<slug>.` and `<slug>-admin.` to a course's chat and panel.
-- **The admin screens bind loopback** (`PUBLISH_BIND`): the chat on `:3080`, the front office's panel on `:3082`, LiteLLM on `:4000` and Keycloak on `:8080`.  Reach them by ssh tunnel ([the admin guide's map](admin-guide.md#the-map-read-this-first)).  Publishing one skips every rule the edge enforces.
+- **The admin screens bind loopback** unless `PUBLISH_BIND` says otherwise: the chat on `:3080`, the front office's panel on `:3082`, LiteLLM on `:4000` and Keycloak on `:8080`.  The course service (`:8091`), the usage tools (`:8090`) and the escrow (`:8200`) bind loopback always.  Reach them by ssh tunnel ([the admin guide's map](admin-guide.md#the-map-read-this-first)).  Publishing one skips every rule the edge enforces.
 - **A course is five containers** — chat, panel, search, rag service and vector store — rendered from its record in `registrar/courses.yaml` into `fleet/` by `just render`.  Its conversations aren't in any of the five: every chat has its own database in the one shared Mongo, which asks for no password, so anything on the box's network can read any course's chats ([keeping courses apart](../apex/how-we-built-it/keeping-courses-apart.md)).
 - **The control plane is shared**, and every chat reaches it the same way: sign-in by OIDC, model calls on the chat's own key, and the tool servers by MCP with the person in trusted headers.
-- **Four things leave the box**, in orange: sign-in to the campus identity provider, model calls to inference, the course service's mail and webhooks, and source searches, which may only go out through `sources-egress`.  A course's agent actions and the tool servers instructors add are a fifth, governed per course by `allowedDomains` ([design walls](design-walls.md)).
-- **Optional parts** come in by profile (`COMPOSE_PROFILES`: `edge`, `sources`, `workbench`) or by `site/compose.yml` (errands, the testbench, Et Al, the portal's intake: [portal-modules.md](portal-modules.md)).  Local inference is its own compose project (`site/inference/`, `just vllm-up`), so a loaded model survives an app deploy.
+- **Four things leave the box all the time**, in orange: sign-in to the campus identity provider, model calls to inference, the course service's mail and webhooks, and source searches, which may only go out through `sources-egress`.  **Two more leave now and then:** the edge asks a certificate authority for its certificates, unless `EDGE_TLS` is `internal`; and each knowledge-file service, the front office's and every course's, downloads its embedding model from Hugging Face at first start and a spaCy model from GitHub the first time it reads a document.  A box that may not reach those hosts needs the models in its images or caches first.  A course's agent actions and the tool servers instructors add are a fifth, governed per course by `allowedDomains` ([design walls](design-walls.md)).
+- **Optional parts** come in by profile (`COMPOSE_PROFILES`: `edge`, `sources`, `workbench`) or by `site/compose.yml` (errands, the testbench, Et Al, the portal's intake: [portal-modules.md](portal-modules.md)).  Where a box runs the errands, each course's chat joins the networks of the errands its record lists, `clock`, `compute` and `show` by default ([the admin guide](admin-guide.md), "Errands in a course").  Local inference is its own compose project (`site/inference/`, `just vllm-up`), so a loaded model survives an app deploy.
 
 ## Where the data lives, and what the backup takes
 
@@ -44,7 +44,7 @@ tethered_to:
 ![A push to main runs CI, which runs just deploy on the box through six groups of steps, with the upgrade page up until sign-in is proven, and four things a deploy leaves to the operator](system-map/deploy.svg)
 
 - **Every push to main deploys** ([ci.md](ci.md)): ssh to the box, sync, `just deploy`.  All the logic is in the `justfile`, and the pipeline is three lines.
-- **The upgrade page is up from the first step until `oidc-settle` passes**, and a failed step stops the deploy and tells the desk by the course service's mail and webhook.
+- **The upgrade page is up from just before `up` until `oidc-settle` passes**, and a failed step stops the deploy and tells the desk by the course service's mail and webhook.
 - **A deploy doesn't re-render the course fleet.**  A change to `registrar/render.py` reaches no course until `just render`, and `render-check` is what goes red when one is owed.
 - **A deploy doesn't touch `site/`.**  The flagship's LibreChat config and a box's own edge rules are edited by hand; [post-deploy.md](post-deploy.md) lists the lines a release owes them.
 
