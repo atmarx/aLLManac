@@ -1,0 +1,72 @@
+# The platform's open questions: the taxonomy a Voice Sphere board reads.
+#
+# One file per question beside this one (q-<category>-<slug>.md), in the card
+# shape Voice Sphere defines (its _entry-schema.yaml).  The cards are the
+# source; a board is a projection, built by a deployment's sphere overlay from
+# this directory at a pinned commit.  questions/README.md says how.
+#
+# Written for no institution in particular, like apex/: the desks are the
+# offices any campus has, by role.  An institution's overlay titles the board.
+
+version: 1
+updated: 2026-12-14
+
+domains:
+  - id: system
+    label: Running it
+    blurb: How the platform runs, what it costs, and what holds it up.
+    categories: [operations, economics]
+  - id: campus
+    label: Signing for it
+    blurb: The decisions the institution makes, and what it owes students and faculty.
+    categories: [governance, adoption]
+
+# The lifecycle lens: a course's term, in order.  A question rides every stage
+# it touches; one that touches none is about running the platform as a whole.
+lifecycle:
+  - {id: request, label: Requested, kind: wheel}
+  - {id: open,    label: Opened,    kind: wheel}
+  - {id: teach,   label: Taught,    kind: hub}
+  - {id: close,   label: Closed,    kind: wheel}
+  - {id: archive, label: Archived,  kind: "off"}
+
+# Whose desk does answering this land on?  A list, because desks compose.
+desks:
+  - {id: provost,   label: Provost's Office,          side: office}
+  - {id: cio,       label: CIO and IT leadership,     side: office}
+  - {id: infosec,   label: Information Security,      side: office}
+  - {id: legal,     label: General Counsel,           side: office}
+  - {id: records,   label: Registrar's Office (FERPA records), side: office}
+  - {id: faculty,   label: Faculty and instructors,   side: office}
+  - {id: platform,  label: Platform team,             side: operator}
+
+categories:
+  - id: governance
+    title: Governance and policy
+    blurb: Retention, who signs for what, and the rights students hold.
+    color: "#c65b9a"
+    subcategories:
+      - {id: retention, title: Retention, blurb: How long coursework is kept, and who sets it.}
+      - {id: sign-off,  title: Signing off, blurb: Which office takes on which part.}
+      - {id: rights,    title: Students' rights, blurb: What the law gives a student over their own data.}
+  - id: operations
+    title: Operations
+    blurb: Backups, people, and how far one server goes.
+    color: "#3d7ea6"
+    subcategories:
+      - {id: backup,   title: Backup and restore, blurb: What the copies cover, and what may depend on them.}
+      - {id: staffing, title: Staffing, blurb: Who can run and change the platform.}
+      - {id: capacity, title: Capacity, blurb: How many courses a server holds, and what comes after.}
+  - id: economics
+    title: Budgets
+    blurb: What a course may spend, and what happens when it runs out.
+    color: "#c98a00"
+    subcategories:
+      - {id: budgets, title: Course budgets, blurb: The pool, the fuse, and the redirect.}
+  - id: adoption
+    title: Adoption
+    blurb: Why this exists beside a licensed assistant, and how it is proven.
+    color: "#4f9a6a"
+    subcategories:
+      - {id: build-or-buy, title: Build or buy, blurb: What a course needs that a license doesn't sell.}
+      - {id: pilot,        title: The pilot, blurb: Who goes first, and what counts as passing.}

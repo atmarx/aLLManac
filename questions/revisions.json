@@ -1,0 +1,104 @@
+{
+ "questions": {
+  "q-adoption-beside-a-license": {
+   "revisions": [
+    {
+     "v": 1,
+     "hash": "9ff723252b5c",
+     "seen": "2026-12-14"
+    }
+   ],
+   "retired": null
+  },
+  "q-adoption-staff-cohort": {
+   "revisions": [
+    {
+     "v": 1,
+     "hash": "80e4acc6cf2d",
+     "seen": "2026-12-14"
+    }
+   ],
+   "retired": null
+  },
+  "q-economics-spent-pool": {
+   "revisions": [
+    {
+     "v": 1,
+     "hash": "879c8e1bbb9f",
+     "seen": "2026-12-14"
+    }
+   ],
+   "retired": null
+  },
+  "q-governance-erasure-right": {
+   "revisions": [
+    {
+     "v": 1,
+     "hash": "39331f301a0b",
+     "seen": "2026-12-14"
+    }
+   ],
+   "retired": null
+  },
+  "q-governance-periods-are-the-deployments": {
+   "revisions": [
+    {
+     "v": 1,
+     "hash": "69faa841bb96",
+     "seen": "2026-12-14"
+    }
+   ],
+   "retired": null
+  },
+  "q-governance-retention-period": {
+   "revisions": [
+    {
+     "v": 1,
+     "hash": "384c3e1b118b",
+     "seen": "2026-12-14"
+    }
+   ],
+   "retired": null
+  },
+  "q-governance-who-signs-what": {
+   "revisions": [
+    {
+     "v": 1,
+     "hash": "5c6227a88691",
+     "seen": "2026-12-14"
+    }
+   ],
+   "retired": null
+  },
+  "q-operations-capacity-per-course": {
+   "revisions": [
+    {
+     "v": 1,
+     "hash": "823fd6ee12f8",
+     "seen": "2026-12-14"
+    }
+   ],
+   "retired": null
+  },
+  "q-operations-restore-before-students": {
+   "revisions": [
+    {
+     "v": 1,
+     "hash": "73e6b55da614",
+     "seen": "2026-12-14"
+    }
+   ],
+   "retired": null
+  },
+  "q-operations-second-engineer": {
+   "revisions": [
+    {
+     "v": 1,
+     "hash": "e0bded86d6c0",
+     "seen": "2026-12-14"
+    }
+   ],
+   "retired": null
+  }
+ }
+}
